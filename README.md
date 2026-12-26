@@ -6,13 +6,13 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 | Platform | Download / Install | Notes |
 | --- | --- | --- |
-| **Android (APK)** | [**Download JAM-Mock-Test-Simulator-v1.2.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.2.0.apk) | Direct signed APK (~715 KB), true immersive fullscreen, 100% offline from first launch |
+| **Android (APK)** | [**Download JAM-Mock-Test-Simulator-v1.2.1.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.2.1.apk) | Direct signed APK (~719 KB), true immersive fullscreen, 100% offline from first launch |
 | **iPhone / iPad (iOS / iPadOS)** | [**Open Web App to Install**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Open in **Safari → Share → Add to Home Screen → Add** for a full-screen offline app |
 | **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | Includes Android APK and offline web bundle (`.zip`) |
 
 ### Android APK Install Steps
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.2.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.2.0.apk).
-2. Open the downloaded `.apk` file (if prompted, allow **Install from this source** / **Unknown apps** for your browser).
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.2.1.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.2.1.apk).
+2. Open the downloaded `.apk` file (if prompted, allow **Install from this source** / **Unknown apps** for your browser). If upgrading from an older version and Android shows a conflict, uninstall the old app first (export history JSON beforehand if needed).
 3. Tap **Install**, then launch **JAM Mock** from your app drawer.
 4. Opens in **true sticky immersive fullscreen** (hides Android status bar clock and navigation bar; swipe edge briefly if needed). Supports PDF/JSON file picker, **Export/Import JSON**, **Download PDF**, always-visible **Submit** button with early-submission warning, and permanent offline history.
 
@@ -51,7 +51,7 @@ Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
 ./android/build.sh
 ```
 
-Output is written to `android/build/JAM-Mock-Test-Simulator-v1.2.0.apk` (a signing keystore is generated locally at `~/.jammock-release.keystore` if not present).
+Output is written to `android/build/JAM-Mock-Test-Simulator-v1.2.1.apk` (a signing keystore is generated locally at `~/.jammock-release.keystore` if not present).
 
 ## Local Web Usage
 
