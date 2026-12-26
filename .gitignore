@@ -1,6 +1,9 @@
 android/build/
+ios/build/
+ios/*.xcodeproj/
 *.keystore
 *.jks
 *.apk
+*.ipa
 *.zip
 .DS_Store

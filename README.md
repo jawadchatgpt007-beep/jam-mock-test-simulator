@@ -1,69 +1,121 @@
 # JAM Mock Test Simulator
 
-A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**, **CSIR NET**, **CUET PG**, and more. Upload any question paper PDF and an optional answer key (PDF or JSON) — everything stays private and works offline on your device.
+A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**, **CSIR NET**, **CUET PG**, and more. Upload any question paper PDF and an answer key (PDF or JSON) — **100% private, zero tracking, offline-first** across **Android**, **iPad / iPhone (native `.ipa`)**, and **Web / PWA**.
 
-## Download App
+[![Public Repo](https://img.shields.io/badge/GitHub-Public-1F5FBF)](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1D7A35)](LICENSE)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-0071E3)](SECURITY.md)
+[![Privacy Policy](https://img.shields.io/badge/Privacy-Local--Only-6E6E73)](PRIVACY.md)
 
-| Platform | Download / Install | Notes |
+## Download App (`v1.6.0`)
+
+| Platform | Download / Install | Fullscreen & Protection |
 | --- | --- | --- |
-| **Android (APK)** | [**Download JAM-Mock-Test-Simulator-v1.5.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.5.0.apk) | Direct signed APK (~704 KB), true immersive fullscreen, OS screenshot blocking (`FLAG_SECURE`), offline from first launch |
-| **iPhone / iPad (iOS / iPadOS)** | [**Open Web App to Install**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Open in **Safari → Share → Add to Home Screen → Add** for a standalone offline app |
-| **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | Includes Android APK and offline web bundle (`.zip`) |
+| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.6.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.6.0.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, 100% offline |
+| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.6.0.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.6.0.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
+| **Web / PWA (Any Device)** | [**Open Live App**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Offline PWA via Safari/Chrome (*browser apps cannot hide iPadOS status bar or block iOS screenshots*) |
+| **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | `.apk`, `.ipa`, and offline `-web.zip` built automatically from source in GitHub Actions |
 
-### Android APK Install Steps
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.5.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.5.0.apk).
-2. Open the downloaded `.apk` file (if prompted, allow **Install from this source** / **Unknown apps** for your browser). If upgrading from an older version and Android shows a conflict, uninstall the old app first (export history JSON beforehand if needed).
-3. Tap **Install**, then launch **JAM Mock** from your app drawer.
-4. Opens in **true sticky immersive fullscreen** (hides Android status bar clock and navigation bar) with **OS-level screenshot & screen-recording blocking (`FLAG_SECURE`)** and **screen keep-awake**. Enable Android **Do Not Disturb** before starting to silence notifications from other apps.
+---
 
-### Android PWA Alternative (No APK Prompt)
-1. Open **https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/** in **Chrome** (or Edge).
-2. Tap **Install App** in the header (or **⋮ Menu → Install app / Add to Home screen**).
+### Install Native iPad / iPhone App (`.ipa`) — Hides Date & Time Bar
 
-### iPhone / iPad Install Steps
-1. Open **https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/** in **Safari**.
-2. Tap the **Share** button (square with an arrow pointing up).
-3. Scroll down and tap **Add to Home Screen** → **Add**.
-4. Launch **JAM Mock** from your Home Screen icon for a standalone offline app with an opaque status bar that never overlaps the exam header.
+Because Apple does not allow direct signed `.ipa` downloads from GitHub without a paid Apple Developer account, this release provides an **unsigned native Swift `.ipa`** that you sign onto your own iPad or iPhone in ~2 minutes using a free Apple ID:
 
-> **Important iPadOS limits (set by Apple):** Safari and Home Screen web apps cannot hide the iPadOS clock/date bar, cannot block iOS screenshots, and cannot silence notifications from other apps like WhatsApp. For a locked exam environment on iPad, turn on **Control Center → Focus → Do Not Disturb** (silences all popups) and **Settings → Accessibility → Guided Access** (locks into the app). Truly hiding the iPadOS status bar and blocking iPad screenshots requires a native Xcode/Swift app.
->
-> **Why is there no direct `.ipa` file for iPhone/iPad?** Apple does not allow direct `.ipa` app downloads from GitHub without a paid Apple Developer signature.
+1. Download [**JAM-Mock-Test-Simulator-v1.6.0.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.6.0.ipa).
+2. Install it using any standard iOS sideloading tool:
+   - **Sideloadly** (Windows / macOS): Connect iPad/iPhone via USB → drag in the `.ipa` → enter your Apple ID → click **Start**.
+   - **AltStore / SideStore** (Windows / macOS / on-device refresh): Open the `.ipa` inside AltStore/SideStore to install and auto-refresh.
+   - **TrollStore** (supported iOS versions): Install permanently with no refresh needed.
+3. On your iPad/iPhone, open **Settings → General → VPN & Device Management** → trust your developer email.
+4. Launch **JAM Mock** from your Home Screen — it opens in **true edge-to-edge fullscreen** with **no clock, no date, no battery bar, and no Safari `×` button**.
+   - *Free Apple ID signing note:* Apple requires re-signing every 7 days (AltStore/SideStore can refresh automatically over Wi-Fi).
+
+### Install Android App (`.apk`)
+
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.6.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.6.0.apk).
+2. Open the `.apk` file (allow **Install unknown apps** for your browser if prompted). If upgrading from an older version and Android reports a signature conflict, export history JSON first, uninstall the old app, then install `v1.6.0`.
+3. Launch **JAM Mock** — runs in sticky immersive fullscreen with OS-level `FLAG_SECURE` screenshot/screen-recording blocking.
+
+### Web / PWA Quick Install
+
+1. Open **https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/**.
+2. **Android (Chrome/Edge):** Tap **Install App** (or **⋮ → Add to Home screen**).
+3. **iPad/iPhone (Safari):** Tap **Share → Add to Home Screen → Add**.
+
+> **Notifications from other apps (WhatsApp, calls, etc.):** Neither Apple nor Google allows websites or normal apps to silence other apps' notifications automatically. Before starting an exam, enable **Do Not Disturb / Focus** on your device (and optionally **Guided Access** on iPad under **Settings → Accessibility → Guided Access** to lock into the app).
+
+---
 
 ## Features
 
+- **Native Fullscreen Exam Lock (`Android APK` & `iOS/iPadOS IPA`)**
+  - **iPad/iPhone `.ipa`**: Hides system status bar (`prefersStatusBarHidden = true`), defers edge gestures (`preferredScreenEdgesDeferringSystemGestures = .all`), prevents iPad split-view chrome (`UIRequiresFullScreen = true`), blanks screenshots via a secure canvas (`isSecureTextEntry = true`), shields screen recording/AirPlay mirroring & app-switcher thumbnails, triggers a warning on screenshot events, and keeps the screen awake.
+  - **Android `.apk`**: Sticky immersive fullscreen hiding status & navigation bars, OS `FLAG_SECURE` screenshot/recording blocking, `FLAG_KEEP_SCREEN_ON`, and HTTPS-only WebView hardening.
+  - Both native apps bundle `pdf.js` and `jsPDF` locally for **100% offline PDF viewing and PDF result export**.
 - **Apple-Inspired Result Screen & Interactive Key Editor**
-  - Clean, spacious white card (`28 px` corners) designed for **phone (390 px)**, **iPad portrait (834 px)**, and **iPad landscape (1194 px)** with score ring left and tiles + summary right.
-  - Smooth staggered entrance animations, `900 ms` score count-up & ring draw (animates from old values to new after a key edit), and spring tiles — all respecting `prefers-reduced-motion`.
-  - Shows **time spent on each question** after submission (in every review row, inside the Question Bottom Sheet, and in the exported PDF) — never during the exam.
-  - Tap **Edit answer key** to open a bottom sheet (phone) or side panel (iPad) with question-number search, MCQ/MSQ/NAT/MTA controls, live changed-question highlighting & counter, `"Key edited"` badge, and `"Result updated · old → new"` toast.
-  - Direct **Results** button on the Home page and **Home** button on the Results page to switch freely without starting an exam.
-- **Permanent Unlimited Test History**
-  - Saves **all** previous test results forever (`IndexedDB` + persistent storage request + `localStorage` cache) with **no test limit** and **no auto-deletion**.
-  - Stores **Which exam**, **Exam name / Paper title**, **Date & time**, **Full marks breakdown**, **section-wise stats**, **every question's response/answer/time**, **answer key snapshot**, and cached PDFs.
-  - Includes **Search** (when 6+ tests are saved), **Export JSON**, and **Import JSON** so you can back up and restore your full history across devices anytime, even years later.
+  - Clean, spacious white card (`28 px` corners) on `#F5F5F7` designed for **phone (`390 px`)**, **iPad portrait (`834 px`)**, and **iPad landscape (`1194 px`)** with score ring left and tiles + summary right.
+  - Smooth staggered entrance, `900 ms` score count-up & ring draw (animating from old values to new after key edits), gentle spring tiles, and full `prefers-reduced-motion` support.
+  - Quiet **`Edit answer key`** link opens a **bottom sheet (phone)** or **side panel (iPad)** with question-number search, MCQ/MSQ/NAT/MTA editing, changed-row highlighting & counter, `"Key edited"` badge, `"Result updated · old → new"` toast, and error retry preserving edits.
+  - Inline **Edit exam name** (`60`-char limit with counter & toast).
+  - Clean results header (no `"John Smith"` displayed on Results card or exported PDF).
+- **Per-Question Time Tracking (After Result Only)**
+  - Displays time spent on each question inside every Question Review row, inside the Question Bottom Sheet, and in a **`Time`** column of the exported PDF — **never shown during the exam**.
+- **Direct Home ↔ Results Switching**
+  - **`Results`** button in the Home header opens results directly without starting an exam, and **`Home`** on Results jumps straight back.
 - **TCS iON Exam Interface**
-  - Sharp PDF rendering per question with pinch/scroll zoom, section tabs, **Previous** button right next to **Save & Next**, question palette, timer, mark for review, virtual numeric keypad (NAT), scientific calculator, always-visible **Submit** button with early-submission warning, and anti-back/fullscreen warnings.
-- **Privacy & Offline First**
-  - Your PDFs, answer keys, and test history never leave your device.
-  - Both the Android APK and the installed PWA work offline.
+  - Sharp PDF rendering per question with pinch/scroll zoom, section tabs, **`Previous`** button beside **`Save & Next`**, question palette, timer, mark for review, virtual numeric keypad (NAT), scientific calculator, always-visible **`Submit`** button with early-submission warning, and anti-back/leave warnings.
+- **Permanent Unlimited Test History**
+  - Saves **all** tests forever (`IndexedDB` + persistent storage request + `localStorage` cache) with **no test cap**.
+  - Includes **Search** (when 6+ tests are saved), **Export JSON**, **Import JSON**, and delete confirmation.
 
-## Rebuild Android APK from Source
+---
 
+## Security & Privacy
+
+- **[SECURITY.md](SECURITY.md)** — Responsible disclosure, Android/iOS hardening details, calculator allowlist, reproducible CI builds, and known OS limitations.
+- **[PRIVACY.md](PRIVACY.md)** — Zero data collection, no accounts, no analytics/trackers, local-only storage, and user data controls.
+- **[LICENSE](LICENSE)** — MIT License.
+
+---
+
+## Build from Source
+
+### Android APK (`ubuntu` / `macOS`)
 Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
-
 ```bash
 ./android/build.sh
+# Output: android/build/JAM-Mock-Test-Simulator-v1.6.0.apk
 ```
 
-Output is written to `android/build/JAM-Mock-Test-Simulator-v1.5.0.apk` (a signing keystore is generated locally at `~/.jammock-release.keystore` if not present).
+### Native iOS / iPadOS IPA (`macOS` with Xcode)
+Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
+```bash
+./ios/build_ipa.sh
+# Output: ios/build/JAM-Mock-Test-Simulator-v1.6.0.ipa
+```
 
-## Local Web Usage
+To sign and run directly on your own connected iPad/iPhone via Xcode:
+```bash
+cd ios && xcodegen generate && open JAMMock.xcodeproj
+```
+Select your Apple ID under **Signing & Capabilities → Team**, change the Bundle Identifier if needed, and press **Run**.
 
-Serve the folder over HTTP (required for Service Worker & PWA features):
-
+### Local Web Preview
 ```bash
 python3 -m http.server 8000
+# Open http://localhost:8000
 ```
 
-Then open `http://localhost:8000`.
+---
+
+## Recent Release History
+
+- **`v1.6.0`**: Added native Swift iOS/iPadOS `.ipa` app (`ios/`, true fullscreen hiding date/time bar, secure screenshot canvas, recording/app-switcher shield, offline bundled PDF.js/jsPDF, Share Sheet export), automated macOS GitHub Actions `.ipa` build, `<meta name="referrer" content="no-referrer">`, native screenshot warning hook, plus `SECURITY.md`, `PRIVACY.md`, `LICENSE`, and updated `README.md`.
+- **`v1.5.0`**: Removed candidate name from Results/PDF, added per-question time spent post-result (review rows, bottom sheet, PDF), fixed iPad status bar overlap, added Android `FLAG_SECURE` + `FLAG_KEEP_SCREEN_ON`.
+- **`v1.4.0`**: Apple-inspired result screen (`28 px` card, animated score ring, Edit Answer Key bottom sheet/side panel), exam `Previous` button next to `Save & Next`, direct `Home ↔ Results` navigation.
+- **`v1.3.0`**: Responsive phone/iPad layout, inline rename, JAM-only logo (removed yellow line & `"MOCK"`).
+- **`v1.2.1`**: Fixed Android launch crash (`getInsetsController()` after `setContentView`).
+- **`v1.2.0`**: Fullscreen manifest + always-visible `Submit` button with early-submission warning.
+- **`v1.1.0`**: Minimal scorecard, automatic answer-key re-scoring, unlimited permanent `IndexedDB` history.
+- **`v1.0.0`**: Initial PWA + Android APK + GitHub Actions release pipeline.

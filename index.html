@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#2c7fc0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="JAM Mock">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1708,10 +1709,11 @@ function violation(what){
   if(Date.now()-lastViol<2000)return;   /* leaving the app also drops full screen: count it once */
   lastViol=Date.now();
   S.viol=(S.viol||0)+1;save();
-  const msg=what==='back'?'Going back is not allowed during the exam.':what==='fs'?'Exiting full screen is not allowed during the exam.':'Leaving the exam screen is not allowed.';
+  const msg=what==='back'?'Going back is not allowed during the exam.':what==='fs'?'Exiting full screen is not allowed during the exam.':what==='screenshot'?'Screenshots are restricted during the exam.':'Leaving the exam screen is not allowed.';
   openMod(`Warning ${S.viol}`,`<p style="font-size:17px;margin:0 0 10px"><b style="color:#c62828">${msg}</b></p><p style="font-size:16px;margin:0">Please stay on the exam screen. Warnings so far: <b>${S.viol}</b>.</p>`,
     [[FSOK&&!fsEl()?'Return to full screen':'Continue test','pri',()=>{closeMod();goFS()}]]);
 }
+window.__onNativeScreenshot=()=>{if(S.running)violation('screenshot')};
 const IS_IPAD=/iPad/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function syncFSClass(){document.documentElement.classList.toggle('fs-ipad',IS_IPAD&&!!fsEl())}
 function fsBtn(){const b=$('#bFS');if(b)b.classList.toggle('hide',!FSOK||!!fsEl());syncFSClass()}
