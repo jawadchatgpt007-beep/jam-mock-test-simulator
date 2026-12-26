@@ -6,12 +6,12 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 | Platform | Download / Install | Notes |
 | --- | --- | --- |
-| **Android (APK)** | [**Download JAM-Mock-Test-Simulator-v1.3.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.3.0.apk) | Direct signed APK (~699 KB), true immersive fullscreen, 100% offline from first launch |
+| **Android (APK)** | [**Download JAM-Mock-Test-Simulator-v1.4.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.4.0.apk) | Direct signed APK (~705 KB), true immersive fullscreen, 100% offline from first launch |
 | **iPhone / iPad (iOS / iPadOS)** | [**Open Web App to Install**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Open in **Safari → Share → Add to Home Screen → Add** for a standalone offline app |
 | **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | Includes Android APK and offline web bundle (`.zip`) |
 
 ### Android APK Install Steps
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.3.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.3.0.apk).
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.4.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.4.0.apk).
 2. Open the downloaded `.apk` file (if prompted, allow **Install from this source** / **Unknown apps** for your browser). If upgrading from an older version and Android shows a conflict, uninstall the old app first (export history JSON beforehand if needed).
 3. Tap **Install**, then launch **JAM Mock** from your app drawer.
 4. Opens in **true sticky immersive fullscreen** (hides Android status bar clock and navigation bar; swipe edge briefly if needed). Supports PDF/JSON file picker, **Export/Import JSON**, **Download PDF**, always-visible **Submit** button with early-submission warning, and permanent offline history.
@@ -32,18 +32,17 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 ## Features
 
-- **Responsive Exam Result Card & Automatic Re-scoring**
-  - Clean, reusable result card designed for **phone (390 px)**, **iPad portrait (834 px)**, and **iPad landscape (1194 px, 40/60 two-column layout)**.
-  - Displays exam badge, inline-editable exam name (60-char limit with counter and toast feedback), candidate name, date/time, paper name, score panel with progress bar & accuracy, Correct / Incorrect / Negative tiles, and Total / Skipped / Time summary.
-  - Handles **Score pending** (no answer key) cleanly with `"—"` placeholders and an **Add answer key** button.
-  - Tap **Change answer key** to upload a new key (PDF/JSON) or edit JSON directly, or tap any question's edit icon to edit a single key — marks recalculate and save automatically.
-  - Includes clean light **Download PDF**, section performance cards, interactive question map, **Review skipped** shortcut, sticky filter chips, and a Question Bottom Sheet.
+- **Apple-Inspired Result Screen & Interactive Key Editor**
+  - Clean, spacious white card (`28 px` corners) designed for **phone (390 px)**, **iPad portrait (834 px)**, and **iPad landscape (1194 px)** with score ring left and tiles + summary right.
+  - Smooth staggered entrance animations, `900 ms` score count-up & ring draw (animates from old values to new after a key edit), and spring tiles — all respecting `prefers-reduced-motion`.
+  - Tap **Edit answer key** to open a bottom sheet (phone) or side panel (iPad) with question-number search, MCQ/MSQ/NAT/MTA controls, live changed-question highlighting & counter, `"Key edited"` badge, and `"Result updated · old → new"` toast.
+  - Direct **Results** button on the Home page and **Home** button on the Results page to switch freely without starting an exam.
 - **Permanent Unlimited Test History**
   - Saves **all** previous test results forever (`IndexedDB` + persistent storage request + `localStorage` cache) with **no test limit** and **no auto-deletion**.
   - Stores **Which exam**, **Exam name / Paper title**, **Date & time**, **Candidate name**, **Full marks breakdown**, **section-wise stats**, **every question's response/answer/time**, **answer key snapshot**, and cached PDFs.
   - Includes **Search** (when 6+ tests are saved), **Export JSON**, and **Import JSON** so you can back up and restore your full history across devices anytime, even years later.
 - **TCS iON Exam Interface**
-  - Sharp PDF rendering per question with pinch/scroll zoom, section tabs, question palette, timer, mark for review, virtual numeric keypad (NAT), scientific calculator, always-visible **Submit** button with early-submission warning, and anti-back/fullscreen warnings.
+  - Sharp PDF rendering per question with pinch/scroll zoom, section tabs, **Previous** button right next to **Save & Next**, question palette, timer, mark for review, virtual numeric keypad (NAT), scientific calculator, always-visible **Submit** button with early-submission warning, and anti-back/fullscreen warnings.
 - **Privacy & Offline First**
   - Your PDFs, answer keys, and test history never leave your device.
   - Both the Android APK and the installed PWA work offline.
@@ -56,7 +55,7 @@ Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
 ./android/build.sh
 ```
 
-Output is written to `android/build/JAM-Mock-Test-Simulator-v1.3.0.apk` (a signing keystore is generated locally at `~/.jammock-release.keystore` if not present).
+Output is written to `android/build/JAM-Mock-Test-Simulator-v1.4.0.apk` (a signing keystore is generated locally at `~/.jammock-release.keystore` if not present).
 
 ## Local Web Usage
 
