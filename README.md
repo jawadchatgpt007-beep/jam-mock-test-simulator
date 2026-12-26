@@ -1,24 +1,32 @@
 # JAM Mock Test Simulator
 
-A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**, **CSIR NET**, **CUET PG**, and more. Upload any question paper PDF and an optional answer key (PDF or JSON) — everything runs locally and offline on your device.
+A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**, **CSIR NET**, **CUET PG**, and more. Upload any question paper PDF and an optional answer key (PDF or JSON) — everything stays private and works offline on your device.
 
-## Live App (Install on Android, iPhone & iPad)
+## Download App
 
-Open the live GitHub Pages URL:
-**https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/**
+| Platform | Download / Install | Notes |
+| --- | --- | --- |
+| **Android (APK)** | [**Download JAM-Mock-Test-Simulator-v1.0.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.0.0.apk) | Direct signed APK (~715 KB), 100% offline from first launch (includes PDF.js & jsPDF) |
+| **iPhone / iPad (iOS / iPadOS)** | [**Open Web App to Install**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Open in **Safari → Share → Add to Home Screen → Add** for a full-screen offline app |
+| **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | Includes Android APK and offline web bundle (`.zip`) |
 
-### Install on Android (Phone / Tablet)
-1. Open the link above in **Chrome** (or Edge).
-2. Tap the **Install App** button in the top bar (or **⋮ Menu → Install app / Add to Home screen**).
-3. Tap **Install**. The app appears in your app drawer and runs full-screen offline.
+### Android APK Install Steps
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.0.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.0.0.apk).
+2. Open the downloaded `.apk` file (if prompted, allow **Install from this source** / **Unknown apps** for your browser).
+3. Tap **Install**, then launch **JAM Mock** from your app drawer.
+4. Supports PDF/JSON file picker, **Export JSON**, **Download Result PDF** (saves to `Downloads/JAM Mock/`), and automatic saving of your last 10 tests offline.
 
-### Install on iPhone / iPad (iOS / iPadOS)
-1. Open the link above in **Safari**.
+### Android PWA Alternative (No APK Prompt)
+1. Open **https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/** in **Chrome** (or Edge).
+2. Tap **Install App** in the header (or **⋮ Menu → Install app / Add to Home screen**).
+
+### iPhone / iPad Install Steps
+1. Open **https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/** in **Safari**.
 2. Tap the **Share** button (square with an arrow pointing up).
 3. Scroll down and tap **Add to Home Screen** → **Add**.
 4. Launch **JAM Mock** from your Home Screen icon for a full-screen, no-browser-bar app experience that works offline.
 
-> **Note on iOS/iPad:** Apple does not allow direct `.ipa` app downloads from GitHub without a paid Apple Developer certificate. Installing via Safari **Add to Home Screen** gives you a permanent, full-screen standalone app with offline support and local storage. On Android, Chrome installs it directly as a WebAPK app in your app drawer (and the GitHub Pages URL can also be wrapped into an APK/AAB via [PWABuilder](https://www.pwabuilder.com) if desired).
+> **Why is there no direct `.ipa` file for iPhone/iPad?** Apple does not allow direct `.ipa` app downloads from GitHub without a paid Apple Developer signature. Installing via Safari **Add to Home Screen** gives you a permanent, full-screen standalone app with offline support and local storage that never expires.
 
 ## Features
 
@@ -33,9 +41,19 @@ Open the live GitHub Pages URL:
   - Sharp PDF rendering per question with pinch/scroll zoom, section tabs, question palette, timer, mark for review, virtual numeric keypad (NAT), scientific calculator, and anti-back/fullscreen warnings.
 - **Privacy & Offline First**
   - Your PDFs, answer keys, and last 10 test results never leave your device.
-  - Service Worker caches the app shell and PDF engine so the installed app works offline.
+  - Both the Android APK and the installed PWA work offline.
 
-## Local Usage
+## Rebuild Android APK from Source
+
+Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
+
+```bash
+./android/build.sh
+```
+
+Output is written to `android/build/JAM-Mock-Test-Simulator-v1.0.0.apk` (a signing keystore is generated locally at `~/.jammock-release.keystore` if not present).
+
+## Local Web Usage
 
 Serve the folder over HTTP (required for Service Worker & PWA features):
 
