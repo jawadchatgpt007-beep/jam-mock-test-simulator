@@ -123,7 +123,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
     <button class="sbtn" id="bCopySample">Copy sample</button>
    </details>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="note">Works best with official-style JAM papers where questions start with "Q.1", "Q.2"… and options are "(A)", "(B)", "(C)", "(D)". Each question is drawn straight from the PDF at your screen's full resolution. Scanned PDFs (no selectable text) open in full-page mode. Your PDFs and last 10 test results stay privately on this device — nothing is uploaded anywhere.</p>
+   <p class="note">Works best with official-style JAM papers where questions start with "Q.1", "Q.2"… and options are "(A)", "(B)", "(C)", "(D)". Each question is drawn straight from the PDF at your screen's full resolution. Scanned PDFs (no selectable text) open in full-page mode. All your test results stay saved privately on this device forever (use Export JSON anytime for backup).</p>
   </div>
  </div>
 </main>
@@ -238,96 +238,91 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 
 <!-- ============ RESULT ============ -->
 <style>
-#result{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#f1f4f8;padding:calc(38px + env(safe-area-inset-top)) 14px calc(60px + env(safe-area-inset-bottom))}
-.rw{max-width:1106px;margin:0 auto;display:grid;gap:16px;background:#fff;border-radius:10px;padding:28px 24px 40px;box-shadow:0 1px 3px #0000000d}
+#result{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f7fa;padding:calc(20px + env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom))}
+.rw{max-width:960px;margin:0 auto;display:grid;gap:14px}
 #app.res .title-bar,#app.res footer{display:none}
-.hero{width:100%;max-width:712px;margin:0 auto;background:#060606;border:1px solid #1d1d1d;border-radius:22px;padding:42px 52px 26px;color:#fff;box-shadow:0 18px 40px #00000026;position:relative}
-.hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.hero .lbl{font:600 11px/1 Arial,sans-serif;letter-spacing:4.5px;color:#9b9b9b;margin:0 0 12px}
-.hero .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.hero .flt{display:inline-block;padding:5px 16px;border-radius:14px;background:#2b2208;border:1px solid #7a5f17;color:#e8bb43;font:bold 12px Arial,sans-serif;letter-spacing:.5px}
-.hero .hname{font:600 18px/1.3 Arial,sans-serif;color:#f3f4f6;margin:16px 0 4px}
-.hero .hmeta{font:12px "Courier New",monospace;color:#8a8a8a;letter-spacing:.3px}
-.hero .chip{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #2e2e2e;border-radius:7px;background:#0d0d0d;font:12px "Courier New",monospace;color:#e4e4e4;max-width:300px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:2px}
-.hero .chip i{width:6px;height:6px;border-radius:50%;background:#e8bb43;flex:none}
-.hero .big{margin:46px 0 28px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
-.hero .big b{font:400 88px/0.9 "Playfair Display","Didot","Bodoni 72",Georgia,serif;color:#fff;letter-spacing:1px}
-.hero .big span{font:700 44px/1 "Playfair Display","Didot","Bodoni 72",Georgia,serif;color:#e8bb43;font-variant-numeric:oldstyle-nums}
-.hero .big span em{font-style:normal;font-weight:400;margin-right:12px}
-.hero hr{border:0;border-top:1px solid #222;margin:0 0 28px}
-.hero .pct{display:flex;align-items:center;gap:44px}
-.hero .pct .v{font:300 28px/1 "Courier New",monospace;color:#e8bb43;letter-spacing:3px}
-.hero .pct .k{font:10px "Courier New",monospace;letter-spacing:3px;color:#5a5a5a;margin:14px 0 8px}
-.hero .pct .a{font:bold 13px "Courier New",monospace;color:#e8bb43;letter-spacing:.5px}
-.hero .bar{flex:1;height:3px;background:#262626;border-radius:2px;position:relative;margin-top:-28px}
-.hero .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b98a1c,#f0c75a);border-radius:2px}
-.hero .of{font:11px "Courier New",monospace;color:#e8bb43;letter-spacing:2px;margin-top:-28px;white-space:nowrap}
-.hero .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
-.hero .tm{display:flex;align-items:center;gap:8px;font:11px "Courier New",monospace;color:#8a8a8a;letter-spacing:.5px}
-.hero .ed{height:35px;padding:0 12px;border:1px solid #333;border-radius:4px;background:#0e0e0e;color:#fff;font:12px Arial,sans-serif}
-.stats{width:100%;max-width:618px;margin:6px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.stat{background:#f4f6f9;border:1px solid #e2e6ec;border-radius:10px;padding:15px 15px 16px;min-height:96px}
-.stat .h{display:flex;align-items:center;gap:10px;font:600 13px Arial,sans-serif;color:#475569}
-.stat .h i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none}
-.stat b{display:block;font:bold 28px/1 Arial,sans-serif;color:#0f172a;margin-top:12px}
-.mrows{width:100%;max-width:618px;margin:4px auto 0;display:grid;gap:8px}
-.mrow{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 14px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;font:bold 14px Arial,sans-serif;color:#0f172a}
-.mrow span{display:flex;align-items:center;gap:9px}
-.mrow i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;color:#fff;font:bold 15px/1 Arial;font-style:normal}
-.mrow b{font-size:17px}
-.racts{max-width:618px;width:100%;margin:10px auto 6px;justify-content:center}
-.hist{width:100%;max-width:712px;margin:0 auto;display:grid;gap:8px}
-.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:bold 15px Arial,sans-serif;color:#0f172a;margin:4px 0 2px}
-.hhead .hsb{font-weight:normal;font-size:13px;color:#64748b}
-.hhead .hact{display:flex;gap:8px;align-items:center}
-.hhead .sbtn{min-height:30px;padding:0 10px;font-size:12.5px}
-.hcard{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 14px;background:#fff;border:1px solid #dce6f1;border-radius:8px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
-.hcard:hover{border-color:#2c7fc0;background:#f8fbff;box-shadow:0 2px 6px #1b6fb814}
-.hcard.on{border-color:#e8bb43;background:#fffbeb}
-.hcard .hl{flex:1;display:grid;gap:3px;min-width:0}
+.scorecard{background:#fff;border:1px solid #d9e3ee;border-radius:8px;padding:18px 20px;display:grid;gap:14px}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.sc-meta{min-width:0;flex:1}
+.sc-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc-exam{display:inline-block;padding:2px 8px;border-radius:4px;background:#e8f2fc;color:#1b5e99;font:700 11.5px/1.4 Arial,sans-serif;letter-spacing:.3px}
+.sc-title{font:700 18px/1.25 Arial,sans-serif;color:#0f172a;margin:0}
+.sc-sub{font:13px/1.4 Arial,sans-serif;color:#64748b;margin-top:4px;word-break:break-word}
+.sc-edit{min-height:32px;padding:0 11px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:4px;font-size:13px;white-space:nowrap}
+.sc-edit:hover{border-color:#94a3b8;background:#f8fafc}
+.sc-main{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sc-score{display:flex;align-items:baseline;gap:6px}
+.sc-score b{font:700 44px/1 Arial,sans-serif;color:#0f172a;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.sc-score span{font:400 20px/1 Arial,sans-serif;color:#64748b;font-variant-numeric:tabular-nums}
+.sc-pct{font:600 14px/1.3 Arial,sans-serif;color:#334155;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc-pct em{font-style:normal;color:#64748b;font-weight:400}
+.sc-bar{height:5px;background:#e5ecf3;border-radius:99px;overflow:hidden}
+.sc-bar i{display:block;height:100%;background:#1b6fb8;border-radius:99px;transition:width .25s ease}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px 8px;padding-top:12px;border-top:1px solid #e6edf3}
+.sc-cell{display:grid;gap:2px}
+.sc-cell span{font:11.5px/1.2 Arial,sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.3px}
+.sc-cell b{font:700 17px/1.2 Arial,sans-serif;color:#0f172a;font-variant-numeric:tabular-nums}
+.sc-cell.ok b{color:#15803d}
+.sc-cell.bad b{color:#dc2626}
+.sc-note{font:13px/1.35 Arial,sans-serif;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:4px;padding:7px 10px}
+.racts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.racts .bigb,.racts .fbtn{min-height:40px;padding:0 16px;font-size:14.5px;border-radius:4px}
+.hist{width:100%;display:grid;gap:8px}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 15px Arial,sans-serif;color:#0f172a;margin:4px 0 2px}
+.hhead .hsb{font-weight:400;font-size:12.5px;color:#64748b}
+.hhead .hact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hhead .sbtn,.hhead .himp{min-height:30px;padding:0 10px;font-size:12.5px;display:inline-flex;align-items:center;border:1px solid #cbd5e1;background:#fff;border-radius:4px;color:#1e293b;position:relative;overflow:hidden;cursor:pointer}
+.hhead .himp input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hsearch{width:100%;height:36px;padding:0 10px;border:1px solid #cbd5e1;border-radius:4px;font-size:14px;background:#fff}
+.hcard{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #d9e3ee;border-radius:6px;cursor:pointer;transition:border-color .15s,background .15s}
+.hcard:hover{border-color:#2c7fc0;background:#f8fbff}
+.hcard.on{border-color:#1b6fb8;background:#eff6ff}
+.hcard .hl{flex:1;display:grid;gap:2px;min-width:0}
 .hcard .htop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.hcard .ebadge{display:inline-block;padding:2px 8px;border-radius:10px;background:#e3f1fb;border:1px solid #b5d6f0;color:#1b5e99;font:bold 11px/1.3 Arial,sans-serif;letter-spacing:.3px;flex:none}
-.hcard.on .ebadge{background:#fef3c7;border-color:#e8bb43;color:#92400e}
-.hcard .hl b{font-size:15px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hcard .hl .hsub{font-size:12.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hcard .hmarks{display:grid;justify-items:end;gap:2px;flex:none}
-.hcard .hs{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
-.hcard .hs b{font:700 20px/1 "Playfair Display",Georgia,serif;color:#0f172a}
-.hcard .hs span{font-size:13px;color:#64748b}
-.hcard .hs em{font-style:normal;font-size:12px;color:#b45309;margin-left:4px;font-weight:bold}
+.hcard .ebadge{display:inline-block;padding:1px 7px;border-radius:4px;background:#e8f2fc;color:#1b5e99;font:700 11px/1.4 Arial,sans-serif;flex:none}
+.hcard.on .ebadge{background:#1b6fb8;color:#fff}
+.hcard .hl b{font-size:14.5px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcard .hl .hsub{font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcard .hmarks{display:grid;justify-items:end;gap:1px;flex:none}
+.hcard .hs{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.hcard .hs b{font:700 17px/1 Arial,sans-serif;color:#0f172a;font-variant-numeric:tabular-nums}
+.hcard .hs span{font-size:12.5px;color:#64748b}
+.hcard .hs em{font-style:normal;font-size:11.5px;color:#1b5e99;margin-left:4px;font-weight:700}
 .hcard .hstat{font-size:11.5px;color:#64748b;white-space:nowrap}
-.hcard .hstat .ok{color:#1d8a2e}.hcard .hstat .bad{color:#cc2b2b}
+.hcard .hstat .ok{color:#15803d}.hcard .hstat .bad{color:#dc2626}
 .hcard .hbtns{display:flex;align-items:center;gap:6px;flex:none}
-.hcard .sbtn{min-width:70px;min-height:34px;padding:0 10px}
-.hcard .hdel{width:32px;height:34px;border:1px solid #e2e8f0;background:#fff;color:#94a3b8;border-radius:3px;font-size:17px;line-height:1;padding:0}
+.hcard .sbtn{min-width:62px;min-height:32px;padding:0 10px;font-size:13px;border-color:#cbd5e1;border-radius:4px}
+.hcard .hdel{width:30px;height:32px;border:1px solid #e2e8f0;background:#fff;color:#94a3b8;border-radius:4px;font-size:16px;line-height:1;padding:0}
 .hcard .hdel:hover{color:#dc2626;border-color:#fca5a5;background:#fef2f2}
-.hlist{display:grid;gap:8px;max-height:540px;overflow:auto;padding-right:2px}
-@media (max-width:640px){
- .hero{padding:28px 20px 20px}.hero .big{margin:28px 0 22px}.hero .big b{font-size:56px}.hero .big span{font-size:30px}.hero .pct{flex-wrap:wrap;gap:16px}.hero .bar,.hero .of{margin-top:0}
- .hcard{flex-wrap:wrap;gap:8px}.hcard .hl{flex-basis:100%}.hcard .hmarks{justify-items:start;flex:1}
- .stats{gap:12px}
-}
-.tbl{background:#fff;border:1px solid #c9dced;border-radius:4px;overflow:auto}
-.tbl h2{margin:0;font-size:17px;padding:10px 14px;background:var(--blue);color:#fff}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:9px 10px;border-bottom:1px solid #e6edf3;text-align:left;white-space:nowrap}
-th{background:#f3f8fc;font-size:14px}
+.hlist{display:grid;gap:7px;max-height:440px;overflow:auto;padding-right:2px}
+.tbl{background:#fff;border:1px solid #d9e3ee;border-radius:6px;overflow:auto}
+.tbl h2{margin:0;font-size:15px;padding:9px 14px;background:#f1f5f9;color:#0f172a;border-bottom:1px solid #d9e3ee;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tbl h2 span{font-weight:400;font-size:12.5px;color:#64748b}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #e6edf3;text-align:left;white-space:nowrap}
+th{background:#f8fafc;font-size:13px;color:#475569;font-weight:700}
 tr.cl{cursor:pointer}tr.cl:hover{background:#f6fbff}
-.ok{color:#1d8a2e;font-weight:bold}.bad{color:#cc2b2b;font-weight:bold}.dim{color:#888}
-.filt{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #e6edf3}
-.filt button{min-height:38px;padding:0 14px;border:1px solid #9bbfdf;background:#fff;border-radius:18px;font-size:14px}
-.filt button.on{background:#1b6fb8;color:#fff}
-.racts{display:flex;gap:10px;flex-wrap:wrap}
+td.kedit{cursor:pointer;color:#1b5e99;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+td.kedit:hover{background:#eff6ff}
+.ok{color:#15803d;font-weight:bold}.bad{color:#dc2626;font-weight:bold}.dim{color:#888}
+.filt{display:flex;gap:7px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid #e6edf3;background:#fff}
+.filt button{min-height:34px;padding:0 12px;border:1px solid #cbd5e1;background:#fff;border-radius:16px;font-size:13px;color:#334155}
+.filt button.on{background:#1b6fb8;border-color:#1b6fb8;color:#fff}
+@media (max-width:640px){
+ .scorecard{padding:14px 14px}
+ .sc-score b{font-size:36px}
+ .sc-grid{grid-template-columns:repeat(3,1fr)}
+ .hcard{flex-wrap:wrap;gap:8px}.hcard .hl{flex-basis:100%}.hcard .hmarks{justify-items:start;flex:1}
+}
 </style>
 <section id="result" class="hide"><div class="rw">
- <div class="hero" id="hero"></div>
- <div class="stats" id="stats"></div>
- <div class="mrows" id="mrows"></div>
- <div class="racts"><button class="bigb" id="bPDF">Download result PDF</button><button class="bigb alt" id="bRetake">Retake this paper</button><button class="bigb alt" id="bNew">New paper</button><button class="bigb alt" id="bCopyResp">Copy responses JSON</button><label class="bigb alt fbtn" style="font-weight:normal">Load / change answer key<input type="file" id="fKey2" accept="application/pdf,.pdf,application/json,.json,.txt"></label></div>
- <div class="hist hide" id="histR"></div>
- <div id="rnokey" class="msg err hide" style="text-align:center">No answer key loaded — your responses are shown without marks. Load a key (PDF or JSON) to score this attempt.</div>
+ <div class="scorecard" id="hero"></div>
+ <div id="rtoast" class="sc-note hide"></div>
+ <div class="racts"><button class="bigb" id="bPDF">Download PDF</button><button class="bigb alt" id="bEditKey">Change answer key</button><button class="bigb alt" id="bRetake">Retake</button><button class="bigb alt" id="bNew">New paper</button><input class="hide" type="file" id="fKey2" accept="application/pdf,.pdf,application/json,.json,.txt"></div>
+ <div id="rnokey" class="msg err hide">No answer key loaded — tap <b>Change answer key</b> to score or edit marks automatically.</div>
  <div class="tbl"><h2>Section-wise</h2><table id="secTbl"></table></div>
- <div class="tbl"><h2>Question-wise review (tap a row to view the question)</h2><div class="filt" id="filt"></div><table id="qTbl"></table></div>
+ <div class="tbl"><h2>Question-wise review <span>(tap row to view question · tap Correct Answer to edit key)</span></h2><div class="filt" id="filt"></div><table id="qTbl"></table></div>
+ <div class="hist hide" id="histR"></div>
 </div></section>
 
 <footer>Version : 17.07.00</footer>
@@ -1042,9 +1037,15 @@ function evalQ(q){
 const fmtR=r=>r==null?'—':Array.isArray(r)?r.join(','):String(r);
 const r2=x=>Math.round(x*100)/100;
 /* a finished test as a self-contained record, so old results can be shown completely without the paper */
-let curR=null,histMem=null;
-const HKEY='jamsim_hist',HIDB='hist_v2',HMAX=10;
+let curR=null,histMem=null,hQuery='',rToastTimer=null;
+const HKEY='jamsim_hist',HIDB='hist_v2';
 const revPdfCache=new Map();
+function showRToast(msg){
+  const el=$('#rtoast');if(!el)return;
+  el.textContent=msg;el.classList.remove('hide');
+  clearTimeout(rToastTimer);
+  rToastTimer=setTimeout(()=>el.classList.add('hide'),4000);
+}
 function buildSummary(rows,haveKey){
   const tot=r2(rows.reduce((a,e)=>a+e.got,0)),max=rows.reduce((a,e)=>a+e.m,0);
   const ok=rows.filter(e=>e.res==='ok').length,bad=rows.filter(e=>e.res==='bad').length,mta=rows.filter(e=>e.res==='mta').length;
@@ -1074,24 +1075,116 @@ function buildR(){
     used:S.dur*60-Math.max(0,S.timeLeft),viol:S.viol||0,haveKey,layout:S.layout||'',
     summary:buildSummary(rows,haveKey),rows,keySnapshot};
 }
-/* score a saved record again with the answer key that is loaded now */
-function rescoreR(R){
-  const haveKey=Object.keys(S.key).length>0;
-  const rows=R.rows.map(o=>{const k=S.key[o.n];const t=(k&&k.type)||o.t,m=(k&&k.marks)||o.m;let got=0,res='na';
+/* score a saved record again with the given (or currently loaded) answer key */
+function rescoreR(R,keyObj){
+  const K=keyObj||S.key||{};
+  const haveKey=Object.keys(K).length>0;
+  const rows=(R.rows||[]).map(o=>{
+    const k=K[o.n];
+    const t=(k&&k.type)||o.t,m=(k&&k.marks)||o.m;
+    const sel=Array.isArray(o.sel)?o.sel:(o.r==null?[]:String(o.r).split(',').map(x=>x.trim()).filter(Boolean));
+    let got=0,res='na';
     if(!k||!k.ans)res=o.r!=null?'nokey':'na';
     else if(k.ans.mta){got=m;res='mta'}
     else if(o.r==null)res='na';
     else if(t==='NAT'){const v=parseFloat(o.r);if(isFinite(v)&&k.ans.min!=null&&v>=k.ans.min-1e-9&&v<=k.ans.max+1e-9){got=m;res='ok'}else res='bad'}
-    else if(t==='MSQ'){if(o.sel.slice().sort().join()===(k.ans.l||[]).join()){got=m;res='ok'}else res='bad'}
-    else{if(k.ans.l&&k.ans.l.includes(o.sel[0])){got=m;res='ok'}else{got=t==='MCQ'?-m/3:0;res='bad'}}
-    return {...o,t,m,got,res,k:fmtAns(k&&k.ans),kl:k&&k.ans&&k.ans.l||[]}});
-  const keySnapshot={};if(haveKey)for(const n of Object.keys(S.key))keySnapshot[n]=S.key[n];
+    else if(t==='MSQ'){if(sel.slice().sort().join()===(k.ans.l||[]).join()){got=m;res='ok'}else res='bad'}
+    else{if(k.ans.l&&k.ans.l.includes(sel[0])){got=m;res='ok'}else{got=t==='MCQ'?-m/3:0;res='bad'}}
+    return {...o,t,m,sel,got,res,k:fmtAns(k&&k.ans),kl:k&&k.ans&&k.ans.l||[]};
+  });
+  const keySnapshot={};if(haveKey)for(const n of Object.keys(K))keySnapshot[n]=K[n];
   return normRec({...R,rows,haveKey,keySnapshot,summary:buildSummary(rows,haveKey)});
+}
+function recKeyObj(R){
+  if(R&&R.keySnapshot&&Object.keys(R.keySnapshot).length)return {...R.keySnapshot};
+  const K={};
+  for(const row of (R&&R.rows||[])){
+    if(row.k&&row.k!=='—'){
+      const a=keyVal(row.k);
+      if(a)K[row.n]={ans:a,type:row.t,marks:row.m};
+    }
+  }
+  return K;
+}
+function recKeyToJSON(R){
+  const K=recKeyObj(R);
+  const ans=Object.keys(K).map(Number).sort((a,b)=>a-b).map(n=>{
+    const k=K[n];const e={q:n};if(k.type)e.type=k.type;e.key=fmtAns(k.ans);if(k.marks)e.marks=k.marks;return e;
+  });
+  return JSON.stringify({exam:R.exam||inferExam(R.title,R.paper),title:R.title,duration:R.dur,answers:ans},null,2);
+}
+function applyKeyToResult(newKey,meta,msg){
+  if(!curR)return;
+  const R2=rescoreR(curR,newKey);
+  if(meta&&meta.exam)R2.exam=meta.exam;
+  if(meta&&meta.title)R2.title=meta.title;
+  if(curR.id===S.resultId){
+    setKey(newKey,meta||S.keyMeta);
+  }
+  putHist(R2);
+  renderResult(R2);
+  showRToast(msg||'Marks updated automatically from the new answer key.');
+}
+function openEditKeyModal(){
+  if(!curR)return;
+  const curJson=recKeyToJSON(curR);
+  openMod('Change answer key',
+    `<div style="display:grid;gap:12px">
+      <p class="note" style="margin:0;font-size:14px">Upload a new answer key (PDF/JSON) or edit the JSON below. All marks for <b>${esc(curR.title)}</b> recalculate and save automatically.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="sbtn" id="mkUpload">Choose PDF / JSON file</button>
+        <span class="note">or edit individual answers by tapping the Correct Answer column in the review table.</span>
+      </div>
+      <textarea id="mkJson" style="min-height:220px;font:13px/1.4 monospace" placeholder='{"answers":{"1":"B","31":"A,C","41":"2.4 to 2.6"}}'>${esc(curJson)}</textarea>
+    </div>`,
+    [['Cancel','',closeMod],['Save & Re-score','pri',()=>{
+      try{
+        const {key,meta}=keyFromJSON(JSON.parse($('#mkJson').value));
+        closeMod();
+        applyKeyToResult(key,meta,'Answer key updated — marks recalculated and saved.');
+      }catch(e){
+        openMod('Invalid JSON',`<p style="font-size:15px">${esc(e.message)}</p>`,[['OK','pri',closeMod]]);
+      }
+    }]]);
+  setTimeout(()=>{
+    const up=$('#mkUpload');
+    if(up)up.onclick=()=>{closeMod();const inp=$('#fKey2');if(inp){inp.value='';inp.click()}};
+  },20);
+}
+function editSingleKey(qNo){
+  if(!curR)return;
+  const row=curR.rows.find(x=>x.n===+qNo);if(!row)return;
+  const curK=row.k==='—'?'':row.k;
+  openMod(`Edit key — Q.${row.n}`,
+    `<div style="display:grid;gap:12px">
+      <div class="note" style="font-size:14px">Your answer: <b>${esc(row.r==null?'—':row.r)}</b> · Current result: <b>${esc(row.res)}</b></div>
+      <label class="fld"><b>Correct answer</b><input id="skAns" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${esc(curK)}" placeholder="e.g. B, or A,C, or 2.4 to 2.6, or MTA"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="fld"><b>Type</b><select id="skType" style="width:100%;height:42px;font-size:15px;padding:0 8px;border:1px solid #bbb;border-radius:4px"><option${row.t==='MCQ'?' selected':''}>MCQ</option><option${row.t==='MSQ'?' selected':''}>MSQ</option><option${row.t==='NAT'?' selected':''}>NAT</option></select></label>
+        <label class="fld"><b>Marks</b><input id="skMarks" type="number" min="0.5" step="0.5" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${row.m}"></label>
+      </div>
+      <p class="note" style="margin:0">Leave answer blank to clear the key for Q.${row.n}. Total score updates immediately.</p>
+    </div>`,
+    [['Cancel','',closeMod],['Save & Re-score','pri',()=>{
+      const K=recKeyObj(curR);
+      const raw=$('#skAns').value.trim();
+      const tp=$('#skType').value;
+      const mk=Math.max(0.5,parseFloat($('#skMarks').value)||row.m);
+      if(!raw){delete K[row.n];}
+      else{
+        const a=keyVal(raw);
+        if(!a){alert('Could not understand that answer. Try A, B, C, D, A,C, a number, "min to max", or MTA.');return}
+        K[row.n]={ans:a,type:tp,marks:mk};
+      }
+      closeMod();
+      applyKeyToResult(K,null,`Q.${row.n} key updated — total marks recalculated.`);
+    }]]);
+  setTimeout(()=>{const i=$('#skAns');if(i){i.focus();i.select()}},40);
 }
 function getHist(){
   if(Array.isArray(histMem))return histMem;
   const h=LS.get(HKEY);
-  histMem=(Array.isArray(h)?h:[]).map(normRec).filter(Boolean).sort((a,b)=>b.id-a.id).slice(0,HMAX);
+  histMem=(Array.isArray(h)?h:[]).map(normRec).filter(Boolean).sort((a,b)=>b.id-a.id);
   return histMem;
 }
 async function pruneHistPdfs(list){
@@ -1102,13 +1195,17 @@ async function pruneHistPdfs(list){
     for(const k of ks){if(typeof k==='string'&&k.startsWith('pdf_')&&!keep.has(k)){await IDB.del(k);revPdfCache.delete(k)}}
   }catch(e){}
 }
+function writeLSHist(clean){
+  if(LS.set(HKEY,clean))return;
+  // If localStorage fills up after many tests, strip keySnapshot first, then cache newest subset in LS while ALL tests stay in IndexedDB forever
+  const slim=clean.map(({keySnapshot,...rest})=>rest);
+  if(LS.set(HKEY,slim))return;
+  for(const n of [50,25,10,5,1]){if(LS.set(HKEY,slim.slice(0,n)))return}
+}
 function persistHist(list){
-  const clean=list.map(normRec).filter(Boolean).sort((a,b)=>b.id-a.id).slice(0,HMAX);
+  const clean=list.map(normRec).filter(Boolean).sort((a,b)=>b.id-a.id);
   histMem=clean;
-  if(!LS.set(HKEY,clean)){
-    // Fallback for tight localStorage quota: keep metadata/rows without keySnapshot in LS; full record lives in IDB
-    LS.set(HKEY,clean.map(({keySnapshot,...rest})=>rest));
-  }
+  writeLSHist(clean);
   IDB.put(HIDB,JSON.stringify(clean));
   pruneHistPdfs(clean);
   drawHist();
@@ -1118,12 +1215,12 @@ function putHist(R){
   const h=getHist().filter(x=>x.id!==rec.id);
   h.unshift(rec);
   persistHist(h);
-  // Save PDF bytes separately in IndexedDB so clicking this past test can display exact question images too
-  if(rec.paperId&&S.bytes&&S.paperId===rec.paperId){IDB.put(rec.paperId,S.bytes)}
+  // Save PDF bytes separately in IndexedDB (best-effort so quota limits never prevent saving the permanent test record)
+  if(rec.paperId&&S.bytes&&S.paperId===rec.paperId){try{IDB.put(rec.paperId,S.bytes)}catch(e){}}
 }
 function delHist(id){
   const target=getHist().find(x=>x.id===+id);if(!target)return;
-  openMod('Delete saved test?',`<p style="font-size:15px;margin:0">Remove <b>${esc(target.title)}</b> (${fmtDate(target.at)}) from your saved history?</p>`,
+  openMod('Delete saved test?',`<p style="font-size:15px;margin:0">Remove <b>${esc(target.title)}</b> (${fmtDate(target.at)}) from your permanent history?</p>`,
     [['Cancel','',closeMod],['Delete','pri',()=>{
       const next=getHist().filter(x=>x.id!==+id);
       if(curR&&curR.id===+id)curR=next[0]||null;
@@ -1140,6 +1237,24 @@ function exportHist(){
   a.download=`jam-mock-history-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+async function importHistFile(file){
+  try{
+    const o=JSON.parse(await file.text());
+    const arr=Array.isArray(o)?o:(Array.isArray(o.tests)?o.tests:null);
+    if(!arr||!arr.length){openMod('Import history','<p>No test records found in that file.</p>',[['OK','pri',closeMod]]);return}
+    const map=new Map();
+    for(const r of getHist())map.set(r.id,r);
+    let added=0;
+    for(const r of arr){const nr=normRec(r);if(nr&&nr.id){if(!map.has(nr.id))added++;map.set(nr.id,nr)}}
+    persistHist([...map.values()]);
+    openMod('History restored',`<p style="font-size:15px">Merged <b>${added}</b> new record(s). Total saved tests: <b>${getHist().length}</b>.</p>`,[['OK','pri',closeMod]]);
+  }catch(e){
+    openMod('Import failed',`<p style="font-size:15px">Could not read JSON file: ${esc(e.message)}</p>`,[['OK','pri',closeMod]]);
+  }
+}
+async function requestPersistentStorage(){
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+}
 async function syncHistFromIDB(){
   try{
     const raw=await IDB.get(HIDB);if(!raw)return;
@@ -1147,8 +1262,8 @@ async function syncHistFromIDB(){
     const map=new Map();
     for(const r of getHist())map.set(r.id,r);
     for(const r of arr){const nr=normRec(r);if(nr&&(!map.has(nr.id)||(nr.keySnapshot&&!map.get(nr.id).keySnapshot)))map.set(nr.id,nr)}
-    const merged=[...map.values()].sort((a,b)=>b.id-a.id).slice(0,HMAX);
-    histMem=merged;LS.set(HKEY,merged);
+    const merged=[...map.values()].sort((a,b)=>b.id-a.id);
+    histMem=merged;writeLSHist(merged);
     drawHist();
   }catch(e){}
 }
@@ -1158,8 +1273,10 @@ function sumR(R){
   return {tot,max,ok,bad,att,unatt:rows.length-att,neg:r2(rows.filter(e=>e.got<0).reduce((a,e)=>a-e.got,0)),gain:r2(rows.filter(e=>e.got>0).reduce((a,e)=>a+e.got,0))};
 }
 const fmtDate=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
-function drawHist(){
+function drawHist(keepFocusId){
   const h=getHist();
+  const q=hQuery.trim().toLowerCase();
+  const shown=q?h.filter(R=>`${R.exam||''} ${R.title||''} ${R.paper||''} ${fmtDate(R.at)}`.toLowerCase().includes(q)):h;
   const card=(R,mark)=>{
     const m=sumR(R);const pct=m.max?Math.max(0,m.tot)/m.max*100:0;const on=mark&&curR&&curR.id===R.id;
     const exam=R.exam||inferExam(R.title,R.paper);
@@ -1180,8 +1297,15 @@ function drawHist(){
   };
   for(const id of ['#histR','#histS']){
     const el=$(id);if(!el)continue;
-    el.innerHTML=h.length?`<div class="hhead"><div>Last ${HMAX} Tests <span class="hsb">(${h.length}/${HMAX} saved — tap any test for full details)</span></div><div class="hact"><button type="button" class="sbtn" data-exp="1">Export JSON</button></div></div><div class="hlist">${h.map(R=>card(R,id==='#histR')).join('')}</div>`:'';
-    el.classList.toggle('hide',!h.length);
+    if(!h.length){el.innerHTML='';el.classList.add('hide');continue}
+    const existingList=el.querySelector('.hlist');
+    const searchHtml=h.length>=6?`<input type="search" class="hsearch" data-hq="${id}" value="${esc(hQuery)}" placeholder="Search ${h.length} saved tests (exam, name, date)…">`:'';
+    if(keepFocusId===id&&existingList){
+      existingList.innerHTML=shown.length?shown.map(R=>card(R,id==='#histR')).join(''):'<p class="note" style="margin:6px 0">No matching tests found.</p>';
+    }else{
+      el.innerHTML=`<div class="hhead"><div>Test History <span class="hsb">(${h.length} saved · kept forever)</span></div><div class="hact"><button type="button" class="sbtn" data-exp="1">Export JSON</button><label class="himp">Import JSON<input type="file" data-imp="1" accept="application/json,.json"></label></div></div>${searchHtml}<div class="hlist">${shown.length?shown.map(R=>card(R,id==='#histR')).join(''):'<p class="note" style="margin:6px 0">No matching tests found.</p>'}</div>`;
+    }
+    el.classList.remove('hide');
   }
 }
 function openHist(id){
@@ -1205,7 +1329,7 @@ function editName(){
    }]]);
   setTimeout(()=>{const i=$('#nmIn');if(i){i.focus();i.select()}},50);
 }
-/* no argument: the test just taken (saved into the last-10 list); with a record: that saved result */
+/* no argument: the test just taken (saved permanently); with a record: that saved result */
 function renderResult(R){
   if(!R){R=buildR();putHist(R)}else{R=normRec(R)}
   curR=R;const rows=R.rows,haveKey=R.haveKey;
@@ -1215,30 +1339,37 @@ function renderResult(R){
   const {tot,max,ok,bad,att,neg,gain}=sumR(R);const used=R.used||0;
   const pct=max?Math.max(0,tot)/max*100:0,acc=att?ok/att*100:0;
   const f2=x=>(Math.round(x*100)/100).toFixed(2);
-  const pname=(R.paper||R.title).replace(/\.pdf$/i,'');
-  $('#hero').innerHTML=`<div class="top"><div><div class="lbl">FINAL SCORE</div><div class="badges"><span class="flt">${esc(exam)}</span><span class="flt" style="opacity:.85">FLT</span></div></div><div class="chip" title="${esc(pname)}"><i></i>${esc(pname)}</div></div>
-   <div class="hname">${esc(R.title)}</div>
-   <div class="hmeta">${fmtDate(R.at)}${R.name?' · '+esc(R.name):''}${R.viol?' · '+R.viol+' warning'+(R.viol===1?'':'s'):''}</div>
-   <div class="big"><b>${haveKey?f2(tot):'—'}</b><span><em>/</em>${max}</span></div><hr>
-   <div class="pct"><div><div class="v">${haveKey?f2(pct):'—'}%</div><div class="k">PERCENTAGE</div><div class="a">Accuracy ${haveKey?Math.round(acc):0}%</div></div>
-   <div class="bar"><i style="width:${haveKey?Math.min(100,pct):0}%"></i></div><div class="of">${haveKey?f2(tot):'—'} / ${max}</div></div>
-   <div class="foot"><span class="tm"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8a8a8a" stroke-width="1.3"><circle cx="7" cy="7" r="6"/><path d="M7 3.5V7l2.2 1.4"/></svg>${Math.floor(used/60)} min ${Math.round(used%60)} sec · ${R.dur||0} min test</span><button class="ed" id="bEdName">Edit exam details ↗</button></div>`;
-  const ico=(bg,svg)=>`<i style="background:${bg}">${svg}</i>`;
-  $('#stats').innerHTML=[
-   ['Total Questions',rows.length,ico('linear-gradient(135deg,#c084fc,#9333ea)','<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="7" cy="7" r="5.5"/><path d="M5.4 5.6a1.7 1.7 0 1 1 2.2 1.6c-.4.2-.6.5-.6.9v.3M7 10h.01"/></svg>')],
-   ['Correct',haveKey?ok:'—',ico('linear-gradient(135deg,#4ade80,#16a34a)','<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 7.3l2.6 2.5L11 4.4"/></svg>')],
-   ['Incorrect',haveKey?bad:'—',ico('linear-gradient(135deg,#f87171,#dc2626)','<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 4l6 6M10 4l-6 6"/></svg>')],
-   ['Unattempted',rows.length-att,ico('linear-gradient(135deg,#94a3b8,#475569)','<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.3"><path d="M7 2.2l5 8.8H2z"/><path d="M7 5.8v2.4M7 9.6h.01"/></svg>')]
-  ].map(([l,v,ic])=>`<div class="stat"><div class="h">${ic}${l}</div><b>${v}</b></div>`).join('');
-  $('#mrows').innerHTML=`<div class="mrow"><span><i style="background:#22c55e">+</i>Marks Gained</span><b style="color:#16a34a">+${haveKey?f2(gain):'0.00'}</b></div><div class="mrow"><span><i style="background:#ef4444">−</i>Negative Marks</span><b style="color:#dc2626">-${haveKey?f2(neg):'0.00'}</b></div>`;
+  const pname=(R.paper||'').replace(/\.pdf$/i,'');
+  const metaParts=[fmtDate(R.at)];if(R.name)metaParts.push(R.name);if(pname)metaParts.push(pname);if(R.viol)metaParts.push(`${R.viol} warning${R.viol===1?'':'s'}`);
+  $('#hero').innerHTML=`<div class="sc-top">
+    <div class="sc-meta">
+      <div class="sc-line"><span class="sc-exam">${esc(exam)}</span><h1 class="sc-title">${esc(R.title)}</h1></div>
+      <div class="sc-sub">${esc(metaParts.join(' · '))}</div>
+    </div>
+    <button type="button" class="sc-edit" id="bEdName">Edit</button>
+  </div>
+  <div class="sc-main">
+    <div class="sc-score"><b>${haveKey?f2(tot):'—'}</b><span>/ ${max}</span></div>
+    <div class="sc-pct">${haveKey?f2(pct)+'%':'No key'} <em>· Acc ${haveKey?Math.round(acc)+'%':'—'}</em></div>
+  </div>
+  <div class="sc-bar"><i style="width:${haveKey?Math.min(100,pct):0}%"></i></div>
+  <div class="sc-grid">
+    <div class="sc-cell"><span>Total</span><b>${rows.length}</b></div>
+    <div class="sc-cell ok"><span>Correct</span><b>${haveKey?ok:'—'}</b></div>
+    <div class="sc-cell bad"><span>Wrong</span><b>${haveKey?bad:'—'}</b></div>
+    <div class="sc-cell"><span>Skipped</span><b>${rows.length-att}</b></div>
+    <div class="sc-cell ok"><span>Gained</span><b>${haveKey?'+'+f2(gain):'—'}</b></div>
+    <div class="sc-cell bad"><span>Negative</span><b>${haveKey?'-'+f2(neg):'—'}</b></div>
+    <div class="sc-cell"><span>Time</span><b>${fmtT(used)}</b></div>
+  </div>`;
   $('#bEdName').onclick=editName;
   const secsR=[...new Set(rows.map(e=>e.sec))].sort();
-  $('#secTbl').innerHTML='<tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Marks</th><th>Max</th></tr>'+secsR.map(s=>{const e=rows.filter(x=>x.sec===s);return `<tr><td>Section ${s} (${e[0].t})</td><td>${e.length}</td><td>${e.filter(x=>x.r!=null).length}</td><td class="ok">${e.filter(x=>x.res==='ok').length}</td><td class="bad">${e.filter(x=>x.res==='bad').length}</td><td><b>${haveKey?r2(e.reduce((a,x)=>a+x.got,0)):'—'}</b></td><td>${e.reduce((a,x)=>a+x.m,0)}</td></tr>`}).join('');
-  const F=[['all','All'],['ok','Correct'],['bad','Wrong'],['na','Not attempted'],['mk','Marked']];
+  $('#secTbl').innerHTML='<tr><th>Section</th><th>Qs</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Marks</th><th>Max</th></tr>'+secsR.map(s=>{const e=rows.filter(x=>x.sec===s);return `<tr><td>Section ${s} (${e[0].t})</td><td>${e.length}</td><td>${e.filter(x=>x.r!=null).length}</td><td class="ok">${e.filter(x=>x.res==='ok').length}</td><td class="bad">${e.filter(x=>x.res==='bad').length}</td><td><b>${haveKey?r2(e.reduce((a,x)=>a+x.got,0)):'—'}</b></td><td>${e.reduce((a,x)=>a+x.m,0)}</td></tr>`}).join('');
+  const F=[['all','All'],['ok','Correct'],['bad','Wrong'],['na','Skipped'],['mk','Marked']];
   $('#filt').innerHTML=F.map(([k,l])=>`<button data-f="${k}" class="${rFilter===k?'on':''}">${l}</button>`).join('');
   const sel=rows.filter(e=>rFilter==='all'||(rFilter==='mk'?['m','am'].includes(e.st):e.res===rFilter||(rFilter==='na'&&e.r==null)));
-  const lab={ok:'<span class="ok">Correct</span>',bad:'<span class="bad">Wrong</span>',na:'<span class="dim">Not attempted</span>',mta:'<span class="ok">Marks to all</span>',nokey:'<span class="dim">No key</span>'};
-  $('#qTbl').innerHTML='<tr><th>Q</th><th>Type</th><th>Your answer</th><th>Correct answer</th><th>Result</th><th>Marks</th><th>Time</th></tr>'+sel.map(e=>`<tr class="cl" data-n="${e.n}"><td><b>${e.n}</b></td><td>${e.t}</td><td>${esc(e.r==null?'—':e.r)}</td><td>${esc(e.k)}</td><td>${lab[e.res]}</td><td>${e.res==='nokey'?'—':r2(e.got)}</td><td>${fmtT(e.time)}</td></tr>`).join('');
+  const lab={ok:'<span class="ok">Correct</span>',bad:'<span class="bad">Wrong</span>',na:'<span class="dim">Skipped</span>',mta:'<span class="ok">MTA</span>',nokey:'<span class="dim">No key</span>'};
+  $('#qTbl').innerHTML='<tr><th>Q</th><th>Type</th><th>Your answer</th><th>Correct answer</th><th>Result</th><th>Marks</th><th>Time</th></tr>'+sel.map(e=>`<tr class="cl" data-n="${e.n}"><td><b>${e.n}</b></td><td>${e.t}</td><td>${esc(e.r==null?'—':e.r)}</td><td class="kedit" data-ek="${e.n}" title="Tap to edit answer key">${esc(e.k)}</td><td>${lab[e.res]}</td><td>${e.res==='nokey'?'—':r2(e.got)}</td><td>${fmtT(e.time)}</td></tr>`).join('');
   drawHist();
 }
 async function getReviewContext(R){
@@ -1297,9 +1428,10 @@ async function reviewQ(n){
   openMod(`Question ${n} · ${e.t}`,'<div class="loading">Loading question…</div>');
   const box=$('#modB');
   const stMap={a:'Answered',na:'Not answered',nv:'Not visited',m:'Marked for review',am:'Answered & marked'};
-  const head=`<p style="font-size:15.5px;margin:0 0 12px;line-height:1.5">Your answer: <b>${esc(e.r==null?'—':e.r)}</b> &nbsp;·&nbsp; Correct: <b class="ok">${esc(e.k)}</b> &nbsp;·&nbsp; Marks: <b>${e.res==='nokey'?'—':r2(e.got)} / ${e.m}</b> &nbsp;·&nbsp; Time: ${fmtT(e.time)} &nbsp;·&nbsp; Status: ${stMap[e.st]||e.st}</p>`;
+  const head=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px"><p style="font-size:15px;margin:0;line-height:1.5">Your answer: <b>${esc(e.r==null?'—':e.r)}</b> &nbsp;·&nbsp; Correct: <b class="ok">${esc(e.k)}</b> &nbsp;·&nbsp; Marks: <b>${e.res==='nokey'?'—':r2(e.got)} / ${e.m}</b> &nbsp;·&nbsp; Time: ${fmtT(e.time)} &nbsp;·&nbsp; Status: ${stMap[e.st]||e.st}</p><button type="button" class="sbtn" id="rqEditKey">Edit key</button></div>`;
   const ctx=await getReviewContext(R);
   box.innerHTML=head;
+  const eb=$('#rqEditKey');if(eb)eb.onclick=()=>editSingleKey(n);
   const q=ctx&&ctx.Q?ctx.Q.find(x=>x.n===n):null;
   if(!q){box.insertAdjacentHTML('beforeend',`<p class="note">To see the question image, load the paper “${esc(R.paper||'')}” on the start page.</p>`);return}
   if(ctx.pageMode){box.insertAdjacentHTML('beforeend','<p class="note">Full-page mode: open “Question Paper” to see the page.</p>');return}
@@ -1451,24 +1583,22 @@ document.addEventListener('keydown',e=>{if(!S.running||!$('#mod').classList.cont
 $('#fPaper').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const b=new Uint8Array(await f.arrayBuffer());await loadPaper(b,f.name);setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');$('#bStart').disabled=false;IDB.put('paper',b);IDB.put('paperName',f.name)}
   catch(err){setMsg('#mPaper','Could not open this PDF: '+(err&&err.message||err),'err')}};
-async function keyFile(f,after){try{const {key,meta}=await loadKeyFile(f);setKey(key,meta);if(after)after()}catch(err){setMsg('#mKey','Could not read this key: '+(err&&err.message||err),'err');if(after)openMod('Answer key','<p>Could not read this key file.</p>')}}
-$('#fKey').onchange=e=>{const f=e.target.files[0];if(f)keyFile(f)};
-$('#fKey2').onchange=e=>{const f=e.target.files[0];if(f)keyFile(f,()=>{if(S.submitted&&curR&&curR.id===S.resultId)renderResult();else if(curR){const R2=rescoreR(curR);putHist(R2);renderResult(R2)}})};
+async function keyFile(f,after){try{const {key,meta}=await loadKeyFile(f);if(after)after(key,meta);else setKey(key,meta)}catch(err){setMsg('#mKey','Could not read this key: '+(err&&err.message||err),'err');if(after)openMod('Answer key','<p>Could not read this key file.</p>')}}
+$('#fKey').onchange=e=>{const f=e.target.files[0];if(f)keyFile(f);e.target.value=''};
+$('#fKey2').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  keyFile(f,(key,meta)=>{
+    if(curR)applyKeyToResult(key,meta,`Answer key "${f.name}" loaded — marks recalculated and saved.`);
+    else setKey(key,meta);
+  });
+  e.target.value='';
+};
+$('#bEditKey').onclick=openEditKeyModal;
 $('#bPasteKey').onclick=()=>$('#pasteBox').classList.toggle('hide');
 $('#bUseKey').onclick=()=>{try{const {key,meta}=keyFromJSON(JSON.parse($('#tKey').value));setKey(key,meta)}catch(e){setMsg('#mKey','That is not valid JSON: '+e.message,'err')}};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){openMod('Copy this',`<textarea style="min-height:300px">${esc(t)}</textarea>`)}}
 $('#bCopySample').onclick=e=>copyText($('#sample').textContent,e.target);
 $('#bCopyKey').onclick=e=>copyText($('#tKeyOut').value,e.target);
-$('#bCopyResp').onclick=e=>{
-  const R=curR;
-  const payload=R?{
-    exam:R.exam||inferExam(R.title,R.paper),title:R.title,paper:R.paper,date:new Date(R.at).toISOString(),
-    candidate:R.name,durationMin:R.dur,timeUsedSec:Math.round(R.used||0),warnings:R.viol||0,
-    haveKey:!!R.haveKey,summary:R.summary||sumR(R),
-    responses:R.rows.map(x=>({q:x.n,sec:x.sec,type:x.t,marksMax:x.m,status:x.st,answer:x.r,correctAnswer:x.k,result:x.res,marksAwarded:r2(x.got),timeSec:Math.round(x.time||0)}))
-  }:{paper:S.paperName,exam:S.exam,title:S.title,timeUsedSec:Math.round(S.dur*60-S.timeLeft),responses:S.Q.map(q=>({q:q.n,type:qType(q),status:S.st[q.n]||'nv',answer:S.resp[q.n]??null,timeSec:Math.round(S.tq[q.n]||0)}))};
-  copyText(JSON.stringify(payload,null,1),e.target);
-};
 $('#bStart').onclick=()=>{goFS();
   S.name=$('#iName').value.trim()||'Candidate';S.exam=$('#iExam').value.trim()||'IIT JAM';S.title=$('#iTitle').value.trim()||'Mathematics Mock Exam';S.dur=Math.max(1,+$('#iDur').value||180);
   S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');enterExam();
@@ -1497,8 +1627,17 @@ for(const id of ['#histR','#histS']){
   const el=$(id);
   el.addEventListener('click',e=>{
     if(e.target.closest('button[data-exp]')){exportHist();return}
+    if(e.target.closest('input[data-imp]'))return;
     const del=e.target.closest('button[data-del]');if(del){e.stopPropagation();delHist(del.dataset.del);return}
     const h=e.target.closest('[data-h]');if(h)openHist(h.dataset.h);
+  });
+  el.addEventListener('change',e=>{
+    const imp=e.target.closest('input[data-imp]');
+    if(imp&&imp.files&&imp.files[0]){importHistFile(imp.files[0]);imp.value=''}
+  });
+  el.addEventListener('input',e=>{
+    const s=e.target.closest('input[data-hq]');
+    if(s){hQuery=s.value;drawHist(s.dataset.hq)}
   });
   el.addEventListener('keydown',e=>{
     if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('hcard')){e.preventDefault();openHist(e.target.dataset.h)}
@@ -1506,7 +1645,10 @@ for(const id of ['#histR','#histS']){
 }
 drawHist();
 $('#filt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){rFilter=b.dataset.f;renderResult(curR)}});
-$('#qTbl').addEventListener('click',e=>{const r=e.target.closest('tr[data-n]');if(r)reviewQ(+r.dataset.n)});
+$('#qTbl').addEventListener('click',e=>{
+  const ek=e.target.closest('td[data-ek]');if(ek){e.stopPropagation();editSingleKey(+ek.dataset.ek);return}
+  const r=e.target.closest('tr[data-n]');if(r)reviewQ(+r.dataset.n);
+});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
@@ -1558,8 +1700,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
   };
 })();
 
-// restore saved files & IndexedDB history
+// restore saved files & IndexedDB history (unlimited, kept permanently)
 (async()=>{
+  requestPersistentStorage();
   await syncHistFromIDB();
   if(!PDFJS){setMsg('#mPaper','The PDF reader failed to load. Check your internet connection and reload.','err');return}
   try{
