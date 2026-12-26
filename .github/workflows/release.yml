@@ -1,4 +1,4 @@
-name: Build & Publish Android APK & iOS IPA Release
+name: Build & Publish Android APK Release
 
 on:
   push:
@@ -15,28 +15,11 @@ permissions:
   contents: write
 
 jobs:
-  build-android:
+  release:
     runs-on: ubuntu-latest
-    outputs:
-      release_tag: ${{ steps.meta.outputs.release_tag }}
-      ver: ${{ steps.meta.outputs.ver }}
-      apk_file: ${{ steps.meta.outputs.apk_file }}
-      ipa_file: ${{ steps.meta.outputs.ipa_file }}
-      web_zip: ${{ steps.meta.outputs.web_zip }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Compute release metadata
-        id: meta
-        run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VER="${TAG#v}"
-          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "ver=$VER" >> "$GITHUB_OUTPUT"
-          echo "apk_file=JAM-Mock-Test-Simulator-v${VER}.apk" >> "$GITHUB_OUTPUT"
-          echo "ipa_file=JAM-Mock-Test-Simulator-v${VER}.ipa" >> "$GITHUB_OUTPUT"
-          echo "web_zip=JAM-Mock-Test-Simulator-v${VER}-web.zip" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -54,12 +37,17 @@ jobs:
 
       - name: Build & sign Android APK
         run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "APK_FILE=JAM-Mock-Test-Simulator-v${VER}.apk" >> "$GITHUB_ENV"
+          echo "WEB_ZIP=JAM-Mock-Test-Simulator-v${VER}-web.zip" >> "$GITHUB_ENV"
           chmod +x android/build.sh
-          VERSION_NAME="${{ steps.meta.outputs.ver }}" ./android/build.sh
+          VERSION_NAME="$VER" ./android/build.sh
 
       - name: Package offline web bundle
         run: |
-          zip -j "${{ steps.meta.outputs.web_zip }}" \
+          zip -j "$WEB_ZIP" \
             index.html \
             manifest.webmanifest \
             sw.js \
@@ -74,42 +62,17 @@ jobs:
             icon-512.png \
             icon-512-maskable.png
 
-      - name: Upload Android & Web artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-and-web
-          path: |
-            android/build/${{ steps.meta.outputs.apk_file }}
-            ${{ steps.meta.outputs.web_zip }}
-
-  publish-release:
-    needs: [build-android]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download Android & Web artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: android-and-web
-          path: dist
-
       - name: Create or update GitHub Release with APK & Web ZIP
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.build-android.outputs.release_tag }}
-          APK_FILE: ${{ needs.build-android.outputs.apk_file }}
-          WEB_ZIP: ${{ needs.build-android.outputs.web_zip }}
         run: |
-          APK_PATH="$(find dist -name "$APK_FILE" | head -n1)"
-          ZIP_PATH="$(find dist -name "$WEB_ZIP" | head -n1)"
-          ls -lh "$APK_PATH" "$ZIP_PATH"
-
           NOTES=$(cat <<'EOF'
           ## Downloads
 
-          - **iPad / iPhone Native App (`.ipa` — unsigned):** Hides the iPadOS/iOS top date & time bar (`prefersStatusBarHidden = true`), blocks screenshots via a secure canvas (`isSecureTextEntry = true`), shields screen recording/AirPlay mirroring & app-switcher previews, keeps the screen awake, and bundles PDF.js & jsPDF for 100% offline use.
-            - Install via **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore**, then trust your developer profile under **Settings → General → VPN & Device Management**. *(Free Apple IDs require re-signing every 7 days.)*
           - **Android App (`.apk` — signed v2+v3):** Sticky immersive fullscreen (hides clock, date, and nav bar), OS-level screenshot & screen-recording blocking (`FLAG_SECURE`), keep-awake, HTTPS-only WebView, and 100% offline PDF/JSON support.
             - *If upgrading from an older APK and Android warns about a signature conflict, export history JSON first, uninstall the old app, then install this release.*
+          - **iPad / iPhone Native App (`.ipa` — unsigned):** Built by the separate **Build & Attach Native iOS/iPadOS IPA** workflow (`ios/build_ipa.sh`). Once attached below, install via **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore**, then trust your developer profile under **Settings → General → VPN & Device Management**.
+            - Hides the iPadOS/iOS top date & time bar (`prefersStatusBarHidden = true`), blanks screenshots via a secure canvas (`isSecureTextEntry = true`), shields screen recording/AirPlay mirroring & app-switcher previews, keeps the screen awake, and bundles PDF.js & jsPDF for 100% offline use.
           - **Offline Web Bundle (`-web.zip`):** Static PWA files + documentation (`README.md`, `SECURITY.md`, `PRIVACY.md`, `LICENSE`).
           - **Live Web App (PWA):** https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/
 
@@ -118,63 +81,20 @@ jobs:
           - **Cross-app notifications:** Enable **Do Not Disturb / Focus** (and optionally **Guided Access** on iPad) before starting an exam to silence notifications from other apps such as WhatsApp.
 
           ## Highlights in This Release
-          - Native Swift iOS/iPadOS `.ipa` (`ios/`) with `WKURLSchemeHandler` offline serving and Share Sheet PDF/JSON export.
+          - Native Swift iOS/iPadOS project (`ios/`) with `WKURLSchemeHandler` offline serving and Share Sheet PDF/JSON export.
+          - `<meta name="referrer" content="no-referrer">` privacy hardening, native screenshot warning hook, plus `SECURITY.md`, `PRIVACY.md`, `LICENSE`, and complete `README.md`.
           - Apple-inspired result screen (`28 px` card, animated score ring, `Edit answer key` bottom sheet/side panel).
           - Time spent per question shown after submission (review rows, bottom sheet, and PDF) — never during the exam.
           - Candidate name removed from Results card and exported PDF.
           - Exam **`Previous`** button next to **`Save & Next`**, direct **`Home ↔ Results`** navigation, and unlimited permanent `IndexedDB` test history.
           EOF
           )
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "$APK_PATH" "$ZIP_PATH" --clobber
+          if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "android/build/$APK_FILE" "$WEB_ZIP" -R "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$RELEASE_TAG" "$APK_PATH" "$ZIP_PATH" \
+            gh release create "$RELEASE_TAG" "android/build/$APK_FILE" "$WEB_ZIP" \
+              -R "$GITHUB_REPOSITORY" \
               --title "JAM Mock Test Simulator $RELEASE_TAG" \
               --notes "$NOTES" \
               --latest
           fi
-
-  build-ios:
-    runs-on: macos-15
-    timeout-minutes: 25
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Build unsigned native iOS/iPadOS IPA
-        run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VER="${TAG#v}"
-          chmod +x ios/build_ipa.sh
-          VERSION_NAME="$VER" ./ios/build_ipa.sh
-          ls -lh "ios/build/JAM-Mock-Test-Simulator-v${VER}.ipa"
-          unzip -l "ios/build/JAM-Mock-Test-Simulator-v${VER}.ipa" | head -n 30
-
-      - name: Upload iOS IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa
-          path: ios/build/*.ipa
-
-  upload-ios:
-    needs: [build-android, publish-release, build-ios]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download iOS IPA artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: ios-ipa
-          path: dist
-
-      - name: Attach iOS IPA to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.build-android.outputs.release_tag }}
-          IPA_FILE: ${{ needs.build-android.outputs.ipa_file }}
-        run: |
-          IPA_PATH="$(find dist -name "$IPA_FILE" | head -n1)"
-          ls -lh "$IPA_PATH"
-          gh release upload "$RELEASE_TAG" "$IPA_PATH" --clobber
