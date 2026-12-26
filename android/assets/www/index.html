@@ -81,6 +81,15 @@ pre{background:#f4f6f8;border:1px solid #e1e5ea;padding:10px;font-size:13px;over
 textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:1px solid #bbb;border-radius:3px}
 .sbtn{min-height:36px;padding:0 14px;border:1px solid #aaa;background:#fff;border-radius:3px;font-size:14px}
 .note{font-size:13px;color:#666}
+.mode-toggle{display:inline-flex;border:1px solid #9bbfdf;border-radius:6px;overflow:hidden;background:#f4f8fc}
+.mode-toggle button{min-height:42px;padding:0 18px;border:0;background:transparent;color:#1b5e99;font-size:14.5px;font-weight:bold;white-space:nowrap}
+.mode-toggle button.on{background:#1b6fb8;color:#fff}
+.mode-note{font-size:13px;color:#3d5166;background:#f0f6fc;border:1px solid #cfe0f0;border-radius:4px;padding:8px 12px;line-height:1.4}
+.grid3 input:disabled,.grid3 select:disabled{background:#edf1f5;color:#4f5f70;cursor:not-allowed;opacity:.92}
+.tf-opts{display:flex;gap:10px;flex-wrap:wrap;padding:12px 18px}
+.tf-opt{min-width:110px;min-height:44px;padding:0 18px;border:1.5px solid #9bb6cf;border-radius:6px;background:#fff;color:#1b3650;font-size:15px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.tf-opt.on{background:#1b6fb8;border-color:#1b6fb8;color:#fff}
+.tf-opt input{display:none}
 </style>
 <main id="setup">
  <div class="card">
@@ -92,12 +101,21 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    </span>
   </div>
   <div class="bd">
+   <div class="fld"><b>Exam Mode</b>
+    <div class="row">
+     <div class="mode-toggle" role="group" aria-label="Exam Mode">
+      <button type="button" id="bModeJAM" class="on" aria-pressed="true">JAM Mode</button>
+      <button type="button" id="bModeNonJAM" aria-pressed="false">Non-JAM Mode</button>
+     </div>
+    </div>
+    <div class="mode-note" id="modeNote">Locked to actual <b>IIT JAM</b> pattern: <b>180 min</b> · Section A (MCQ, Q1–30), Section B (MSQ, Q31–40), Section C (NAT, Q41–60).</div>
+   </div>
    <div class="fld"><b>1. Question paper (PDF)</b>
     <div class="row"><label class="fbtn">Choose question paper PDF<input type="file" id="fPaper" accept="application/pdf,.pdf"></label><span class="msg" id="mPaper">No file chosen.</span></div>
    </div>
    <div class="fld"><b>2. Answer key (PDF or JSON) — optional, can be added after the test too</b>
     <div class="row"><label class="fbtn">Choose answer key (PDF / JSON)<input type="file" id="fKey" accept="application/pdf,.pdf,application/json,.json,.txt"></label><button class="sbtn" id="bPasteKey">Paste JSON instead</button><span class="msg" id="mKey">No key loaded.</span></div>
-    <div id="pasteBox" class="hide" style="display:grid;gap:8px"><textarea id="tKey" placeholder='{"exam":"IIT JAM","title":"JAM 2025 Mathematics (MA)","answers":{"1":"B","31":"A,C","41":"2.40 to 2.60"}}'></textarea><div><button class="sbtn" id="bUseKey">Use this JSON key</button></div></div>
+    <div id="pasteBox" class="hide" style="display:grid;gap:8px"><textarea id="tKey" placeholder='{"exam":"IIT JAM","title":"JAM 2025 Mathematics (MA)","answers":{"1":"B","31":"A,C","41":"2.40 to 2.60","55":"True"}}'></textarea><div><button class="sbtn" id="bUseKey">Use this JSON key</button></div></div>
    </div>
    <div class="grid3">
     <label class="fld"><b>Which exam</b><input id="iExam" list="examList" value="IIT JAM" placeholder="e.g. IIT JAM, GATE, CSIR NET"><datalist id="examList"><option value="IIT JAM"></option><option value="GATE"></option><option value="CSIR NET"></option><option value="CUET PG"></option><option value="TIFR"></option><option value="NBHM"></option><option value="ISI"></option><option value="CMI"></option><option value="JEST"></option><option value="Mock Test"></option></datalist></label>
@@ -109,7 +127,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <div class="hist hide" id="histS" style="max-width:none"></div>
    <details><summary>Answer key JSON format</summary>
-    <p class="note">MCQ: one letter. MSQ: letters separated by commas. NAT: a number or a range "min to max". "MTA" gives marks to all. Types and marks are optional — by default Q1–30 are MCQ (Section A), Q31–40 MSQ (Section B), Q41–60 NAT (Section C), with the usual JAM marks.</p>
+    <p class="note">MCQ: one letter (A–D). MSQ: letters separated by commas (A,C). NAT: a number or a range "min to max". True/False: "True", "False", "T", or "F". "MTA" gives marks to all. In <b>Non-JAM Mode</b>, mixed questions are automatically grouped into exact order: <b>MCQ → MSQ → NAT → True/False</b> using their corresponding answer key — question text is never changed.</p>
 <pre id="sample">{
   "exam": "IIT JAM",
   "title": "JAM 2025 Mathematics (MA)",
@@ -160,13 +178,14 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .sub-warn{background:#fef2f2;border:1px solid #fecaca;border-radius:5px;padding:11px 13px;color:#991b1b;font-size:14.5px;line-height:1.45;margin-bottom:14px}
 .sub-warn b{color:#7f1d1d}
 @media (max-width:640px){.secrow{padding:0 8px 0 10px}.secrow .lab{font-size:13.5px}.secrow-r{gap:7px}#tleft{font-size:13.5px}.sub-top{height:28px;padding:0 9px;font-size:12.5px}}
-.sectabs{height:50px;flex:none;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--line);overflow-x:auto}
-.sectabs button{height:40px;padding:0 8px;border:1px solid #c8c8c8;background:#fff;color:#1f72b8;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.sectabs{height:50px;flex:none;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sectabs button{flex:none;height:38px;padding:0 10px;border:1px solid #c8c8c8;background:#fff;color:#1f72b8;font-weight:bold;font-size:14.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .sectabs button.on{background:#2f86c8;color:#fff;border-color:#2f86c8}
 .sectabs button.on .ic{background:#6fb2ea}
-.qtype{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 14px;border-bottom:1px solid var(--line);gap:10px}
-.qtype b{font-size:16px;white-space:nowrap}
-.qtype .mk{font-size:15px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qtype{min-height:36px;flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:5px 10px 5px 14px;border-bottom:1px solid var(--line);gap:2px 12px}
+.qtype b{font-size:15.5px;white-space:nowrap;flex:none}
+.qtype .mk{font-size:14.5px;color:#333;white-space:nowrap;flex:none}
+@media (max-width:640px){.qtype{padding:5px 8px 5px 10px}.qtype b{font-size:13.5px}.qtype .mk{font-size:12.5px}}
 .mk .p{color:#1f9a35}.mk .n{color:#d22d2d}
 .qno{height:35px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 6px;border-bottom:1px solid var(--line)}
 .qno b{font-size:19px}
@@ -1088,7 +1107,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const PDFJS=window.pdfjsLib;
 if(PDFJS) PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const S={pdf:null,bytes:null,paperName:'',paperId:'',pages:[],all:[],Q:[],X1:0,X2:600,pageMode:false,key:{},keyMeta:{},
+const S={pdf:null,bytes:null,paperName:'',paperId:'',pages:[],all:[],rawQ:[],Q:[],secTypes:{},X1:0,X2:600,pageMode:false,key:{},keyMeta:{},examMode:'jam',
   resp:{},st:{},sel:null,cur:0,timeLeft:10800,dur:180,tq:{},zoom:1,name:'John Smith',exam:'IIT JAM',title:'Mathematics Mock Exam',running:false,submitted:false,marks:{}};
 
 /* ---------------- storage ---------------- */
@@ -1377,18 +1396,83 @@ function buildAll(){
   // marks ranges from "Q.1 – Q.10 carry ONE mark each" anywhere in the paper
   for(const L of S.all){const r=L.text.match(/Q\.?\s*(\d+)\s*(?:[–—\-~]|to)+\s*Q?\.?\s*(\d+)[^]*?carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i);
     if(r){const v=WORDN[r[3].toUpperCase()]||+r[3];for(let n=+r[1];n<=+r[2];n++)S.marks[n]=v}}
-  for(const q of Q)if(!q.sec)q.sec=defSec(q.n);
-  const fhs=S.all.map(L=>L.fh).filter(x=>x>5&&x<30).sort((a,b)=>a-b);
-  S.fontPt=fhs.length?fhs[Math.floor(fhs.length/2)]:0;
-  S.Q=Q;S.pageMode=false;cache.clear();
-  return Q;
+  // Keep original untouched PDF question descriptors in S.rawQ (never alter text/images/content)
+  S.rawQ=Q.map(q=>({...q,origSec:q.sec||defSec(q.n)}));
+  S.pageMode=false;cache.clear();
+  applyExamModeGrouping();
+  return S.Q;
 }
 function defSec(n){return n<=30?'A':n<=40?'B':'C'}
 function defMarks(n){return n<=10?1:n<=30?2:n<=40?2:n<=50?1:2}
-function qType(q){const k=S.key[q.n];if(k&&k.type)return k.type;return {A:'MCQ',B:'MSQ',C:'NAT'}[q.sec]||'MCQ'}
-function qMarks(q){const k=S.key[q.n];return (k&&k.marks)||S.marks[q.n]||defMarks(q.n)}
+function typeDisp(t){return t==='TF'?'True/False':t}
+function inferTypeFromKey(k){
+  if(!k||!k.ans)return k&&k.type?k.type:null;
+  const a=k.ans;
+  if(a.mta)return k.type||null;
+  if(a.tf||(Array.isArray(a.l)&&a.l.some(x=>x==='TRUE'||x==='FALSE')))return 'TF';
+  if(a.min!=null)return 'NAT';
+  if(Array.isArray(a.l)&&a.l.length>1)return 'MSQ';
+  if(Array.isArray(a.l)&&a.l.length===1)return 'MCQ';
+  return k.type||null;
+}
+function applyExamModeGrouping(){
+  const src=(S.rawQ&&S.rawQ.length)?S.rawQ:S.Q;
+  if(!src||!src.length){S.Q=[];S.secTypes={};return}
+  if(S.examMode==='jam'){
+    S.secTypes={A:'MCQ',B:'MSQ',C:'NAT'};
+    S.Q=src.map(q=>({...q,sec:defSec(q.n),autoType:undefined})).sort((a,b)=>a.n-b.n);
+    return;
+  }
+  // Non-JAM Mode: automatically categorize each question from its corresponding answer key
+  // Exact fixed section order: MCQ first -> MSQ second -> NAT third -> True/False very last
+  const ORDER=['MCQ','MSQ','NAT','TF'];
+  const tagged=src.map(q=>{
+    const k=S.key[q.n];
+    const tp=inferTypeFromKey(k)||normType(k&&k.type)||({A:'MCQ',B:'MSQ',C:'NAT',D:'TF'}[q.origSec]||'MCQ');
+    return {...q,autoType:tp};
+  });
+  const present=ORDER.filter(tp=>tagged.some(q=>q.autoType===tp));
+  const letters='ABCD';
+  const tpToSec={};S.secTypes={};
+  present.forEach((tp,i)=>{const L=letters[i]||String(i+1);tpToSec[tp]=L;S.secTypes[L]=tp});
+  tagged.forEach(q=>{q.sec=tpToSec[q.autoType]||'A'});
+  tagged.sort((a,b)=>ORDER.indexOf(a.autoType)-ORDER.indexOf(b.autoType)||a.n-b.n);
+  S.Q=tagged;
+}
+function setExamMode(mode){
+  S.examMode=mode==='nonjam'?'nonjam':'jam';
+  const isJAM=S.examMode==='jam';
+  const bj=$('#bModeJAM'),bn=$('#bModeNonJAM'),note=$('#modeNote'),ex=$('#iExam'),dur=$('#iDur');
+  if(bj){bj.classList.toggle('on',isJAM);bj.setAttribute('aria-pressed',String(isJAM))}
+  if(bn){bn.classList.toggle('on',!isJAM);bn.setAttribute('aria-pressed',String(!isJAM))}
+  if(isJAM){
+    if(ex){ex.value='IIT JAM';ex.disabled=true}
+    if(dur){dur.value=180;dur.disabled=true}
+    if(note)note.innerHTML='Locked to actual <b>IIT JAM</b> pattern: <b>180 min</b> · Section A (MCQ, Q1–30), Section B (MSQ, Q31–40), Section C (NAT, Q41–60).';
+  }else{
+    if(ex){ex.disabled=false}
+    if(dur){dur.disabled=false}
+    if(note)note.innerHTML='<b>Non-JAM mixed mode:</b> auto-categorizes from answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b>. Questions stay 100% unchanged.';
+  }
+  applyExamModeGrouping();
+  if(S.pdf&&S.Q.length)setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
+}
+function qType(q){
+  if(S.examMode==='jam')return {A:'MCQ',B:'MSQ',C:'NAT'}[q.sec]||'MCQ';
+  if(q.autoType)return q.autoType;
+  const k=S.key[q.n];
+  return inferTypeFromKey(k)||normType(k&&k.type)||S.secTypes[q.sec]||{A:'MCQ',B:'MSQ',C:'NAT',D:'TF'}[q.sec]||'MCQ';
+}
+function qMarks(q){
+  if(S.examMode==='jam')return S.marks[q.n]||defMarks(q.n);
+  const k=S.key[q.n];return (k&&k.marks)||S.marks[q.n]||defMarks(q.n);
+}
 function negStr(q){if(qType(q)!=='MCQ')return '0';const m=qMarks(q);return m===1?'1/3':m===2?'2/3':(m/3).toFixed(2)}
 function negVal(q){return qType(q)==='MCQ'?qMarks(q)/3:0}
+function secTabLabel(s){
+  const tp=S.secTypes[s]||({A:'MCQ',B:'MSQ',C:'NAT',D:'TF'}[s]||'');
+  return tp?`Section ${s} · ${typeDisp(tp)}`:`Section ${s}`;
+}
 
 function calcPaperId(bytes,name){
   let h=2166136261>>>0;const len=bytes?bytes.length:0;const step=Math.max(1,Math.floor(len/4096));
@@ -1413,14 +1497,16 @@ function pageModeQuestions(){
 }
 function paperSummary(){
   const by={};for(const q of S.Q)by[q.sec]=(by[q.sec]||0)+1;
-  const parts=Object.keys(by).sort().map(s=>`Section ${s}: ${by[s]}`).join(' · ');
+  const parts=Object.keys(by).sort().map(s=>`${secTabLabel(s)}: ${by[s]}`).join(' · ');
   const wo=S.Q.filter(q=>q.opts).length;
-  return `${S.paperName}: ${S.Q.length} questions (${S.layout==='page'?'one per page':'several per page'}) — ${parts}; options split for ${wo}, the rest show the full question with A–D buttons.`;
+  const modeLbl=S.examMode==='jam'?'JAM Mode (locked 180 min)':'Non-JAM Mode (MCQ→MSQ→NAT→T/F)';
+  return `${S.paperName}: ${S.Q.length} questions [${modeLbl}] — ${parts}; options split for ${wo}.`;
 }
 
 /* ---------------- answer key ---------------- */
 function keyVal(v){
   if(v==null)return null;
+  if(typeof v==='boolean')return {l:[v?'TRUE':'FALSE'],tf:true};
   if(Array.isArray(v)){
     if(v.length&&v.every(x=>typeof x==='string'&&/^\s*[A-D]\s*$/i.test(x)))return {l:[...new Set(v.map(x=>x.trim().toUpperCase()))].sort()};
     if(v.length===2&&v.every(x=>isFinite(+x)))return {min:Math.min(+v[0],+v[1]),max:Math.max(+v[0],+v[1])};
@@ -1429,13 +1515,19 @@ function keyVal(v){
   if(typeof v==='object'){if('min' in v)return {min:+v.min,max:+(v.max??v.min)};return null}
   const s=String(v).trim();let m;
   if(/^(MTA|marks\s*to\s*all)/i.test(s))return {mta:true};
+  if(/^(true|t)$/i.test(s))return {l:['TRUE'],tf:true};
+  if(/^(false|f)$/i.test(s))return {l:['FALSE'],tf:true};
   if(/^[A-D](\s*[;,&/\s]\s*[A-D])*$/i.test(s))return {l:[...new Set(s.toUpperCase().match(/[A-D]/g))].sort()};
   if(/^[A-D]{2,4}$/i.test(s))return {l:[...new Set(s.toUpperCase().split(''))].sort()};
   if((m=s.match(/^(-?\d*\.?\d+)\s*(?:to|:|,|~|–|—)\s*(-?\d*\.?\d+)$/i))||(m=s.match(/^(-?\d*\.?\d+)\s+-\s+(-?\d*\.?\d+)$/)))return {min:Math.min(+m[1],+m[2]),max:Math.max(+m[1],+m[2])};
   if(/^-?\d*\.?\d+$/.test(s))return {min:+s,max:+s};
   return null;
 }
-function normType(t){t=String(t||'').toUpperCase();return ['MCQ','MSQ','NAT'].includes(t)?t:undefined}
+function normType(t){
+  t=String(t||'').toUpperCase().trim().replace(/\s+/g,'');
+  if(['TF','TRUE/FALSE','TRUEFALSE','T/F','BOOLEAN'].includes(t))return 'TF';
+  return ['MCQ','MSQ','NAT'].includes(t)?t:undefined;
+}
 function keyFromJSON(o){
   const key={},meta={};
   if(o&&typeof o==='object'&&!Array.isArray(o)){if(o.duration)meta.duration=+o.duration;if(o.title)meta.title=String(o.title);if(o.exam)meta.exam=String(o.exam)}
@@ -1446,11 +1538,11 @@ function keyFromJSON(o){
     if(v&&typeof v==='object'&&!Array.isArray(v)&&!('min' in v))add(k,v.key??v.answer??v.ans,v.type,v.marks);else add(k,v)}
   return {key,meta};
 }
-const KEYV=String.raw`(MTA|Marks\s*to\s*all|[A-D](?:\s*[;,]\s*[A-D])*|-?\d*\.?\d+\s*(?:to|:)\s*-?\d*\.?\d+|-?\d*\.?\d+)`;
+const KEYV=String.raw`(MTA|Marks\s*to\s*all|True|False|T|F|[A-D](?:\s*[;,]\s*[A-D])*|-?\d*\.?\d+\s*(?:to|:)\s*-?\d*\.?\d+|-?\d*\.?\d+)`;
 function keyFromLines(texts){
   const key={};
-  const reF=new RegExp(String.raw`(?:^|\s)(\d{1,3})\s+(?:\d\s+)?(MCQ|MSQ|NAT)\s+(?:([ABC])\s+)?`+KEYV+String.raw`\s+(\d(?:\.\d+)?)(?=\s|$)`,'gi');
-  for(const t of texts){let m;reF.lastIndex=0;while((m=reF.exec(t))){const a=keyVal(m[4]);if(a)key[+m[1]]={ans:a,type:m[2].toUpperCase(),marks:+m[5]}}}
+  const reF=new RegExp(String.raw`(?:^|\s)(\d{1,3})\s+(?:\d\s+)?(MCQ|MSQ|NAT|TF|T\/F|TRUE\/FALSE)\s+(?:([ABCD])\s+)?`+KEYV+String.raw`\s+(\d(?:\.\d+)?)(?=\s|$)`,'gi');
+  for(const t of texts){let m;reF.lastIndex=0;while((m=reF.exec(t))){const a=keyVal(m[4]);if(a)key[+m[1]]={ans:a,type:normType(m[2]),marks:+m[5]}}}
   if(Object.keys(key).length>=5)return key;
   const reS=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
   const k2={};
@@ -1469,15 +1561,16 @@ function keyToJSON(){
   const ans={};for(const n of Object.keys(S.key).map(Number).sort((a,b)=>a-b)){const k=S.key[n];const e={q:n};if(k.type)e.type=k.type;e.key=fmtAns(k.ans);if(k.marks)e.marks=k.marks;ans[n]=e}
   return JSON.stringify({exam:S.exam,title:S.title,duration:S.dur,answers:Object.values(ans)},null,1);
 }
-function fmtAns(a){if(!a)return '—';if(a.mta)return 'MTA';if(a.l)return a.l.join(',');return a.min===a.max?String(a.min):`${a.min} to ${a.max}`}
+function fmtAns(a){if(!a)return '—';if(a.mta)return 'MTA';if(a.l)return a.l.map(x=>x==='TRUE'?'True':x==='FALSE'?'False':x).join(',');return a.min===a.max?String(a.min):`${a.min} to ${a.max}`}
 function setKey(k,meta){
   S.key=k;S.keyMeta=meta||{};
-  if(S.pageMode&&S.pdf){S.Q=pageModeQuestions()}
+  if(S.pageMode&&S.pdf){S.rawQ=pageModeQuestions().map(q=>({...q,origSec:q.sec||defSec(q.n)}));applyExamModeGrouping()}
+  else if(S.pdf&&(S.rawQ.length||S.Q.length)){applyExamModeGrouping();setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok')}
   const n=Object.keys(k).length;
   setMsg('#mKey',n?`Answer key loaded: ${n} answers.`:'Could not read any answers from that key.',n?'ok':'err');
-  if(meta&&meta.duration)$('#iDur').value=meta.duration;
+  if(meta&&meta.duration&&S.examMode!=='jam')$('#iDur').value=meta.duration;
   if(meta&&meta.title)$('#iTitle').value=meta.title;
-  if(meta&&meta.exam)$('#iExam').value=meta.exam;
+  if(meta&&meta.exam&&S.examMode!=='jam')$('#iExam').value=meta.exam;
   $('#keyOut').classList.toggle('hide',!n);$('#tKeyOut').value=n?keyToJSON():'';
   IDB.put('key',JSON.stringify({key:k,meta:meta||{}}));
 }
@@ -1527,15 +1620,15 @@ function curScale(){
   return Math.max(0.4,Math.min(fit,byFont,3))*S.zoom;
 }
 async function qCanvases(q,s){
-  const ck=q.n+'@'+s.toFixed(3);
+  const ck=q.n+'@'+s.toFixed(3)+'@'+qType(q);
   if(cache.has(ck))return cache.get(ck);
   const p=(async()=>{
     const t=qType(q);const r={};
-    if(q.opts&&t!=='NAT'){
+    if(q.opts&&t!=='NAT'&&t!=='TF'){
       r.stem=await renderRegion(q.stem,s);
       if(r.stem&&r.stem.height>=6){r.opts=[];for(const o of q.opts)r.opts.push(await renderRegion(o,s));return r}
     }
-    /* no options found, or the question text could not be cut out: show the whole question, never options alone */
+    /* no options found, NAT, True/False, or stem could not be cut cleanly: show the exact untouched whole question */
     return {whole:await renderRegion(q.whole,s)};})();
   cache.set(ck,p);
   if(cache.size>30)cache.delete(cache.keys().next().value);
@@ -1555,12 +1648,12 @@ function goTo(i){
 }
 function drawHeader(){
   const q=qq();const t=qType(q);
-  $('#qtypeT').textContent='Question Type: '+t;
+  $('#qtypeT').textContent='Question Type: '+typeDisp(t);
   $('#mk').innerHTML=`Marks for correct answer: <span class="p">${qMarks(q)}</span> |Negative Marks: <span class="n">${negStr(q)}</span>`;
   $('#qnoT').textContent='Question No. '+q.n;
   const pv=$('#bPrev');if(pv)pv.disabled=S.cur<=0;
-  $('#sectabs').innerHTML=secs().map(s=>`<button data-s="${s}" class="${s===q.sec?'on':''}">Section ${s}<span class="ic">i</span></button>`).join('');
-  $('#secbarT').textContent='Section '+q.sec;
+  $('#sectabs').innerHTML=secs().map(s=>`<button data-s="${s}" class="${s===q.sec?'on':''}">${secTabLabel(s)}<span class="ic">i</span></button>`).join('');
+  $('#secbarT').textContent=secTabLabel(q.sec);
 }
 function counts(sec){
   const c={a:0,na:0,nv:0,m:0,am:0};for(const q of S.Q)if(!sec||q.sec===sec)c[S.st[q.n]||'nv']++;return c;
@@ -1591,7 +1684,11 @@ async function drawQ(keep){
   }else{
     const wh=document.createElement('div');wh.className='whole';if(r.whole)wh.appendChild(r.whole);box.appendChild(wh);
     if(t==='NAT')box.appendChild(natBox());
-    else{const op=document.createElement('div');op.className='opts';
+    else if(t==='TF'){
+      const tf=document.createElement('div');tf.className='tf-opts';
+      tf.innerHTML=`<button type="button" class="tf-opt" data-l="TRUE" aria-label="True">True</button><button type="button" class="tf-opt" data-l="FALSE" aria-label="False">False</button>`;
+      box.appendChild(tf);
+    }else{const op=document.createElement('div');op.className='opts';
       op.innerHTML='ABCD'.split('').map(l=>`<div class="opt" data-l="${l}"><span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1"></span><div class="oc"><span class="ltr">(${l})</span></div></div>`).join('');
       box.appendChild(op)}
   }
@@ -1606,6 +1703,7 @@ function natBox(){
 function syncSel(){
   const q=qq();const t=qType(q);
   $$('#qarea .opt').forEach(o=>{const l=o.dataset.l;o.querySelector('input').checked=t==='MSQ'?Array.isArray(S.sel)&&S.sel.includes(l):S.sel===l});
+  $$('#qarea .tf-opt').forEach(b=>{const on=S.sel===b.dataset.l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   $$('#qarea .chips button').forEach(b=>{const l=b.dataset.l;b.classList.toggle('on',t==='MSQ'?Array.isArray(S.sel)&&S.sel.includes(l):S.sel===l)});
   const ni=$('#natIn');if(ni)ni.textContent=S.sel==null?'':S.sel;
 }
@@ -1624,8 +1722,10 @@ function natKey(k){
 let pmObs=null;
 function drawPageMode(q,t){
   const qa=$('#qarea');
-  const chips=t==='NAT'?'':`<span class="chips">${'ABCD'.split('').map(l=>`<button data-l="${l}">${l}</button>`).join('')}</span>`;
-  qa.innerHTML=`<div class="stickyans"><b>Q.${q.n} answer:</b>${chips}</div><div class="pagewrap" id="pw"></div>`;
+  const chips=t==='NAT'?'':t==='TF'
+    ? `<span class="chips"><button data-l="TRUE">True</button><button data-l="FALSE">False</button></span>`
+    : `<span class="chips">${'ABCD'.split('').map(l=>`<button data-l="${l}">${l}</button>`).join('')}</span>`;
+  qa.innerHTML=`<div class="stickyans"><b>Q.${q.n} (${typeDisp(t)}) answer:</b>${chips}</div><div class="pagewrap" id="pw"></div>`;
   if(t==='NAT')$('.stickyans').appendChild(natBox());
   syncSel();
   const pw=$('#pw');
@@ -1658,9 +1758,9 @@ function startTimer(){
 }
 function save(){
   if(!S.running&&!S.submitted)return;
-  LS.set('jamsim_state',{v:2,name:S.name,exam:S.exam,title:S.title,dur:S.dur,timeLeft:S.timeLeft,resp:S.resp,st:S.st,cur:S.cur,tq:S.tq,zoom:S.zoom,submitted:S.submitted,paperName:S.paperName,paperId:S.paperId,viol:S.viol||0,resultId:S.resultId||0,resultAt:S.resultAt||0,saved:Date.now()});
+  LS.set('jamsim_state',{v:2,name:S.name,exam:S.exam,title:S.title,examMode:S.examMode,secTypes:S.secTypes,dur:S.dur,timeLeft:S.timeLeft,resp:S.resp,st:S.st,cur:S.cur,tq:S.tq,zoom:S.zoom,submitted:S.submitted,paperName:S.paperName,paperId:S.paperId,viol:S.viol||0,resultId:S.resultId||0,resultAt:S.resultAt||0,saved:Date.now()});
 }
-function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result')}
+function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}}
 function enterExam(){
   S.running=true;show('exam');fsBtn();
   const hTitle=S.exam?`${S.exam} — ${S.title}`:S.title;
@@ -1675,7 +1775,7 @@ function submitDialog(){
   const totC=counts();
   const notDone=totC.na+totC.m+totC.nv;
   const early=S.timeLeft>0;
-  const rows=secs().map(s=>{const c=counts(s);const n=S.Q.filter(q=>q.sec===s).length;return `<tr><td>Section ${s}</td><td>${n}</td><td>${c.a}</td><td>${c.na}</td><td>${c.m}</td><td>${c.am}</td><td>${c.nv}</td></tr>`}).join('');
+  const rows=secs().map(s=>{const c=counts(s);const n=S.Q.filter(q=>q.sec===s).length;return `<tr><td>${secTabLabel(s)}</td><td>${n}</td><td>${c.a}</td><td>${c.na}</td><td>${c.m}</td><td>${c.am}</td><td>${c.nv}</td></tr>`}).join('');
   const warn=early
     ? `<div class="sub-warn"><b>⚠ Warning: You still have ${fmtT(S.timeLeft)} left!</b><br>Submitting now will end your exam early. ${notDone?`You have <b>${notDone}</b> unanswered/unvisited question${notDone===1?'':'s'} out of ${S.Q.length}.`:'All questions have been answered.'} Once submitted, you cannot return to change your answers.</div>`
     : `<div class="sub-warn"><b>⚠ Final Submission Warning</b><br>Once submitted, you cannot return to change your answers.</div>`;
@@ -1769,7 +1869,7 @@ function evalQ(q){
   else{if(k.ans.l&&k.ans.l.includes(r)){got=m;res='ok'}else{got=-negVal(q);res='bad'}}
   return {q,t,m,k,r,got,res,time:S.tq[q.n]||0};
 }
-const fmtR=r=>r==null?'—':Array.isArray(r)?r.join(','):String(r);
+const fmtR=r=>r==null?'—':Array.isArray(r)?r.join(','):(r==='TRUE'?'True':r==='FALSE'?'False':String(r));
 const r2=x=>Math.round(x*100)/100;
 /* a finished test as a self-contained record, so old results can be shown completely without the paper */
 let curR=null,histMem=null,hQuery='',rToastTimer=null;
@@ -1851,7 +1951,7 @@ function buildR(){
   const rows=E.map(e=>({n:e.q.n,sec:e.q.sec,t:e.t,m:e.m,st:S.st[e.q.n]||'nv',r:e.r==null?null:fmtR(e.r),sel:e.r==null?[]:Array.isArray(e.r)?e.r:[String(e.r)],
     k:e.k?fmtAns(e.k.ans):'—',kl:e.k&&e.k.ans&&e.k.ans.l||[],res:e.res,got:e.got,time:e.time}));
   const keySnapshot={};if(haveKey)for(const n of Object.keys(S.key))keySnapshot[n]=S.key[n];
-  return {id:S.resultId,at:S.resultAt||S.resultId,exam,title:S.title,paper:S.paperName,paperId:S.paperId||'',name:S.name,dur:S.dur,
+  return {id:S.resultId,at:S.resultAt||S.resultId,exam,title:S.title,paper:S.paperName,paperId:S.paperId||'',name:S.name,dur:S.dur,examMode:S.examMode||'jam',
     used:S.dur*60-Math.max(0,S.timeLeft),viol:S.viol||0,haveKey,layout:S.layout||'',
     summary:buildSummary(rows,haveKey),rows,keySnapshot};
 }
@@ -1861,7 +1961,7 @@ function rescoreR(R,keyObj){
   const haveKey=Object.keys(K).length>0;
   const rows=(R.rows||[]).map(o=>{
     const k=K[o.n];
-    const t=(k&&k.type)||o.t,m=(k&&k.marks)||o.m;
+    const t=normType(k&&k.type)||o.t,m=(k&&k.marks)||o.m;
     const sel=Array.isArray(o.sel)?o.sel:(o.r==null?[]:String(o.r).split(',').map(x=>x.trim()).filter(Boolean));
     let got=0,res='na';
     if(!k||!k.ans)res=o.r!=null?'nokey':'na';
@@ -1869,6 +1969,7 @@ function rescoreR(R,keyObj){
     else if(o.r==null)res='na';
     else if(t==='NAT'){const v=parseFloat(o.r);if(isFinite(v)&&k.ans.min!=null&&v>=k.ans.min-1e-9&&v<=k.ans.max+1e-9){got=m;res='ok'}else res='bad'}
     else if(t==='MSQ'){if(sel.slice().sort().join()===(k.ans.l||[]).join()){got=m;res='ok'}else res='bad'}
+    else if(t==='TF'){const sv=String(sel[0]??o.r).trim().toUpperCase();const nv=sv==='T'?'TRUE':sv==='F'?'FALSE':sv;if(k.ans.l&&k.ans.l.includes(nv)){got=m;res='ok'}else{got=0;res='bad'}}
     else{if(k.ans.l&&k.ans.l.includes(sel[0])){got=m;res='ok'}else{got=t==='MCQ'?-m/3:0;res='bad'}}
     return {...o,t,m,sel,got,res,k:fmtAns(k&&k.ans),kl:k&&k.ans&&k.ans.l||[]};
   });
@@ -1939,9 +2040,9 @@ function editSingleKey(qNo){
   openMod(`Edit key — Q.${row.n}`,
     `<div style="display:grid;gap:12px">
       <div class="note" style="font-size:14px">Your answer: <b>${esc(row.r==null?'—':row.r)}</b> · Current result: <b>${esc(row.res)}</b></div>
-      <label class="fld"><b>Correct answer</b><input id="skAns" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${esc(curK)}" placeholder="e.g. B, or A,C, or 2.4 to 2.6, or MTA"></label>
+      <label class="fld"><b>Correct answer</b><input id="skAns" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${esc(curK)}" placeholder="e.g. B, A,C, 2.4 to 2.6, True, False, or MTA"></label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <label class="fld"><b>Type</b><select id="skType" style="width:100%;height:42px;font-size:15px;padding:0 8px;border:1px solid #bbb;border-radius:4px"><option${row.t==='MCQ'?' selected':''}>MCQ</option><option${row.t==='MSQ'?' selected':''}>MSQ</option><option${row.t==='NAT'?' selected':''}>NAT</option></select></label>
+        <label class="fld"><b>Type</b><select id="skType" style="width:100%;height:42px;font-size:15px;padding:0 8px;border:1px solid #bbb;border-radius:4px"><option value="MCQ"${row.t==='MCQ'?' selected':''}>MCQ</option><option value="MSQ"${row.t==='MSQ'?' selected':''}>MSQ</option><option value="NAT"${row.t==='NAT'?' selected':''}>NAT</option><option value="TF"${row.t==='TF'?' selected':''}>True/False</option></select></label>
         <label class="fld"><b>Marks</b><input id="skMarks" type="number" min="0.5" step="0.5" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${row.m}"></label>
       </div>
       <p class="note" style="margin:0">Leave answer blank to clear the key for Q.${row.n}. Total score updates immediately.</p>
@@ -1954,7 +2055,7 @@ function editSingleKey(qNo){
       if(!raw){delete K[row.n];}
       else{
         const a=keyVal(raw);
-        if(!a){alert('Could not understand that answer. Try A, B, C, D, A,C, a number, "min to max", or MTA.');return}
+        if(!a){alert('Could not understand that answer. Try A, B, C, D, A,C, True, False, a number, "min to max", or MTA.');return}
         K[row.n]={ans:a,type:tp,marks:mk};
       }
       closeMod();
@@ -2155,6 +2256,7 @@ function confirmNewPaper(){
 }
 async function doRetake(){
   const R=curR;
+  if(R)setExamMode(R.examMode||'jam');
   if(R&&R.paperId&&(!S.pdf||S.paperId!==R.paperId)){
     const b=await IDB.get(R.paperId);
     if(b&&b.length){
@@ -2166,6 +2268,8 @@ async function doRetake(){
     }
   }
   if(!S.pdf){openMod('Load the paper first','<p style="font-size:16px">Open the start page with “New paper” and choose the question paper PDF.</p>',[['OK','pri',closeMod]]);return}
+  if(S.examMode==='jam'){S.exam='IIT JAM';S.dur=180}
+  applyExamModeGrouping();
   goFS();S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');rFilter='all';enterExam();
 }
 function doNewPaper(){
@@ -2212,10 +2316,10 @@ function renderQuestionReviewOnly(){
     const keyTxt=haveKey?esc(e.k):'—';
     const mkTxt=haveKey?(e.res==='nokey'?'—':f2(e.got)):'';
     const timeTxt=fmtDur(e.time||0);
-    return `<div class="r-qrow" data-n="${e.n}" role="button" tabindex="0" aria-label="Question ${e.n}, ${e.t}, ${stLab}, time spent ${timeTxt}">
+    return `<div class="r-qrow" data-n="${e.n}" role="button" tabindex="0" aria-label="Question ${e.n}, ${typeDisp(e.t)}, ${stLab}, time spent ${timeTxt}">
       <span class="r-qst ${cls}" title="${stLab}">${svg}</span>
       <div class="r-qmain">
-        <div class="r-qtop"><span class="r-qnum">Q.${e.n}</span><span class="r-qtype">${esc(e.t)}</span><span class="r-qtime" style="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--res-text-2);font-variant-numeric:tabular-nums">${IC.clock}${timeTxt}</span></div>
+        <div class="r-qtop"><span class="r-qnum">Q.${e.n}</span><span class="r-qtype">${esc(typeDisp(e.t))}</span><span class="r-qtime" style="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--res-text-2);font-variant-numeric:tabular-nums">${IC.clock}${timeTxt}</span></div>
         <div class="r-qans"><span>You: <b>${ansTxt}</b></span>${haveKey?`<span>Key: <b>${keyTxt}</b></span>`:''}</div>
       </div>
       <div class="r-qright">
@@ -2320,6 +2424,12 @@ function renderEkRows(){
         <input type="text" class="ek-nat" data-eknat="${r.n}" value="${esc(val)}" placeholder="Number or min to max" aria-label="Answer key for question ${r.n}">
         <button type="button" class="ek-opt${isMTA?' on':''}" data-ekmta="${r.n}" aria-pressed="${isMTA}">MTA</button>
       </div>`;
+    }else if(r.t==='TF'){
+      const tfOpts=[['TRUE','True'],['FALSE','False']];
+      ctrl=`<div class="ek-opts" role="group" aria-label="True or False answer key for question ${r.n}">
+        ${tfOpts.map(([val,lbl])=>{const on=!isMTA&&selL.includes(val);return `<button type="button" class="ek-opt${on?' on':''}" data-ekopt="${r.n}" data-val="${val}" data-type="TF" aria-pressed="${on}" style="min-width:68px;padding:0 12px">${lbl}</button>`}).join('')}
+        <button type="button" class="ek-opt${isMTA?' on':''}" data-ekmta="${r.n}" aria-pressed="${isMTA}">MTA</button>
+      </div>`;
     }else{
       const opts=['A','B','C','D'];
       ctrl=`<div class="ek-opts" role="group" aria-label="Answer key options for question ${r.n}">
@@ -2329,7 +2439,7 @@ function renderEkRows(){
     }
     return `<div class="ek-row${changed?' changed':''}" data-ekrow="${r.n}">
       <div class="ek-row-top">
-        <span class="ek-qmeta">Q.${r.n}<span class="ek-type">${esc(r.t)} · ${r.m}m</span>${changed?'<span class="ek-chg-tag">Changed</span>':''}</span>
+        <span class="ek-qmeta">Q.${r.n}<span class="ek-type">${esc(typeDisp(r.t))} · ${r.m}m</span>${changed?'<span class="ek-chg-tag">Changed</span>':''}</span>
         <span class="ek-stu">Your answer: <b>${esc(stuTxt)}</b></span>
       </div>
       ${ctrl}
@@ -2412,7 +2522,7 @@ function commitKeyEditor(){
         if(!prevL.length)delete ekState.draft[n];
         else ekState.draft[n]={type:row.t,marks:row.m,ans:{l:prevL}};
       }else{
-        ekState.draft[n]={type:row.t,marks:row.m,ans:{l:[val]}};
+        ekState.draft[n]={type:row.t,marks:row.m,ans:tp==='TF'?{l:[val],tf:true}:{l:[val]}};
       }
       renderEkRows();syncEkHeader();return;
     }
@@ -2645,7 +2755,7 @@ function renderResult(R,opts){
       : `${sAtt?`<span class="r-seg att" style="width:${sAtt/Math.max(1,sTotal)*100}%"></span>`:''}`;
     return `<div class="r-sec-card">
       <div class="r-sec-top">
-        <span class="r-sec-name">Section ${esc(s)} · ${esc(es[0]?es[0].t:'')}</span>
+        <span class="r-sec-name">Section ${esc(s)} · ${esc(typeDisp(es[0]?es[0].t:''))}</span>
         <span class="r-sec-att">${sAtt} / ${sTotal} attempted</span>
       </div>
       <div class="r-segbar">${bar}</div>
@@ -2694,7 +2804,7 @@ async function getReviewContext(R){
   const bytes=await IDB.get(R.paperId);
   if(!bytes||!bytes.length)return null;
   // Parse into a temporary snapshot without overwriting active S state
-  const prev={pdf:S.pdf,bytes:S.bytes,paperName:S.paperName,paperId:S.paperId,pages:S.pages,all:S.all,Q:S.Q,X1:S.X1,X2:S.X2,pageMode:S.pageMode,layout:S.layout,marks:S.marks,fontPt:S.fontPt,colW:S.colW};
+  const prev={pdf:S.pdf,bytes:S.bytes,paperName:S.paperName,paperId:S.paperId,pages:S.pages,all:S.all,Q:S.Q,rawQ:S.rawQ,secTypes:S.secTypes,X1:S.X1,X2:S.X2,pageMode:S.pageMode,layout:S.layout,marks:S.marks,fontPt:S.fontPt,colW:S.colW};
   const savedCache=new Map(cache);
   try{
     S.bytes=bytes;S.paperName=R.paper||'';S.paperId=R.paperId;
@@ -2748,7 +2858,7 @@ async function reviewQ(n){
   const e=rows[idx],haveKey=!!R.haveKey;
   qsCurrentN=e.n;
   applyTheme(getTheme());
-  $('#qsTitle').innerHTML=`<span>Question ${e.n}</span><span class="r-qtype">${esc(e.t)}</span>`;
+  $('#qsTitle').innerHTML=`<span>Question ${e.n}</span><span class="r-qtype">${esc(typeDisp(e.t))}</span>`;
   $('#qsPos').textContent=`${idx+1} / ${rows.length}`;
   $('#qsPrev').disabled=idx<=0;
   $('#qsNext').disabled=idx>=rows.length-1;
@@ -2789,7 +2899,7 @@ async function reviewQ(n){
   const avail=Math.max(220,(body.clientWidth||320)-52);
   const s=Math.min(2,avail/Math.max(100,ctx.X2-ctx.X1));
   const sel=e.sel||[],cor=e.kl||[];
-  const st=q.opts&&e.t!=='NAT'?await renderRegionWithPdf(ctx.pdf,q.stem,s):null;
+  const st=q.opts&&e.t!=='NAT'&&e.t!=='TF'?await renderRegionWithPdf(ctx.pdf,q.stem,s):null;
   if(qsCurrentN!==e.n)return;
   if(st&&st.height>=6){
     const pw=document.createElement('div');pw.className='r-sheet-paper';pw.appendChild(st);media.appendChild(pw);
@@ -2862,8 +2972,8 @@ async function exportPDF(btn){
       head:[haveKey?['Section','Attempted','Correct','Wrong','Net marks']:['Section','Total','Attempted','Skipped']],
       body:secsR.map(s=>{
         const e=rows.filter(x=>x.sec===s);const sa=e.filter(x=>x.r!=null).length;
-        if(haveKey)return [`Section ${s} | ${e[0].t}`,`${sa} / ${e.length}`,String(e.filter(x=>x.res==='ok'||x.res==='mta').length),String(e.filter(x=>x.res==='bad').length),`${r2(e.reduce((a,x)=>a+x.got,0))} / ${e.reduce((a,x)=>a+x.m,0)}`];
-        return [`Section ${s} | ${e[0].t}`,String(e.length),String(sa),String(e.length-sa)];
+        if(haveKey)return [`Section ${s} | ${typeDisp(e[0].t)}`,`${sa} / ${e.length}`,String(e.filter(x=>x.res==='ok'||x.res==='mta').length),String(e.filter(x=>x.res==='bad').length),`${r2(e.reduce((a,x)=>a+x.got,0))} / ${e.reduce((a,x)=>a+x.m,0)}`];
+        return [`Section ${s} | ${typeDisp(e[0].t)}`,String(e.length),String(sa),String(e.length-sa)];
       }),
       styles:{fontSize:9.5,cellPadding:7,textColor:ink,lineColor:line,lineWidth:0.5},
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
@@ -2877,8 +2987,8 @@ async function exportPDF(btn){
       startY:y+8,theme:'plain',
       head:[haveKey?['Q','Type','Your answer','Correct answer','Status','Time','Marks']:['Q','Type','Your answer','Status','Time']],
       body:rows.map(e=>haveKey
-        ? [e.n,e.t,A(e.r==null?'Skipped':e.r),A(e.k),RL[e.res]||'Skipped',fmtDur(e.time||0),e.res==='nokey'?'-':r2(e.got)]
-        : [e.n,e.t,A(e.r==null?'Skipped':e.r),e.r==null?'Skipped':'Attempted',fmtDur(e.time||0)]),
+        ? [e.n,typeDisp(e.t),A(e.r==null?'Skipped':e.r),A(e.k),RL[e.res]||'Skipped',fmtDur(e.time||0),e.res==='nokey'?'-':r2(e.got)]
+        : [e.n,typeDisp(e.t),A(e.r==null?'Skipped':e.r),e.r==null?'Skipped':'Attempted',fmtDur(e.time||0)]),
       styles:{fontSize:9,cellPadding:6,textColor:ink,lineColor:line,lineWidth:0.5},
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
       alternateRowStyles:{fillColor:[250,251,252]},
@@ -2917,7 +3027,8 @@ function instructions(){
   <p>The question palette on the right shows the status of each question in the current section:</p>
   <div class="leg2"><div><span class="st">1</span>You have not visited the question yet.</div><div><span class="st na">2</span>You have not answered the question.</div><div><span class="st a">3</span>You have answered the question.</div><div><span class="st m">4</span>You have NOT answered the question, but have marked it for review.</div><div><span class="st am">5</span>Answered and marked for review — this will be evaluated.</div></div>
   <p><b>Save &amp; Next</b> saves your answer and moves on. <b>Mark for Review &amp; Next</b> saves the answer (if any), marks it, and moves on. Choosing an option and then jumping to another question from the palette <b>does not save</b> the answer — exactly like the real interface.</p>
-  <p>MCQ (Section A): one correct option; wrong answers carry 1/3 negative of the marks. MSQ (Section B): one or more correct options, full marks only if you pick all correct ones and no wrong one; no negative marks. NAT (Section C): type the number with the on-screen keypad; no negative marks.</p>
+  <p>MCQ (Section A): one correct option; wrong answers carry 1/3 negative of the marks. MSQ (Section B): one or more correct options, full marks only if you pick all correct ones and no wrong one; no negative marks. NAT (Section C): type the number with the on-screen keypad; no negative marks. True/False (Non-JAM Mode only): pick True or False; no negative marks.</p>
+  <p><b>Exam Mode:</b> <b>JAM Mode</b> locks the paper to the actual IIT JAM pattern (180 min · Section A MCQ, Section B MSQ, Section C NAT). <b>Non-JAM Mode</b> auto-categorizes mixed papers using your answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b> while keeping every PDF question untouched.</p>
   <p><b>Do not go back or leave this screen.</b> The test runs in full screen. Pressing Back, leaving full screen, or switching to another tab or app gives a warning (the test is not submitted). On iPad, Home Screen apps always keep Apple&rsquo;s top time/date bar (an iPadOS restriction); to hide that bar, open the site in the <b>Safari browser</b> and tap <b>Full screen</b> at the top right.</p>
   <p>Pinch with two fingers on the question (or Ctrl + mouse wheel) to change its size. Scroll questions and the palette with your finger. The › tab hides or shows the palette.</p></div>`);
 }
@@ -2961,6 +3072,7 @@ function calcEval(s){
 /* ---------------- events ---------------- */
 $('#qarea').addEventListener('click',e=>{
   const o=e.target.closest('.opt');if(o){pick(o.dataset.l);return}
+  const tf=e.target.closest('.tf-opt');if(tf){pick(tf.dataset.l);return}
   const b=e.target.closest('.chips button');if(b){pick(b.dataset.l);return}
   const k=e.target.closest('.kp button');if(k)natKey(k.dataset.k);
 });
@@ -3021,11 +3133,20 @@ $('#bUseKey').onclick=()=>{try{const {key,meta}=keyFromJSON(JSON.parse($('#tKey'
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){openMod('Copy this',`<textarea style="min-height:300px">${esc(t)}</textarea>`)}}
 $('#bCopySample').onclick=e=>copyText($('#sample').textContent,e.target);
 $('#bCopyKey').onclick=e=>copyText($('#tKeyOut').value,e.target);
+$('#bModeJAM').onclick=()=>setExamMode('jam');
+$('#bModeNonJAM').onclick=()=>setExamMode('nonjam');
+setExamMode('jam');
 $('#bStart').onclick=()=>{goFS();
-  S.name=$('#iName').value.trim()||'Candidate';S.exam=$('#iExam').value.trim()||'IIT JAM';S.title=$('#iTitle').value.trim()||'Mathematics Mock Exam';S.dur=Math.max(1,+$('#iDur').value||180);
+  S.name=$('#iName').value.trim()||'Candidate';
+  if(S.examMode==='jam'){S.exam='IIT JAM';S.dur=180}
+  else{S.exam=$('#iExam').value.trim()||'Non-JAM';S.dur=Math.max(1,+$('#iDur').value||180)}
+  S.title=$('#iTitle').value.trim()||'Mathematics Mock Exam';
+  applyExamModeGrouping();
   S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');enterExam();
 };
 $('#bResume').onclick=()=>{const st=LS.get('jamsim_state');if(!st)return;Object.assign(S,{name:st.name,exam:st.exam||inferExam(st.title,st.paperName),title:st.title,dur:st.dur,timeLeft:st.timeLeft,resp:st.resp||{},st:st.st||{},cur:st.cur||0,tq:st.tq||{},zoom:st.zoom||1,viol:st.viol||0,submitted:!!st.submitted,resultId:st.resultId||0,resultAt:st.resultAt||st.resultId||0});
+  setExamMode(st.examMode||'jam');
+  if(st.secTypes&&typeof st.secTypes==='object'&&Object.keys(st.secTypes).length)S.secTypes=st.secTypes;
   $('#iExam').value=S.exam;$('#iTitle').value=S.title;$('#iName').value=S.name;$('#iDur').value=S.dur;
   if(S.submitted){$('#ttl').textContent=S.title;renderResult();show('result')}else{goFS();enterExam()}};
 for(const id of ['#histR','#histS']){
