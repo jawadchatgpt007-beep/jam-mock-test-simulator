@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_tag: ${{ steps.meta.outputs.release_tag }}
+      ver: ${{ steps.meta.outputs.ver }}
       apk_file: ${{ steps.meta.outputs.apk_file }}
       ipa_file: ${{ steps.meta.outputs.ipa_file }}
       web_zip: ${{ steps.meta.outputs.web_zip }}
@@ -81,51 +82,26 @@ jobs:
             android/build/${{ steps.meta.outputs.apk_file }}
             ${{ steps.meta.outputs.web_zip }}
 
-  build-ios:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Build unsigned native iOS/iPadOS IPA
-        run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VER="${TAG#v}"
-          chmod +x ios/build_ipa.sh
-          VERSION_NAME="$VER" ./ios/build_ipa.sh
-          ls -lh "ios/build/JAM-Mock-Test-Simulator-v${VER}.ipa"
-          unzip -l "ios/build/JAM-Mock-Test-Simulator-v${VER}.ipa" | head -n 30
-
-      - name: Upload iOS IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa
-          path: ios/build/*.ipa
-
   publish-release:
-    needs: [build-android, build-ios]
+    needs: [build-android]
     runs-on: ubuntu-latest
     steps:
-      - name: Download build artifacts
+      - name: Download Android & Web artifacts
         uses: actions/download-artifact@v4
         with:
+          name: android-and-web
           path: dist
 
-      - name: Create or update GitHub Release with APK, IPA & Web ZIP
+      - name: Create or update GitHub Release with APK & Web ZIP
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.build-android.outputs.release_tag }}
           APK_FILE: ${{ needs.build-android.outputs.apk_file }}
-          IPA_FILE: ${{ needs.build-android.outputs.ipa_file }}
           WEB_ZIP: ${{ needs.build-android.outputs.web_zip }}
         run: |
           APK_PATH="$(find dist -name "$APK_FILE" | head -n1)"
-          IPA_PATH="$(find dist -name "$IPA_FILE" | head -n1)"
           ZIP_PATH="$(find dist -name "$WEB_ZIP" | head -n1)"
-          ls -lh "$APK_PATH" "$IPA_PATH" "$ZIP_PATH"
+          ls -lh "$APK_PATH" "$ZIP_PATH"
 
           NOTES=$(cat <<'EOF'
           ## Downloads
@@ -150,10 +126,55 @@ jobs:
           EOF
           )
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "$APK_PATH" "$IPA_PATH" "$ZIP_PATH" --clobber
+            gh release upload "$RELEASE_TAG" "$APK_PATH" "$ZIP_PATH" --clobber
           else
-            gh release create "$RELEASE_TAG" "$APK_PATH" "$IPA_PATH" "$ZIP_PATH" \
+            gh release create "$RELEASE_TAG" "$APK_PATH" "$ZIP_PATH" \
               --title "JAM Mock Test Simulator $RELEASE_TAG" \
               --notes "$NOTES" \
               --latest
           fi
+
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build unsigned native iOS/iPadOS IPA
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          chmod +x ios/build_ipa.sh
+          VERSION_NAME="$VER" ./ios/build_ipa.sh
+          ls -lh "ios/build/JAM-Mock-Test-Simulator-v${VER}.ipa"
+          unzip -l "ios/build/JAM-Mock-Test-Simulator-v${VER}.ipa" | head -n 30
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: ios/build/*.ipa
+
+  upload-ios:
+    needs: [build-android, publish-release, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download iOS IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-ipa
+          path: dist
+
+      - name: Attach iOS IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build-android.outputs.release_tag }}
+          IPA_FILE: ${{ needs.build-android.outputs.ipa_file }}
+        run: |
+          IPA_PATH="$(find dist -name "$IPA_FILE" | head -n1)"
+          ls -lh "$IPA_PATH"
+          gh release upload "$RELEASE_TAG" "$IPA_PATH" --clobber
