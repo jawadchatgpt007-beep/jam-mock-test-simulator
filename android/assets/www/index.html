@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2c7fc0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="JAM Mock">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -44,6 +44,9 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 .ic.g{background:#33a853;font:bold 11px Arial;border-radius:4px}
 footer{min-height:24px;flex:none;background:linear-gradient(#5d6d7c,#46525f);color:#fff;font-size:13px;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom)}
 @media (max-width:640px){.title-bar{padding-left:8px;padding-right:8px}.title-bar .tl{gap:8px}.title-bar .tl button{font-size:12px;gap:4px}.ic{width:17px;height:17px;font-size:11px}}
+html.fs-ipad .title-bar{padding-top:max(28px,env(safe-area-inset-top));padding-left:56px;padding-bottom:6px;min-height:66px}
+#exam{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media print{#exam{display:none!important}}
 </style>
 <div id="app">
 <div class="title-bar"><span class="tt" id="ttl">Mathematics Mock Exam</span>
@@ -1709,7 +1712,9 @@ function violation(what){
   openMod(`Warning ${S.viol}`,`<p style="font-size:17px;margin:0 0 10px"><b style="color:#c62828">${msg}</b></p><p style="font-size:16px;margin:0">Please stay on the exam screen. Warnings so far: <b>${S.viol}</b>.</p>`,
     [[FSOK&&!fsEl()?'Return to full screen':'Continue test','pri',()=>{closeMod();goFS()}]]);
 }
-function fsBtn(){const b=$('#bFS');if(b)b.classList.toggle('hide',!FSOK||!!fsEl())}
+const IS_IPAD=/iPad/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function syncFSClass(){document.documentElement.classList.toggle('fs-ipad',IS_IPAD&&!!fsEl())}
+function fsBtn(){const b=$('#bFS');if(b)b.classList.toggle('hide',!FSOK||!!fsEl());syncFSClass()}
 function onFS(){fsBtn();if(S.running&&!fsEl()&&!document.hidden&&!awayAt)violation('fs')}
 document.addEventListener('fullscreenchange',onFS);document.addEventListener('webkitfullscreenchange',onFS);
 addEventListener('popstate',()=>{if(!S.running)return;lockBack();violation('back')});
@@ -2204,10 +2209,11 @@ function renderQuestionReviewOnly(){
     const ansTxt=e.r==null?'Skipped':esc(e.r);
     const keyTxt=haveKey?esc(e.k):'—';
     const mkTxt=haveKey?(e.res==='nokey'?'—':f2(e.got)):'';
-    return `<div class="r-qrow" data-n="${e.n}" role="button" tabindex="0" aria-label="Question ${e.n}, ${e.t}, ${stLab}">
+    const timeTxt=fmtDur(e.time||0);
+    return `<div class="r-qrow" data-n="${e.n}" role="button" tabindex="0" aria-label="Question ${e.n}, ${e.t}, ${stLab}, time spent ${timeTxt}">
       <span class="r-qst ${cls}" title="${stLab}">${svg}</span>
       <div class="r-qmain">
-        <div class="r-qtop"><span class="r-qnum">Q.${e.n}</span><span class="r-qtype">${esc(e.t)}</span></div>
+        <div class="r-qtop"><span class="r-qnum">Q.${e.n}</span><span class="r-qtype">${esc(e.t)}</span><span class="r-qtime" style="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--res-text-2);font-variant-numeric:tabular-nums">${IC.clock}${timeTxt}</span></div>
         <div class="r-qans"><span>You: <b>${ansTxt}</b></span>${haveKey?`<span>Key: <b>${keyTxt}</b></span>`:''}</div>
       </div>
       <div class="r-qright">
@@ -2481,10 +2487,7 @@ function renderResult(R,opts){
   nokeyEl.classList.add('hide');
   sumEl.classList.add('hide');
 
-  const metaBits=[];
-  if(user)metaBits.push(`<span>${esc(user)}</span>`);
-  if(dateStr)metaBits.push(`<span>${esc(dateStr)}</span>`);
-  const metaHtml=metaBits.join('<span class="ap-meta-dot" aria-hidden="true">·</span>');
+  const metaHtml=dateStr?`<span>${esc(dateStr)}</span>`:'';
 
   const titleBlock=editingName
     ? `<div class="ap-edit-box">
@@ -2754,7 +2757,10 @@ async function reviewQ(n){
   const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
   const cmpHtml=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
     <span class="r-sec-metric ${stCls==='ok'?'ok':stCls==='bad'?'bad':''}">${stIco}${stTxt}</span>
-    ${haveKey?`<span class="rcard-c" style="font-weight:500">${e.res==='nokey'?'No key':`${f2(e.got)} / ${e.m} marks`}</span>`:`<span class="rcard-c">Max ${e.m} mark${e.m===1?'':'s'}</span>`}
+    <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="rcard-c" style="display:inline-flex;align-items:center;gap:4px;font-weight:500">${IC.clock}${fmtDur(e.time||0)}</span>
+      ${haveKey?`<span class="rcard-c" style="font-weight:500">${e.res==='nokey'?'No key':`${f2(e.got)} / ${e.m} marks`}</span>`:`<span class="rcard-c">Max ${e.m} mark${e.m===1?'':'s'}</span>`}
+    </span>
   </div>
   <div class="r-sheet-cmp">
     <div class="r-cmp-box ${stCls==='ok'?'ok':stCls==='bad'?'bad':''}"><span>Your answer</span><b class="r-math">${esc(e.r==null?'Skipped':e.r)}</b></div>
@@ -2824,7 +2830,7 @@ async function exportPDF(btn){
     doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(20);
     doc.text(A(R.title),40,80);
     doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(10);
-    doc.text(A(`${fmtDate(R.at)}  |  ${R.name||'Candidate'}  |  ${(R.paper||'').replace(/\.pdf$/i,'')}`),40,98);
+    doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),40,98);
     doc.setDrawColor(...line);doc.setLineWidth(1);doc.line(40,112,W-40,112);
 
     const sumHead=haveKey?[['Score','Accuracy','Correct','Wrong','Skipped','Gained','Negative','Time']]:[['Status','Maximum marks','Attempted','Skipped','Total questions','Time']];
@@ -2867,10 +2873,10 @@ async function exportPDF(btn){
     const RL={ok:'Correct',bad:'Wrong',na:'Skipped',mta:'Marks to all',nokey:'Attempted'};
     doc.autoTable({
       startY:y+8,theme:'plain',
-      head:[haveKey?['Q','Type','Your answer','Correct answer','Status','Marks']:['Q','Type','Your answer','Status']],
+      head:[haveKey?['Q','Type','Your answer','Correct answer','Status','Time','Marks']:['Q','Type','Your answer','Status','Time']],
       body:rows.map(e=>haveKey
-        ? [e.n,e.t,A(e.r==null?'Skipped':e.r),A(e.k),RL[e.res]||'Skipped',e.res==='nokey'?'-':r2(e.got)]
-        : [e.n,e.t,A(e.r==null?'Skipped':e.r),e.r==null?'Skipped':'Attempted']),
+        ? [e.n,e.t,A(e.r==null?'Skipped':e.r),A(e.k),RL[e.res]||'Skipped',fmtDur(e.time||0),e.res==='nokey'?'-':r2(e.got)]
+        : [e.n,e.t,A(e.r==null?'Skipped':e.r),e.r==null?'Skipped':'Attempted',fmtDur(e.time||0)]),
       styles:{fontSize:9,cellPadding:6,textColor:ink,lineColor:line,lineWidth:0.5},
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
       alternateRowStyles:{fillColor:[250,251,252]},

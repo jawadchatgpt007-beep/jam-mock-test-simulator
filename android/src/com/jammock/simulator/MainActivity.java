@@ -72,6 +72,14 @@ public class MainActivity extends Activity {
             webView.loadUrl(START_URL);
         }
 
+        try {
+            Window w = getWindow();
+            if (w != null) {
+                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+        } catch (Throwable ignored) {}
+
         root.post(this::enableImmersiveMode);
     }
 
@@ -83,6 +91,8 @@ public class MainActivity extends Activity {
             if (decor == null) return;
 
             window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Build.VERSION.SDK_INT < 35) {
                 WindowManager.LayoutParams lp = window.getAttributes();
