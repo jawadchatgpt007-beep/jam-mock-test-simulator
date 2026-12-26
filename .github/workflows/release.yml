@@ -1,0 +1,88 @@
+name: Build & Publish Android APK Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Ensure Android SDK 35 and build-tools 35.0.0
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -d "$SDK/build-tools/35.0.0" ] || [ ! -d "$SDK/platforms/android-35" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" || true
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+
+      - name: Build & sign Android APK
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "APK_FILE=JAM-Mock-Test-Simulator-v${VER}.apk" >> "$GITHUB_ENV"
+          echo "WEB_ZIP=JAM-Mock-Test-Simulator-v${VER}-web.zip" >> "$GITHUB_ENV"
+          chmod +x android/build.sh
+          VERSION_NAME="$VER" ./android/build.sh
+
+      - name: Package offline web bundle
+        run: |
+          zip -j "$WEB_ZIP" \
+            index.html \
+            manifest.webmanifest \
+            sw.js \
+            README.md \
+            icon-152.png \
+            icon-167.png \
+            icon-180.png \
+            icon-192.png \
+            icon-512.png \
+            icon-512-maskable.png
+
+      - name: Create or update GitHub Release with APK & Web ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES=$(cat <<'EOF'
+          ## Downloads
+
+          - **Android App (APK):** Download the `.apk` file below (~715 KB, signed, works **100% offline** from first launch with PDF.js & jsPDF bundled).
+            - Supports PDF/JSON file picker, **Export JSON**, **Download Result PDF** (saves to `Downloads/JAM Mock/`), and automatic saving of your last 10 tests.
+          - **iPhone / iPad (iOS / iPadOS):** Open **https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/** in **Safari → Share → Add to Home Screen → Add**.
+            - *(Apple blocks direct unsigned `.ipa` installs without an Apple Developer signature, so Safari Add to Home Screen provides a permanent full-screen offline app.)*
+          - **Offline Web Bundle:** Download the `-web.zip` archive below.
+
+          ## Features
+          - Automatic saving of your **last 10 tests** with full details (**which exam, exam name, date & time, full marks breakdown, section-wise stats, every question's response/answer/time, answer key snapshot, and cached question PDFs**).
+          - Tap any saved test card to view its full previous report and tap any question row to review the exact question.
+          - Edit exam details, Export JSON backup, Delete confirmation, Download Result PDF, and Retake from saved history.
+          EOF
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "android/build/$APK_FILE" "$WEB_ZIP" --clobber
+          else
+            gh release create "$RELEASE_TAG" "android/build/$APK_FILE" "$WEB_ZIP" \
+              --title "JAM Mock Test Simulator $RELEASE_TAG" \
+              --notes "$NOTES" \
+              --latest
+          fi
