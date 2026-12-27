@@ -7,12 +7,12 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 [![Security Policy](https://img.shields.io/badge/Security-Policy-0071E3)](SECURITY.md)
 [![Privacy Policy](https://img.shields.io/badge/Privacy-Local--Only-6E6E73)](PRIVACY.md)
 
-## Download App (`v1.7.0`)
+## Download App (`v1.7.1`)
 
 | Platform | Download / Install | Fullscreen & Protection |
 | --- | --- | --- |
-| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.7.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.0.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, 100% offline |
-| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.7.0.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.0.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
+| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.7.1.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.1.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, 100% offline |
+| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.7.1.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.1.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
 | **Web / PWA (Any Device)** | [**Open Live App**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Offline PWA via Safari/Chrome (*browser apps cannot hide iPadOS status bar or block iOS screenshots*) |
 | **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | `.apk`, `.ipa`, and offline `-web.zip` built automatically from source in GitHub Actions |
 
@@ -22,7 +22,7 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 Because Apple does not allow direct signed `.ipa` downloads from GitHub without a paid Apple Developer account, this release provides an **unsigned native Swift `.ipa`** that you sign onto your own iPad or iPhone in ~2 minutes using a free Apple ID:
 
-1. Download [**JAM-Mock-Test-Simulator-v1.7.0.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.0.ipa).
+1. Download [**JAM-Mock-Test-Simulator-v1.7.1.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.1.ipa).
 2. Install it using any standard iOS sideloading tool:
    - **Sideloadly** (Windows / macOS): Connect iPad/iPhone via USB → drag in the `.ipa` → enter your Apple ID → click **Start**.
    - **AltStore / SideStore** (Windows / macOS / on-device refresh): Open the `.ipa` inside AltStore/SideStore to install and auto-refresh.
@@ -33,8 +33,8 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 
 ### Install Android App (`.apk`)
 
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.7.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.0.apk).
-2. Open the `.apk` file (allow **Install unknown apps** for your browser if prompted). If upgrading from an older version and Android reports a signature conflict, export history JSON first, uninstall the old app, then install `v1.7.0`.
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.7.1.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.7.1.apk).
+2. Open the `.apk` file (allow **Install unknown apps** for your browser if prompted). If upgrading from an older version and Android reports a signature conflict, export history JSON first, uninstall the old app, then install `v1.7.1`.
 3. Launch **JAM Mock** — runs in sticky immersive fullscreen with OS-level `FLAG_SECURE` screenshot/screen-recording blocking.
 
 ### Web / PWA Quick Install
@@ -90,14 +90,14 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
 ```bash
 ./android/build.sh
-# Output: android/build/JAM-Mock-Test-Simulator-v1.7.0.apk
+# Output: android/build/JAM-Mock-Test-Simulator-v1.7.1.apk
 ```
 
 ### Native iOS / iPadOS IPA (`macOS` with Xcode)
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
 ```bash
 ./ios/build_ipa.sh
-# Output: ios/build/JAM-Mock-Test-Simulator-v1.7.0.ipa
+# Output: ios/build/JAM-Mock-Test-Simulator-v1.7.1.ipa
 ```
 
 To sign and run directly on your own connected iPad/iPhone via Xcode:
@@ -116,6 +116,7 @@ python3 -m http.server 8000
 
 ## Recent Release History
 
+- **`v1.7.1`**: Sorted Question map, Question bottom-sheet prev/next, Edit answer key panel, and exported PDF review table strictly in numeric order starting from **1**; boosted Question map contrast (solid colors, crisp borders, bold numerals in light & dark themes); removed the **Question review** section completely (tap any tile or **Review skipped** to open the question sheet directly).
 - **`v1.7.0`**: Added **JAM Mode** (locked 180 min IIT JAM pattern) vs **Non-JAM Mode** (auto-categorizes mixed PDFs from the answer key in exact **`MCQ → MSQ → NAT → True/False`** order while keeping every PDF question 100% untouched), full `True/False` support (key parsing, compact buttons, `0` negative marks, Edit Answer Key panel, Results, PDF export), scrollable mobile section tabs, and fixed narrow-screen `Question Type` / `Marks` header overlap + toast cleanup.
 - **`v1.6.0`**: Added native Swift iOS/iPadOS `.ipa` app (`ios/`, true fullscreen hiding date/time bar, secure screenshot canvas, recording/app-switcher shield, offline bundled PDF.js/jsPDF, Share Sheet export), automated macOS GitHub Actions `.ipa` build, `<meta name="referrer" content="no-referrer">`, native screenshot warning hook, plus `SECURITY.md`, `PRIVACY.md`, `LICENSE`, and updated `README.md`.
 - **`v1.5.0`**: Removed candidate name from Results/PDF, added per-question time spent post-result (review rows, bottom sheet, PDF), fixed iPad status bar overlap, added Android `FLAG_SECURE` + `FLAG_KEEP_SCREEN_ON`.

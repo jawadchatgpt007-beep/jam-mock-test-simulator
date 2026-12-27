@@ -793,28 +793,39 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .r-sec-metric.bad{color:var(--res-error)}
 .r-sec-metric.net{color:var(--res-text);font-weight:600}
 
-/* Compact Question Map */
-.r-qmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:8px}
+/* Compact Question Map — high contrast */
+.r-qmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
 .r-qm{
-  height:38px;min-width:0;border-radius:10px;padding:0;
-  border:1px solid var(--res-divider);background:var(--res-bg);color:var(--res-text-2);
-  font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;
+  height:40px;min-width:0;border-radius:10px;padding:0;
+  border:1.5px solid #94A3B8;background:#EEF2F7;color:#0F172A;
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
   display:inline-flex;align-items:center;justify-content:center;position:relative;
-  transition:border-color 150ms var(--res-ease),background 150ms var(--res-ease);
+  transition:transform 120ms var(--res-ease),box-shadow 150ms var(--res-ease),border-color 150ms var(--res-ease);
 }
-.r-qm:hover{border-color:var(--res-accent)}
-.r-qm.att{background:var(--res-accent-soft);border-color:var(--res-accent);color:var(--res-accent);font-weight:600}
-.r-qm.ok{background:var(--res-success-soft);border-color:var(--res-success-line);color:var(--res-success);font-weight:600}
-.r-qm.bad{background:var(--res-error-soft);border-color:var(--res-error-line);color:var(--res-error);font-weight:600}
-.r-qm.nokey{background:var(--res-warning-soft);border-color:var(--res-warning-line);color:var(--res-warning)}
-.r-qm.skip{background:transparent;border-style:dashed;color:var(--res-text-2)}
-.r-qmap-leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--res-text-2)}
-.r-qmap-leg span{display:inline-flex;align-items:center;gap:5px}
-.r-qmap-dot{width:10px;height:10px;border-radius:3px;border:1px solid var(--res-divider);display:inline-block}
-.r-qmap-dot.att{background:var(--res-accent-soft);border-color:var(--res-accent)}
-.r-qmap-dot.ok{background:var(--res-success-soft);border-color:var(--res-success)}
-.r-qmap-dot.bad{background:var(--res-error-soft);border-color:var(--res-error)}
-.r-qmap-dot.skip{background:transparent;border-style:dashed}
+.r-qm:hover{border-color:#0F172A;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.r-qm:active{transform:scale(.95)}
+.r-qm.att{background:#1D4ED8;border-color:#1E3A8A;color:#FFFFFF}
+.r-qm.ok{background:#15803D;border-color:#14532D;color:#FFFFFF}
+.r-qm.bad{background:#DC2626;border-color:#991B1B;color:#FFFFFF}
+.r-qm.nokey{background:#B45309;border-color:#78350F;color:#FFFFFF}
+.r-qm.skip{background:#EEF2F7;border:1.5px solid #64748B;color:#0F172A}
+#result[data-theme="dark"] .r-qm.skip{background:#1E293B;border-color:#64748B;color:#F8FAFC}
+#result[data-theme="dark"] .r-qm.att{background:#4F46E5;border-color:#A5B4FC;color:#FFFFFF}
+#result[data-theme="dark"] .r-qm.ok{background:#15803D;border-color:#4ADE80;color:#FFFFFF}
+#result[data-theme="dark"] .r-qm.bad{background:#DC2626;border-color:#FCA5A5;color:#FFFFFF}
+#result[data-theme="dark"] .r-qm.nokey{background:#B45309;border-color:#FCD34D;color:#FFFFFF}
+#result[data-theme="dark"] .r-qm:hover{border-color:#FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.r-qmap-leg{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12.5px;font-weight:500;color:var(--res-text)}
+.r-qmap-leg span{display:inline-flex;align-items:center;gap:6px}
+.r-qmap-dot{width:12px;height:12px;border-radius:3px;border:1.5px solid #64748B;display:inline-block;flex:none}
+.r-qmap-dot.att{background:#1D4ED8;border-color:#1E3A8A}
+.r-qmap-dot.ok{background:#15803D;border-color:#14532D}
+.r-qmap-dot.bad{background:#DC2626;border-color:#991B1B}
+.r-qmap-dot.skip{background:#EEF2F7;border-color:#64748B}
+#result[data-theme="dark"] .r-qmap-dot.skip{background:#1E293B;border-color:#64748B}
+#result[data-theme="dark"] .r-qmap-dot.att{background:#4F46E5;border-color:#A5B4FC}
+#result[data-theme="dark"] .r-qmap-dot.ok{background:#15803D;border-color:#4ADE80}
+#result[data-theme="dark"] .r-qmap-dot.bad{background:#DC2626;border-color:#FCA5A5}
 
 /* Question review & sticky filter chips */
 .r-rev-wrap{display:grid;gap:12px}
@@ -1024,11 +1035,6 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
   <div class="rcard" id="rSummary"></div>
   <div class="r-sec-list" id="secList" aria-label="Section performance"></div>
   <div class="rcard" id="rQmap"></div>
-  <div class="r-rev-wrap" id="rRevWrap">
-   <div class="r-rev-hd"><h2 class="rcard-t">Question review</h2><span class="rcard-c" id="rRevCnt"></span></div>
-   <div class="r-filt-sticky" id="filt" role="tablist" aria-label="Filter questions"></div>
-   <div class="rcard r-qlist-card" id="qList"></div>
-  </div>
   <div class="hist hide" id="histR"></div>
  </div>
 </section>
@@ -2281,55 +2287,7 @@ function closeResMenu(){
   if(m)m.classList.add('hide');
   if(b)b.setAttribute('aria-expanded','false');
 }
-function renderQuestionReviewOnly(){
-  const R=curR;if(!R)return;
-  const rows=R.rows||[],haveKey=!!R.haveKey;
-  const okCnt=rows.filter(e=>e.res==='ok'||e.res==='mta').length;
-  const badCnt=rows.filter(e=>e.res==='bad').length;
-  const skipCnt=rows.filter(e=>e.r==null).length;
-  const mkCnt=rows.filter(e=>['m','am'].includes(e.st)).length;
-  if(!haveKey&&(rFilter==='ok'||rFilter==='bad'))rFilter='all';
-  const chips=[
-    ['all','All',rows.length,false],
-    ['ok','Correct',haveKey?okCnt:'—',!haveKey],
-    ['bad','Wrong',haveKey?badCnt:'—',!haveKey],
-    ['na','Skipped',skipCnt,false]
-  ];
-  if(mkCnt>0)chips.push(['mk','Marked',mkCnt,false]);
-  $('#filt').innerHTML=chips.map(([k,l,c,dis])=>`<button type="button" role="tab" aria-selected="${rFilter===k}" data-f="${k}" class="r-chip${rFilter===k?' on':''}"${dis?' disabled aria-disabled="true"':''}><span>${l}</span><span class="r-chip-cnt">${c}</span></button>`).join('');
-  const sel=rows.filter(e=>rFilter==='all'||(rFilter==='mk'?['m','am'].includes(e.st):rFilter==='ok'?(e.res==='ok'||e.res==='mta'):rFilter==='na'?e.r==null:e.res===rFilter));
-  $('#rRevCnt').textContent=`${sel.length} of ${rows.length}`;
-  if(!sel.length){
-    $('#qList').innerHTML=`<div class="r-empty">No questions in this filter.</div>`;
-    return;
-  }
-  const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
-  const stIcon=e=>{
-    if(e.r==null)return ['skip',IC.skip,'Skipped'];
-    if(!haveKey||e.res==='nokey')return ['att',IC.att,'Attempted'];
-    if(e.res==='ok'||e.res==='mta')return ['ok',IC.ok,e.res==='mta'?'Marks to all':'Correct'];
-    return ['bad',IC.bad,'Wrong'];
-  };
-  $('#qList').innerHTML=sel.map(e=>{
-    const [cls,svg,stLab]=stIcon(e);
-    const ansTxt=e.r==null?'Skipped':esc(e.r);
-    const keyTxt=haveKey?esc(e.k):'—';
-    const mkTxt=haveKey?(e.res==='nokey'?'—':f2(e.got)):'';
-    const timeTxt=fmtDur(e.time||0);
-    return `<div class="r-qrow" data-n="${e.n}" role="button" tabindex="0" aria-label="Question ${e.n}, ${typeDisp(e.t)}, ${stLab}, time spent ${timeTxt}">
-      <span class="r-qst ${cls}" title="${stLab}">${svg}</span>
-      <div class="r-qmain">
-        <div class="r-qtop"><span class="r-qnum">Q.${e.n}</span><span class="r-qtype">${esc(typeDisp(e.t))}</span><span class="r-qtime" style="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--res-text-2);font-variant-numeric:tabular-nums">${IC.clock}${timeTxt}</span></div>
-        <div class="r-qans"><span>You: <b>${ansTxt}</b></span>${haveKey?`<span>Key: <b>${keyTxt}</b></span>`:''}</div>
-      </div>
-      <div class="r-qright">
-        ${haveKey?`<span class="r-qmk ${e.res==='ok'||e.res==='mta'?'ok':e.res==='bad'?'bad':'dim'}">${mkTxt}</span>`:''}
-        <button type="button" class="r-qedit" data-ek="${e.n}" aria-label="Edit answer key for question ${e.n}" title="Edit correct answer">${IC.pencilSm}</button>
-      </div>
-    </div>`;
-  }).join('');
-  renderMath($('#qList'));
-}
+function renderQuestionReviewOnly(){/* Question review section removed; tap any question number in the Question map to inspect it. */}
 function fmtHMS(s){
   s=Math.max(0,Math.round(Number(s)||0));
   const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
@@ -2407,7 +2365,7 @@ function syncEkHeader(){
 function renderEkRows(){
   const listEl=$('#ekList');if(!listEl||!curR)return;
   const qRaw=ekState.query.trim().toLowerCase().replace(/^q\.?\s*/,'');
-  const rows=(curR.rows||[]).filter(r=>!qRaw||String(r.n).includes(qRaw));
+  const rows=[...(curR.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0)).filter(r=>!qRaw||String(r.n).includes(qRaw));
   if(!rows.length){listEl.innerHTML=`<div class="ek-empty">No questions match “${esc(ekState.query)}”.</div>`;return}
   listEl.innerHTML=rows.map(r=>{
     const origSig=normKeySig(ekState.orig[r.n]);
@@ -2768,7 +2726,7 @@ function renderResult(R,opts){
   }).join('');
 
   /* 10. Compact Question Map */
-  const qmapBtns=rows.map(e=>{
+  const qmapBtns=[...rows].sort((a,b)=>(+a.n||0)-(+b.n||0)).map(e=>{
     let cls='skip',lbl='Skipped';
     if(e.r!=null){
       if(!haveKey){cls='att';lbl='Attempted'}
@@ -2791,9 +2749,9 @@ function renderResult(R,opts){
   drawHist();
 }
 function jumpToSkipped(){
-  rFilter='na';
-  renderQuestionReviewOnly();
-  const el=$('#rRevWrap');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!curR)return;
+  const first=[...(curR.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0)).find(e=>e.r==null);
+  if(first)reviewQ(first.n);
 }
 async function getReviewContext(R){
   if(S.pdf&&(S.paperId===R.paperId||(!R.paperId&&S.paperName===R.paper))){
@@ -2852,7 +2810,7 @@ function closeQSheet(){
 }
 async function reviewQ(n){
   const R=curR;if(!R)return;
-  const rows=R.rows||[];
+  const rows=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
   const idx=rows.findIndex(x=>x.n===+n);
   if(idx<0)return;
   const e=rows[idx],haveKey=!!R.haveKey;
@@ -2986,7 +2944,7 @@ async function exportPDF(btn){
     doc.autoTable({
       startY:y+8,theme:'plain',
       head:[haveKey?['Q','Type','Your answer','Correct answer','Status','Time','Marks']:['Q','Type','Your answer','Status','Time']],
-      body:rows.map(e=>haveKey
+      body:[...rows].sort((a,b)=>(+a.n||0)-(+b.n||0)).map(e=>haveKey
         ? [e.n,typeDisp(e.t),A(e.r==null?'Skipped':e.r),A(e.k),RL[e.res]||'Skipped',fmtDur(e.time||0),e.res==='nokey'?'-':r2(e.got)]
         : [e.n,typeDisp(e.t),A(e.r==null?'Skipped':e.r),e.r==null?'Skipped':'Attempted',fmtDur(e.time||0)]),
       styles:{fontSize:9,cellPadding:6,textColor:ink,lineColor:line,lineWidth:0.5},
@@ -3171,32 +3129,23 @@ for(const id of ['#histR','#histS']){
 }
 drawHist();
 applyTheme(getTheme());
-$('#filt').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-f]');
-  if(b&&!b.disabled){rFilter=b.dataset.f;renderQuestionReviewOnly()}
-});
 $('#rQmap').addEventListener('click',e=>{
   const b=e.target.closest('button[data-qmn]');
   if(b)reviewQ(+b.dataset.qmn);
-});
-$('#qList').addEventListener('click',e=>{
-  const ek=e.target.closest('button[data-ek]');if(ek){e.stopPropagation();editSingleKey(+ek.dataset.ek);return}
-  const r=e.target.closest('.r-qrow[data-n]');if(r)reviewQ(+r.dataset.n);
-});
-$('#qList').addEventListener('keydown',e=>{
-  if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('r-qrow')){e.preventDefault();reviewQ(+e.target.dataset.n)}
 });
 $('#qsClose').onclick=closeQSheet;
 $('#qsheetBg').addEventListener('click',e=>{if(e.target.id==='qsheetBg')closeQSheet()});
 $('#qsPrev').onclick=()=>{
   if(!curR||qsCurrentN==null)return;
-  const i=curR.rows.findIndex(x=>x.n===qsCurrentN);
-  if(i>0)reviewQ(curR.rows[i-1].n);
+  const rows=[...(curR.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
+  const i=rows.findIndex(x=>x.n===qsCurrentN);
+  if(i>0)reviewQ(rows[i-1].n);
 };
 $('#qsNext').onclick=()=>{
   if(!curR||qsCurrentN==null)return;
-  const i=curR.rows.findIndex(x=>x.n===qsCurrentN);
-  if(i>=0&&i<curR.rows.length-1)reviewQ(curR.rows[i+1].n);
+  const rows=[...(curR.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
+  const i=rows.findIndex(x=>x.n===qsCurrentN);
+  if(i>=0&&i<rows.length-1)reviewQ(rows[i+1].n);
 };
 document.addEventListener('click',e=>{
   if(resMenuOpen&&!e.target.closest('#resMenu')&&!e.target.closest('#rMoreBtn'))closeResMenu();
