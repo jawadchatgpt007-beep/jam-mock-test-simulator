@@ -190,10 +190,13 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         let ucc = WKUserContentController()
         ucc.add(self, name: "iOSBridge")
 
+        let appVer = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
+        let safeVer = appVer.replacingOccurrences(of: "'", with: "")
         let helperJS = """
         (function(){
           if(window.__jamIOSInit)return;
           window.__jamIOSInit=true;
+          window.__jamIOSVersion='\(safeVer)';
           try{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});}catch(e){}
           const hideInstall=()=>{
             const ib=document.getElementById('bInstall');if(ib)ib.classList.add('hide');
@@ -414,6 +417,11 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
             let b64 = body["data"] as? String ?? ""
             let rawName = body["filename"] as? String ?? "export"
             saveAndShareFile(base64: b64, filename: rawName)
+        } else if action == "openExternalUrl",
+                  let rawURL = body["url"] as? String,
+                  rawURL.hasPrefix("https://"),
+                  let url = URL(string: rawURL) {
+            UIApplication.shared.open(url)
         }
     }
 

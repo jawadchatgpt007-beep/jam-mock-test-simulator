@@ -90,6 +90,24 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .tf-opt{min-width:110px;min-height:44px;padding:0 18px;border:1.5px solid #9bb6cf;border-radius:6px;background:#fff;color:#1b3650;font-size:15px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .tf-opt.on{background:#1b6fb8;border-color:#1b6fb8;color:#fff}
 .tf-opt input{display:none}
+.set-grid{display:grid;gap:14px}
+.set-card{background:#f8fbff;border:1px solid #d5e4f2;border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.set-title{font-size:15px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px}
+.set-sub{font-size:13px;color:#475569;line-height:1.45;margin:0}
+.set-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e0edfb;color:#174f8a;white-space:nowrap}
+.set-pill.ok{background:#e6f6ec;color:#15803d}
+.set-pill.upd{background:#fff4db;color:#9a5200}
+.set-btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #1b6fb8;background:#1b6fb8;color:#fff;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
+.set-btn:hover{background:#155a96}
+.set-btn:disabled{opacity:.6;cursor:wait}
+.set-btn.alt{background:#fff;color:#1b5e99;border-color:#9bbfdf}
+.set-btn.alt:hover{background:#eff6fc}
+.set-status{font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:8px;border:1px solid #dce6f0;background:#fff;color:#1e293b}
+.set-status.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.set-status.upd{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.set-status.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.set-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;flex:none}
 </style>
 <main id="setup">
  <div class="card">
@@ -97,6 +115,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <h1>Set up your mock test</h1>
    <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
     <button class="instb" id="bGoResults" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Results</button>
+    <button class="instb" id="bSettings" type="button" aria-label="Settings and app updates"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><span class="set-dot hide" id="updDot" aria-hidden="true"></span></button>
     <button class="instb hide" id="bInstall" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13h11"/></svg><span id="bInstallT">Install App</span></button>
    </span>
   </div>
@@ -1068,7 +1087,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 17.07.00</footer>
+<footer>Version : 1.8.0</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -2673,7 +2692,8 @@ function renderResult(R,opts){
   const menuItems=`<button type="button" role="menuitem" id="rmEditDet">${IC.pencil}Edit exam details</button>
     <button type="button" role="menuitem" id="rmImportKey">${IC.key}Upload / paste JSON key</button>
     ${unatt>0?`<button type="button" role="menuitem" id="rmSkip">${IC.skip}Review skipped (${unatt})</button>`:''}
-    <button type="button" role="menuitem" id="rmTheme">${isDark?IC.sun:IC.moon}${isDark?'Light theme':'Dark theme'}</button>`;
+    <button type="button" role="menuitem" id="rmTheme">${isDark?IC.sun:IC.moon}${isDark?'Light theme':'Dark theme'}</button>
+    <button type="button" role="menuitem" id="rmSettings">${IC.download}Settings &amp; updates</button>`;
   $('#rActions').innerHTML=`<div class="ap-utils">
     <button type="button" class="ap-util-btn" id="bGoHome">${icHome}Home</button>
     <button type="button" class="ap-util-btn" id="bPDF">${IC.download}Download PDF</button>
@@ -2699,6 +2719,7 @@ function renderResult(R,opts){
   const mDet=$('#rmEditDet');if(mDet)mDet.onclick=()=>{closeResMenu();editName()};
   const mImp=$('#rmImportKey');if(mImp)mImp.onclick=()=>{closeResMenu();openEditKeyModal()};
   const mSkip=$('#rmSkip');if(mSkip)mSkip.onclick=()=>{closeResMenu();jumpToSkipped()};
+  const mSet=$('#rmSettings');if(mSet)mSet.onclick=()=>{closeResMenu();openSettings()};
   const mTheme=$('#rmTheme');if(mTheme)mTheme.onclick=()=>{closeResMenu();const next=getTheme()==='dark'?'light':'dark';LS.set(THEME_KEY,next);renderResult(curR,{skipEnter:true})};
 
   /* 8. Section Performance Cards */
@@ -3162,10 +3183,235 @@ document.addEventListener('keydown',e=>{
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
+/* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
+const APP_VERSION='1.8.0';
+const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
+const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
+const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
+let swReg=null,swUpdateReady=false;
+// Clean up cache-busting parameter after an in-app web refresh
+try{
+  const u=new URL(location.href);
+  if(u.searchParams.has('_u')){u.searchParams.delete('_u');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+}catch(e){}
+function getPlatformInfo(){
+  if(window.AndroidBridge)return {id:'android',label:'Android App'};
+  if(location.protocol==='jammock:'||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge))return {id:'ios',label:'iPad / iPhone App'};
+  return {id:'web',label:'Web / PWA'};
+}
+function getInstalledVersion(){
+  const p=getPlatformInfo().id;
+  if(p==='android'&&window.AndroidBridge&&typeof window.AndroidBridge.getAppVersion==='function'){
+    try{const v=String(window.AndroidBridge.getAppVersion()||'').trim();if(v)return v}catch(e){}
+  }
+  if(p==='ios'&&window.__jamIOSVersion)return String(window.__jamIOSVersion).trim()||APP_VERSION;
+  return APP_VERSION;
+}
+function cmpVer(a,b){
+  const pa=String(a||'0').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
+  const pb=String(b||'0').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length,3);i++){
+    const da=pa[i]||0,db=pb[i]||0;
+    if(da!==db)return da>db?1:-1;
+  }
+  return 0;
+}
+function openExtLink(url){
+  if(!url||!/^https:\/\//i.test(url))return;
+  if(window.AndroidBridge&&typeof window.AndroidBridge.openExternalUrl==='function'){
+    try{window.AndroidBridge.openExternalUrl(url);return}catch(e){}
+  }
+  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge){
+    try{window.webkit.messageHandlers.iOSBridge.postMessage({action:'openExternalUrl',url});return}catch(e){}
+  }
+  window.open(url,'_blank','noopener,noreferrer');
+}
+function markUpdateDot(on){const d=$('#updDot');if(d)d.classList.toggle('hide',!on)}
+async function applyWebUpdate(btn,statusEl){
+  if(btn){btn.disabled=true;btn.textContent='Updating…'}
+  if(statusEl){statusEl.className='set-status upd';statusEl.textContent='Refreshing app files… Your saved tests, PDFs, and answer keys are NOT touched.'}
+  try{
+    // Clear ONLY static Cache Storage — never touch IndexedDB or localStorage!
+    if(window.caches&&caches.keys){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+    }
+    if(swReg){
+      try{await swReg.update()}catch(e){}
+      if(swReg.waiting)swReg.waiting.postMessage({type:'SKIP_WAITING'});
+    }
+  }catch(e){}
+  const u=new URL(location.href);
+  u.searchParams.set('_u',String(Date.now()));
+  location.replace(u.toString());
+}
+async function checkAppUpdates(btn,statusEl,actEl,pillEl){
+  const plat=getPlatformInfo(),curVer=getInstalledVersion();
+  if(btn){btn.disabled=true;btn.textContent='Checking…'}
+  if(statusEl){statusEl.className='set-status';statusEl.textContent='Checking latest version…'}
+  if(actEl)actEl.innerHTML='';
+  if(swReg){try{await swReg.update()}catch(e){}}
+  try{
+    const resp=await fetch(UPDATE_API,{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
+    if(!resp.ok)throw new Error(`HTTP ${resp.status}`);
+    const data=await resp.json();
+    const tag=String(data.tag_name||'').trim();
+    const latestVer=tag.replace(/^v/i,'');
+    const assets=Array.isArray(data.assets)?data.assets:[];
+    const apkAsset=assets.find(a=>/\.apk$/i.test(a.name||''))||null;
+    const ipaAsset=assets.find(a=>/\.ipa$/i.test(a.name||''))||null;
+    const newer=!!latestVer&&cmpVer(latestVer,curVer)>0;
+
+    if(newer||swUpdateReady){
+      markUpdateDot(true);
+      const showVer=latestVer||curVer;
+      if(pillEl){pillEl.className='set-pill upd';pillEl.textContent='Update ready'}
+      if(statusEl){
+        statusEl.className='set-status upd';
+        statusEl.innerHTML=newer
+          ? `<b>New version v${esc(showVer)} is available</b> (installed: v${esc(curVer)}). Updating keeps all saved tests, PDFs, and answer keys safe.`
+          : `<b>New app update downloaded.</b> Tap below to reload cleanly without losing any data.`;
+      }
+      if(actEl){
+        if(plat.id==='android'){
+          const dlUrl=(apkAsset&&apkAsset.browser_download_url)||RELEASES_URL;
+          const b=document.createElement('button');
+          b.type='button';b.className='set-btn';b.textContent=`Download & Update to v${showVer}`;
+          b.onclick=()=>openExtLink(dlUrl);
+          actEl.appendChild(b);
+          const note=document.createElement('p');
+          note.className='set-sub';
+          note.textContent='Install directly over the current app — no uninstall needed and all data stays intact. (One-time tip: if upgrading from an older pre-v1.8.0 build with a different signature, export JSON backup first.)';
+          actEl.appendChild(note);
+        }else if(plat.id==='ios'){
+          const dlUrl=(ipaAsset&&ipaAsset.browser_download_url)||RELEASES_URL;
+          const b=document.createElement('button');
+          b.type='button';b.className='set-btn';
+          b.textContent=ipaAsset?`Download v${showVer} (.ipa)`:`Open v${showVer} Release Page`;
+          b.onclick=()=>openExtLink(dlUrl);
+          actEl.appendChild(b);
+          const note=document.createElement('p');
+          note.className='set-sub';
+          note.textContent='Re-install over your existing app in Sideloadly, AltStore, or SideStore using the same Apple ID & Bundle ID — no uninstall needed, all saved data stays intact.';
+          actEl.appendChild(note);
+        }else{
+          const b=document.createElement('button');
+          b.type='button';b.className='set-btn';
+          b.textContent=newer?`Update to v${showVer} now (Keep data)`:'Apply update now (Keep data)';
+          b.onclick=()=>applyWebUpdate(b,statusEl);
+          actEl.appendChild(b);
+        }
+      }
+    }else{
+      markUpdateDot(false);
+      if(pillEl){pillEl.className='set-pill ok';pillEl.textContent='Up to date'}
+      if(statusEl){
+        statusEl.className='set-status ok';
+        statusEl.innerHTML=`You're on the latest version (<b>v${esc(curVer)}</b>). No update needed.`;
+      }
+      if(actEl&&plat.id==='web'){
+        const b=document.createElement('button');
+        b.type='button';b.className='set-btn alt';b.textContent='Refresh app files (Keep all data)';
+        b.onclick=()=>applyWebUpdate(b,statusEl);
+        actEl.appendChild(b);
+      }
+    }
+  }catch(err){
+    if(pillEl){pillEl.className='set-pill';pillEl.textContent='Offline'}
+    if(statusEl){
+      statusEl.className='set-status err';
+      statusEl.textContent="Couldn't check for updates right now. Check your internet connection and try again.";
+    }
+    if(actEl){
+      if(plat.id==='web'){
+        const b=document.createElement('button');
+        b.type='button';b.className='set-btn alt';b.textContent='Refresh app files (Keep all data)';
+        b.onclick=()=>applyWebUpdate(b,statusEl);
+        actEl.appendChild(b);
+      }else{
+        const b=document.createElement('button');
+        b.type='button';b.className='set-btn alt';b.textContent='Open Releases Page';
+        b.onclick=()=>openExtLink(RELEASES_URL);
+        actEl.appendChild(b);
+      }
+    }
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Check for updates'}
+  }
+}
+function openSettings(){
+  const plat=getPlatformInfo(),curVer=getInstalledVersion(),histCnt=getHist().length,th=getTheme();
+  const safeSub=plat.id==='web'
+    ? 'Updating refreshes only cached app files. Your IndexedDB test history, PDFs, and answer keys are never deleted.'
+    : plat.id==='android'
+      ? 'Updates install directly over your current app using the same persistent signing key — no uninstall and zero data loss.'
+      : 'Updates install over your existing app (same Apple ID & Bundle ID) — your local history and PDFs stay intact.';
+  openMod('Settings',`<div class="set-grid">
+    <div class="set-card">
+      <div class="set-row">
+        <span class="set-title">App Updates <span class="set-pill" id="setUpdPill">${swUpdateReady?'Update ready':'v'+esc(curVer)}</span></span>
+        <span class="set-pill">${esc(plat.label)}</span>
+      </div>
+      <p class="set-sub">Installed version: <b>v${esc(curVer)}</b>. ${esc(safeSub)}</p>
+      <div class="set-status${swUpdateReady?' upd':''}" id="setUpdStatus">${swUpdateReady?'<b>A newer version is ready.</b> Tap Check for updates or Update now below.':'Tap below to check GitHub for a newer version without losing any data.'}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="set-btn" id="bCheckUpdate">Check for updates</button>
+        <div id="setUpdAct" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"></div>
+      </div>
+    </div>
+    <div class="set-card">
+      <div class="set-row">
+        <span class="set-title">Data &amp; Backup</span>
+        <span class="set-pill ok">${histCnt} test${histCnt===1?'':'s'} saved</span>
+      </div>
+      <p class="set-sub">Everything stays saved privately on this device. Export a JSON backup anytime for peace of mind or to move history to another phone, iPad, or computer.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="set-btn alt" id="bSetExport">Export Backup (JSON)</button>
+        <label class="set-btn alt" style="position:relative;overflow:hidden">Import Backup (JSON)<input type="file" id="fSetImport" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+      </div>
+    </div>
+    <div class="set-card">
+      <div class="set-row">
+        <span class="set-title">Results Theme</span>
+        <button type="button" class="set-btn alt" id="bSetTheme">${th==='dark'?'Switch to Light':'Switch to Dark'}</button>
+      </div>
+      <p class="set-sub">Current Results screen theme: <b>${th==='dark'?'Dark':'Light'}</b>. Saved automatically on this device.</p>
+    </div>
+  </div>`,[['Done','pri',closeMod]]);
+  setTimeout(()=>{
+    const cb=$('#bCheckUpdate'),st=$('#setUpdStatus'),act=$('#setUpdAct'),pill=$('#setUpdPill');
+    if(cb)cb.onclick=()=>checkAppUpdates(cb,st,act,pill);
+    if(swUpdateReady&&act&&plat.id==='web'){
+      const b=document.createElement('button');
+      b.type='button';b.className='set-btn';b.textContent='Apply update now (Keep data)';
+      b.onclick=()=>applyWebUpdate(b,st);
+      act.appendChild(b);
+    }
+    const exp=$('#bSetExport');if(exp)exp.onclick=()=>{exportHist()};
+    const imp=$('#fSetImport');if(imp)imp.onchange=e=>{if(e.target.files&&e.target.files[0]){importHistFile(e.target.files[0]);e.target.value=''}};
+    const thBtn=$('#bSetTheme');if(thBtn)thBtn.onclick=()=>{
+      const next=getTheme()==='dark'?'light':'dark';
+      LS.set(THEME_KEY,next);applyTheme(next);
+      if(curR&&!$('#result').classList.contains('hide'))renderResult(curR,{skipEnter:true});
+      openSettings();
+    };
+  },10);
+}
+const bSetBtn=$('#bSettings');if(bSetBtn)bSetBtn.onclick=openSettings;
+
 /* ---------------- PWA install (Android + iOS/iPad) ---------------- */
 (() => {
   if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      swReg=reg;
+      if(reg.waiting){swUpdateReady=true;markUpdateDot(true)}
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;if(!nw)return;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){swUpdateReady=true;markUpdateDot(true)}
+        });
+      });
+    }).catch(()=>{});
   }
   const btn=$('#bInstall'),btnT=$('#bInstallT');if(!btn)return;
   const ua=navigator.userAgent||'';
@@ -3193,7 +3439,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
           <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
           <li>Tap <b>Add</b> at the top right.</li>
         </ol>
-        <p class="note" style="margin-bottom:0">After adding, launch it from your Home Screen icon. All your PDFs and last 10 tests stay saved locally on your device.</p>
+        <p class="note" style="margin-bottom:0">After adding, launch it from your Home Screen icon. All your PDFs and saved tests stay stored locally on your device forever.</p>
       </div>`,[['Got it','pri',closeMod]]);
     }else{
       openMod('Install on Android',`<div style="font-size:15.5px;line-height:1.6">
@@ -3204,7 +3450,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
           <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
           <li>Confirm by tapping <b>Install</b>.</li>
         </ol>
-        <p class="note" style="margin-bottom:0">Once installed, it appears in your app drawer and works offline with your last 10 test records saved automatically.</p>
+        <p class="note" style="margin-bottom:0">Once installed, it appears in your app drawer and works offline with all your test records saved permanently.</p>
       </div>`,[['Got it','pri',closeMod]]);
     }
   };

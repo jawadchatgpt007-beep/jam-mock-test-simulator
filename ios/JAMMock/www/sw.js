@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jam-mock-sim-v10';
+const CACHE_NAME = 'jam-mock-sim-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,12 @@ const OPTIONAL_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

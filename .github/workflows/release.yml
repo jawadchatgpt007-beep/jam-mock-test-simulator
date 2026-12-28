@@ -35,7 +35,22 @@ jobs:
           fi
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
 
+      - name: Restore persistent Android signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$HOME/.jammock-release.keystore"
+            chmod 600 "$HOME/.jammock-release.keystore"
+            echo "Restored persistent release keystore."
+          else
+            echo "Warning: ANDROID_KEYSTORE_BASE64 not set; build.sh will generate an ephemeral keystore."
+          fi
+
       - name: Build & sign Android APK
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VER="${TAG#v}"
@@ -69,9 +84,9 @@ jobs:
           NOTES=$(cat <<'EOF'
           ## Downloads
 
-          - **Android App (`.apk` — signed v2+v3):** Sticky immersive fullscreen (hides clock, date, and nav bar), OS-level screenshot & screen-recording blocking (`FLAG_SECURE`), keep-awake, HTTPS-only WebView, and 100% offline PDF/JSON support.
-            - *If upgrading from an older APK and Android warns about a signature conflict, export history JSON first, uninstall the old app, then install this release.*
-          - **iPad / iPhone Native App (`.ipa` — unsigned):** Built by the separate **Build & Attach Native iOS/iPadOS IPA** workflow (`ios/build_ipa.sh`). Once attached below, install via **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore**, then trust your developer profile under **Settings → General → VPN & Device Management**.
+          - **Android App (`.apk` — signed v2+v3 with persistent release key):** Sticky immersive fullscreen (hides clock, date, and nav bar), OS-level screenshot & screen-recording blocking (`FLAG_SECURE`), keep-awake, HTTPS-only WebView, and 100% offline PDF/JSON support.
+            - *Updating:* Future releases use the exact same persistent signing key, so Android installs updates **right over the existing app with zero uninstall and zero data loss**. *(If upgrading once from an older pre-v1.8.0 build signed with an ephemeral key, export JSON backup first, uninstall the old build, then install v1.8.0 — every update after v1.8.0 upgrades seamlessly in place.)*
+          - **iPad / iPhone Native App (`.ipa` — unsigned):** Built by the separate **Build & Attach Native iOS/iPadOS IPA** workflow (`ios/build_ipa.sh`). Once attached below, install via **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore** (use the same Apple ID & Bundle ID to update in place without losing data), then trust your developer profile under **Settings → General → VPN & Device Management**.
             - Hides the iPadOS/iOS top date & time bar (`prefersStatusBarHidden = true`), blanks screenshots via a secure canvas (`isSecureTextEntry = true`), shields screen recording/AirPlay mirroring & app-switcher previews, keeps the screen awake, and bundles PDF.js & jsPDF for 100% offline use.
           - **Offline Web Bundle (`-web.zip`):** Static PWA files + documentation (`README.md`, `SECURITY.md`, `PRIVACY.md`, `LICENSE`).
           - **Live Web App (PWA):** https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/
@@ -81,12 +96,10 @@ jobs:
           - **Cross-app notifications:** Enable **Do Not Disturb / Focus** (and optionally **Guided Access** on iPad) before starting an exam to silence notifications from other apps such as WhatsApp.
 
           ## Highlights in This Release
-          - Native Swift iOS/iPadOS project (`ios/`) with `WKURLSchemeHandler` offline serving and Share Sheet PDF/JSON export.
-          - `<meta name="referrer" content="no-referrer">` privacy hardening, native screenshot warning hook, plus `SECURITY.md`, `PRIVACY.md`, `LICENSE`, and complete `README.md`.
-          - Apple-inspired result screen (`28 px` card, animated score ring, `Edit answer key` bottom sheet/side panel).
-          - Time spent per question shown after submission (review rows, bottom sheet, and PDF) — never during the exam.
-          - Candidate name removed from Results card and exported PDF.
-          - Exam **`Previous`** button next to **`Save & Next`**, direct **`Home ↔ Results`** navigation, and unlimited permanent `IndexedDB` test history.
+          - **Settings → Check for updates:** Update the app safely without uninstalling or losing test history, saved PDFs, or answer keys (PWA clears static app cache only; Android/iOS open the matching in-place installer).
+          - **Persistent Android signing key** stored in GitHub Actions Secrets so all APK updates from `v1.8.0` onward upgrade in place without signature conflicts.
+          - **Restored live public GitHub Pages link** (`https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/`).
+          - High-contrast **Question map** sorted strictly starting from `1`, **Question review** section removed, **JAM / Non-JAM mixed mode** (`MCQ → MSQ → NAT → True/False`), Apple-inspired result screen, post-result per-question timing, and unlimited permanent `IndexedDB` history.
           EOF
           )
           if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

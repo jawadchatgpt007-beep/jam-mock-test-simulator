@@ -27,6 +27,7 @@ None of this data is ever transmitted to us or any third party.
 - **Native Android APK & iOS/iPadOS IPA:** Bundle `pdf.min.js`, `pdf.worker.min.js`, `jspdf.umd.min.js`, and `jspdf.plugin.autotable.min.js` directly inside the app so PDF parsing and report export work **100% offline**.
 - **Optional styling/math CDNs:** `index.html` requests `Inter` / `Playfair Display` from Google Fonts and `KaTeX` from `cdnjs.cloudflare.com` when internet is available, with `<meta name="referrer" content="no-referrer">` enabled so page URLs are not sent as referrers. If offline or blocked, the app continues working with system fonts.
 - **GitHub Pages hosting:** If you open the hosted web app (`https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/`), GitHub's standard static hosting infrastructure handles HTTPS delivery according to GitHub's Privacy Statement.
+- **Manual update check (`Settings → Check for updates`):** Only when you tap **Check for updates**, the app fetches public release version metadata from GitHub (`api.github.com/repos/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest`). Zero personal data, test history, or PDFs are ever sent.
 
 ## Your Control Over Your Data
 

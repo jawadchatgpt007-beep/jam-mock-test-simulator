@@ -368,6 +368,29 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            if (url == null) return;
+            final String trimmed = url.trim();
+            if (!trimmed.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(trimmed)));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not open link", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void saveFile(String base64Data, String filename, String mime) {
             if (base64Data == null || base64Data.isEmpty()) return;
             final byte[] bytes;
