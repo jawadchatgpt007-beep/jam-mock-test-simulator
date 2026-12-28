@@ -7,12 +7,12 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 [![Security Policy](https://img.shields.io/badge/Security-Policy-0071E3)](SECURITY.md)
 [![Privacy Policy](https://img.shields.io/badge/Privacy-Local--Only-6E6E73)](PRIVACY.md)
 
-## Download App (`v1.9.0`)
+## Download App (`v1.9.1`)
 
 | Platform | Download / Install | Fullscreen & Protection |
 | --- | --- | --- |
-| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.9.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.0.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, persistent signing key for in-place updates, 100% offline |
-| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.9.0.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.0.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
+| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.9.1.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.1.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, persistent signing key for in-place updates, 100% offline |
+| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.9.1.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.1.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
 | **Web / PWA (Any Device)** | [**Open Live App**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Offline PWA via Safari/Chrome with in-app **Settings → Check for updates** (*browser apps cannot hide iPadOS status bar or block iOS screenshots*) |
 | **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | `.apk`, `.ipa`, and offline `-web.zip` built automatically from source in GitHub Actions |
 
@@ -22,7 +22,7 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 Because Apple does not allow direct signed `.ipa` downloads from GitHub without a paid Apple Developer account, this release provides an **unsigned native Swift `.ipa`** that you sign onto your own iPad or iPhone in ~2 minutes using a free Apple ID:
 
-1. Download [**JAM-Mock-Test-Simulator-v1.9.0.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.0.ipa).
+1. Download [**JAM-Mock-Test-Simulator-v1.9.1.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.1.ipa).
 2. Install it using any standard iOS sideloading tool:
    - **Sideloadly** (Windows / macOS): Connect iPad/iPhone via USB → drag in the `.ipa` → enter your Apple ID → click **Start**.
    - **AltStore / SideStore** (Windows / macOS / on-device refresh): Open the `.ipa` inside AltStore/SideStore to install and auto-refresh.
@@ -33,9 +33,9 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 
 ### Install Android App (`.apk`)
 
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.9.0.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.0.apk).
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.9.1.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.1.apk).
 2. Open the `.apk` file (allow **Install unknown apps** for your browser if prompted).
-   - **In-place updates (no uninstall, no data loss):** Starting with `v1.8.0`, all releases use the exact same persistent signing key stored in GitHub Actions Secrets, so tapping **Settings → Check for updates** installs new versions straight over the old app with zero data loss. *(If upgrading once from an older pre-v1.8.0 build signed with a temporary key, export JSON backup first, uninstall the old app, then install `v1.9.0`.)*
+   - **In-place updates (no uninstall, no data loss):** Starting with `v1.8.0`, all releases use the exact same persistent signing key stored in GitHub Actions Secrets, so tapping **Settings → Check for updates** installs new versions straight over the old app with zero data loss. *(If upgrading once from an older pre-v1.8.0 build signed with a temporary key, export JSON backup first, uninstall the old app, then install `v1.9.1`.)*
 3. Launch **JAM Mock** — runs in sticky immersive fullscreen with OS-level `FLAG_SECURE` screenshot/screen-recording blocking.
 
 ### Web / PWA Quick Install
@@ -92,14 +92,14 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
 ```bash
 ./android/build.sh
-# Output: android/build/JAM-Mock-Test-Simulator-v1.9.0.apk
+# Output: android/build/JAM-Mock-Test-Simulator-v1.9.1.apk
 ```
 
 ### Native iOS / iPadOS IPA (`macOS` with Xcode)
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
 ```bash
 ./ios/build_ipa.sh
-# Output: ios/build/JAM-Mock-Test-Simulator-v1.9.0.ipa
+# Output: ios/build/JAM-Mock-Test-Simulator-v1.9.1.ipa
 ```
 
 To sign and run directly on your own connected iPad/iPhone via Xcode:
@@ -118,6 +118,7 @@ python3 -m http.server 8000
 
 ## Recent Release History
 
+- **`v1.9.1`**: Redesigned **Section performance** cards to a clean, minimal white layout with header count pill (`● N sections`), neutral monospace question-range pill (`Q1–17`), large crisp monospace score with smooth count-up animation, slim segmented progress bar with hairline tick marks underneath, staggered soft status pills (`● N correct`, `● N wrong`, `● N no key`, or `attempted`/`skipped` when no key exists), hover lift, full Dark Mode support, and `prefers-reduced-motion` support; removed the **Question map** section completely; tucked **Test History** behind a compact **History** toggle button (with saved count badge & `Hide ×`) on both Home (before exam) and Results (after exam).
 - **`v1.9.0`**: Completely redesigned lower Results sections with Apple-inspired **Section breakdown Bento Grid** (animated mini accuracy rings, color-coded accents, stacked emerald/crimson/amber bars, and missing-key chips), interactive **Question map** with status filter pills (`All`, `Correct`, `Wrong`, `No key`, `Skipped`) that spotlight matching tiles, refined high-contrast rounded-square matrix, and sleek **Test History** cards with mini progress rings and `Current` badge (all respecting `prefers-reduced-motion` and Light/Dark themes).
 - **`v1.8.0`**: Added **Settings** modal (accessible from Home header and Results menu) with **Check for updates / Update now** across Web/PWA (refreshes static cache only without touching `IndexedDB` or `localStorage`), Android APK (persistent signing key stored in GitHub Actions Secrets so all future APK updates install right over the old app with zero uninstall and zero data loss), and iOS/iPadOS `.ipa`; added Quick Backup/Restore + Results Theme toggle inside Settings; restored public GitHub Pages hosting so the live link and APK downloads work on all devices.
 - **`v1.7.1`**: Sorted Question map, Question bottom-sheet prev/next, Edit answer key panel, and exported PDF review table strictly in numeric order starting from **1**; boosted Question map contrast (solid colors, crisp borders, bold numerals in light & dark themes); removed the **Question review** section completely (tap any tile or **Review skipped** to open the question sheet directly).
