@@ -137,6 +137,7 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private let shieldLabel = UILabel()
     private let toastLabel = UILabel()
     private var toastHideWork: DispatchWorkItem?
+    private var examActive = false
     private let schemeHandler = LocalAppSchemeHandler()
 
     // True full-screen: hides iPadOS/iOS status bar (time, date, Wi-Fi, battery)
@@ -149,7 +150,7 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         super.viewDidLoad()
         view.backgroundColor = .white
         modalPresentationCapturesStatusBarAppearance = true
-        UIApplication.shared.isIdleTimerDisabled = true
+        UIApplication.shared.isIdleTimerDisabled = examActive
 
         setupWebView()
         setupSecureContainer()
@@ -168,7 +169,7 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         setNeedsStatusBarAppearanceUpdate()
         setNeedsUpdateOfHomeIndicatorAutoHidden()
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
-        UIApplication.shared.isIdleTimerDisabled = true
+        UIApplication.shared.isIdleTimerDisabled = examActive
         updateCaptureShield()
     }
 
@@ -281,7 +282,7 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
 
     private func setupSecureContainer() {
         let sf = SecureCanvasField(frame: view.bounds)
-        sf.isSecureTextEntry = true
+        sf.isSecureTextEntry = false
         sf.isUserInteractionEnabled = true
         sf.backgroundColor = .white
         sf.borderStyle = .none
@@ -305,6 +306,16 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
             view.addSubview(webView)
             webView.frame = view.bounds
             webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        }
+    }
+
+    private func setExamProtection(_ active: Bool) {
+        examActive = active
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.secureField?.isSecureTextEntry = active
+            UIApplication.shared.isIdleTimerDisabled = active
+            self.updateCaptureShield()
         }
     }
 
@@ -382,6 +393,10 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
 
     private func updateCaptureShield() {
+        if !examActive {
+            shieldView.isHidden = true
+            return
+        }
         let captured = currentScreenIsCaptured()
         shieldView.isHidden = !captured
     }
@@ -391,16 +406,19 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
 
     @objc private func onWillResignActive() {
-        shieldView.isHidden = false
+        if examActive {
+            shieldView.isHidden = false
+        }
     }
 
     @objc private func onDidBecomeActive() {
         updateCaptureShield()
         setNeedsStatusBarAppearanceUpdate()
-        UIApplication.shared.isIdleTimerDisabled = true
+        UIApplication.shared.isIdleTimerDisabled = examActive
     }
 
     @objc private func onScreenshotTaken() {
+        guard examActive else { return }
         showToast("Screenshots are restricted during the exam.")
         webView.evaluateJavaScript("window.__onNativeScreenshot && window.__onNativeScreenshot();", completionHandler: nil)
     }
@@ -421,6 +439,9 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
             let b64 = body["data"] as? String ?? ""
             let rawName = body["filename"] as? String ?? "export"
             saveAndShareFile(base64: b64, filename: rawName)
+        } else if action == "setExamActive" {
+            let active = (body["active"] as? Bool) ?? false
+            setExamProtection(active)
         } else if action == "openExternalUrl",
                   let rawURL = body["url"] as? String,
                   rawURL.hasPrefix("https://"),

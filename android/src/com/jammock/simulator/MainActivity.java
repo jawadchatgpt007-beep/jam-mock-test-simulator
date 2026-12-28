@@ -93,8 +93,9 @@ public class MainActivity extends Activity {
         try {
             Window w = getWindow();
             if (w != null) {
-                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                // Screenshots allowed before and after exam; FLAG_SECURE is turned on only when exam starts.
+                w.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                     w.setStatusBarColor(0xFF1B5E99);
                 }
@@ -154,8 +155,8 @@ public class MainActivity extends Activity {
             if (decor == null) return;
 
             window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Build.VERSION.SDK_INT < 35) {
                 WindowManager.LayoutParams lp = window.getAttributes();

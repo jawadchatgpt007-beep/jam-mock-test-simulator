@@ -36,16 +36,19 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 
 <style>
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-.title-bar{min-height:37px;flex:none;background:#3a3a3a;display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) 12px 0 12px;gap:8px}
-.title-bar .tt{color:#f7d117;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.title-bar .tl{display:flex;gap:16px;flex:none}
-.title-bar .tl button{background:none;border:0;color:#fff;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:6px;padding:4px 2px;white-space:nowrap}
-.ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#3d8fd8;color:#fff;font:italic bold 13px Georgia,serif;flex:none}
-.ic.q{background:#e8553b;font:bold 13px Arial}
-.ic.g{background:#33a853;font:bold 11px Arial;border-radius:4px}
-footer{min-height:24px;flex:none;background:linear-gradient(#5d6d7c,#46525f);color:#fff;font-size:13px;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom)}
-@media (max-width:640px){.title-bar{padding-left:8px;padding-right:8px}.title-bar .tl{gap:8px}.title-bar .tl button{font-size:12px;gap:4px}.ic{width:17px;height:17px;font-size:11px}}
-html.fs-ipad .title-bar{padding-top:max(28px,env(safe-area-inset-top));padding-left:56px;padding-bottom:6px;min-height:66px}
+#app:not(.ex) .title-bar{display:none!important}
+.title-bar{min-height:34px;flex:none;background:#2f3640;display:flex;align-items:center;justify-content:space-between;padding:max(4px,env(safe-area-inset-top)) 12px 4px 12px;gap:10px}
+.title-bar .tt{color:#f7d117;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-bar .tl{display:flex;align-items:center;gap:14px;flex:none}
+.title-bar .tl button{background:rgba(255,255,255,.08);border:0;border-radius:999px;color:#fff;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;min-height:26px;white-space:nowrap;transition:background .15s}
+.title-bar .tl button:active{background:rgba(255,255,255,.2)}
+.ic{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#3d8fd8;color:#fff;font:italic bold 11px Georgia,serif;flex:none}
+.ic.q{background:#e8553b;font:bold 11px Arial}
+.ic.g{background:#33a853;font:bold 9.5px Arial;border-radius:3px}
+footer{display:none!important}
+.home-ver{text-align:center;font-size:11.5px;color:#64748b;margin:2px 0 0}
+@media (max-width:640px){.title-bar{justify-content:center;padding:max(4px,env(safe-area-inset-top)) 6px 4px}.title-bar .tt{display:none}.title-bar .tl{width:100%;justify-content:space-evenly;gap:4px}.title-bar .tl button{font-size:11.5px;gap:4px;padding:4px 8px}.ic{width:15px;height:15px;font-size:10px}}
+html.fs-ipad .title-bar{padding-top:max(24px,env(safe-area-inset-top));padding-left:56px;padding-bottom:5px;min-height:58px}
 #exam{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media print{#exam{display:none!important}}
 </style>
@@ -172,6 +175,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    </details>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
    <p class="note">Works best with official-style JAM papers where questions start with "Q.1", "Q.2"… and options are "(A)", "(B)", "(C)", "(D)". Each question is drawn straight from the PDF at your screen's full resolution. Scanned PDFs (no selectable text) open in full-page mode. All your test results stay saved privately on this device forever (use Export JSON anytime for backup).</p>
+   <p class="home-ver" id="homeVer">Version 1.9.5</p>
   </div>
  </div>
 </main>
@@ -197,7 +201,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .bb.danger{background:#dc2626;border-color:#dc2626;color:#fff}
 .sub-warn{background:#fef2f2;border:1px solid #fecaca;border-radius:5px;padding:11px 13px;color:#991b1b;font-size:14.5px;line-height:1.45;margin-bottom:14px}
 .sub-warn b{color:#7f1d1d}
-@media (max-width:640px){.secrow{padding:0 8px 0 10px}.secrow .lab{font-size:13.5px}.secrow-r{gap:7px}#tleft{font-size:13.5px}.sub-top{height:28px;padding:0 9px;font-size:12.5px}}
+@media (max-width:640px){.tabrow{height:42px;padding:0 8px}.etab{height:30px;padding:0 8px 0 10px;font-size:13px;max-width:calc(100vw - 64px);overflow:hidden}.etab span#etabT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.etab::after{left:22px;bottom:-6px;border-width:6px}.secrow{height:36px;padding:0 8px 0 10px}.secrow .lab{font-size:13px}.secrow-r{gap:7px}#tleft{font-size:13px}.sub-top{height:28px;padding:0 9px;font-size:12px}.sectabs{height:42px}.sectabs button{height:32px;padding:0 8px;font-size:12.5px;gap:5px}.qno{height:32px}.qno b{font-size:16px}.btnbar{height:54px}}
 .sectabs{height:50px;flex:none;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
 .sectabs button{flex:none;height:38px;padding:0 10px;border:1px solid #c8c8c8;background:#fff;color:#1f72b8;font-weight:bold;font-size:14.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .sectabs button.on{background:#2f86c8;color:#fff;border-color:#2f86c8}
@@ -205,7 +209,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .qtype{min-height:36px;flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:5px 10px 5px 14px;border-bottom:1px solid var(--line);gap:2px 12px}
 .qtype b{font-size:15.5px;white-space:nowrap;flex:none}
 .qtype .mk{font-size:14.5px;color:#333;white-space:nowrap;flex:none}
-@media (max-width:640px){.qtype{padding:5px 8px 5px 10px}.qtype b{font-size:13.5px}.qtype .mk{font-size:12.5px}}
+.mk-short{display:none}
+@media (max-width:640px){.qtype{min-height:30px;flex-wrap:nowrap;padding:4px 8px 4px 10px;gap:8px}.qtype b{font-size:12.5px}.qtype .mk{font-size:12px}.mk-full{display:none}.mk-short{display:inline}}
 .mk .p{color:#1f9a35}.mk .n{color:#d22d2d}
 .qno{height:35px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 6px;border-bottom:1px solid var(--line)}
 .qno b{font-size:19px}
@@ -269,7 +274,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
  #right{position:absolute;right:0;top:0;bottom:0;z-index:4;box-shadow:-3px 0 10px #0003}
  .btnbar .l{gap:8px}.bb{padding:0 12px;font-size:16px}.bb.pri{min-width:0}
 }
-@media (max-width:640px){.qtype .mk{font-size:13px}.btnbar{padding:0 6px;gap:5px}.btnbar .l{gap:5px;flex:1;min-width:0}.btnbar .r{gap:5px;flex:none}.btnbar .bb{font-size:11.5px;line-height:1.15;padding:4px 6px;white-space:normal;text-align:center}.btnbar .bb.pri{flex:none;padding:4px 10px;font-size:12.5px}.mft{flex-wrap:wrap}}
+@media (max-width:640px){.sectabs{height:42px}.sectabs button{height:32px;padding:0 8px;font-size:12.5px;gap:5px}.qno{height:32px}.qno b{font-size:16px}.btnbar{height:54px;padding:0 6px;gap:5px}.btnbar .l{gap:5px;flex:1;min-width:0}.btnbar .r{gap:5px;flex:none}.btnbar .bb{height:40px;font-size:11.5px;line-height:1.15;padding:4px 6px;white-space:normal;text-align:center}.btnbar .bb.pri{flex:none;padding:4px 10px;font-size:12.5px}.mft{flex-wrap:wrap}}
 </style>
 <section id="exam" class="hide">
  <div id="left">
@@ -1223,7 +1228,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.4</footer>
+<footer>Version : 1.9.5</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1278,7 +1283,10 @@ const IDB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('jam
  async del(k){try{const db=await this.open();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}},
  async keys(){try{const db=await this.open();return await new Promise((res,rej)=>{const r=db.transaction('f').objectStore('f').getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}catch(e){return []}}};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-function inferExam(title,paper){
+function titleFromPaperName(name){
+  return String(name||'').replace(/\.pdf$/i,'').trim();
+}
+function inferExam(title,paper,mode){
   const s=`${title||''} ${paper||''}`.toUpperCase();
   if(/\bGATE\b/.test(s))return 'GATE';
   if(/\bCSIR\b|\bNET\b/.test(s))return 'CSIR NET';
@@ -1288,7 +1296,8 @@ function inferExam(title,paper){
   if(/\bJEST\b/.test(s))return 'JEST';
   if(/\bISI\b/.test(s))return 'ISI';
   if(/\bCMI\b/.test(s))return 'CMI';
-  return 'IIT JAM';
+  if(/\bJAM\b/.test(s))return 'IIT JAM';
+  return mode==='nonjam'?'Mock Test':'IIT JAM';
 }
 
 /* ---------------- PDF text lines ---------------- */
@@ -1611,7 +1620,14 @@ function setExamMode(mode){
     if(dur){dur.value=180;dur.disabled=true}
     if(note)note.innerHTML='Locked to actual <b>IIT JAM</b> pattern: <b>180 min</b> · Section A (MCQ, Q1–30), Section B (MSQ, Q31–40), Section C (NAT, Q41–60).';
   }else{
-    if(ex){ex.disabled=false}
+    if(ex){
+      ex.disabled=false;
+      if(S.paperName&&(!ex.value.trim()||ex.value.trim()==='IIT JAM')){
+        ex.value=inferExam(titleFromPaperName(S.paperName),S.paperName,'nonjam');
+      }else if(!S.paperName&&ex.value.trim()==='IIT JAM'){
+        ex.value='Mock Test';
+      }
+    }
     if(dur){dur.disabled=false}
     if(note)note.innerHTML='<b>Non-JAM mixed mode:</b> auto-categorizes from answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b>. Marks: <b>MCQ +2 / −2/3</b> · <b>MSQ +2 / 0</b> · <b>NAT +2 / 0</b>. Questions stay 100% unchanged.';
   }
@@ -1726,12 +1742,12 @@ function keyToJSON(){
 function fmtAns(a){if(!a)return '—';if(a.mta)return 'MTA';if(a.l)return a.l.map(x=>x==='TRUE'?'True':x==='FALSE'?'False':x).join(',');return a.min===a.max?String(a.min):`${a.min} to ${a.max}`}
 function setKey(k,meta){
   S.key=k;S.keyMeta=meta||{};
-  if(S.pageMode&&S.pdf){S.rawQ=pageModeQuestions().map(q=>({...q,origSec:q.sec||defSec(q.n)}));applyExamModeGrouping()}
-  else if(S.pdf&&(S.rawQ.length||S.Q.length)){applyExamModeGrouping();setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok')}
+  if(S.pageMode&&S.pdf){S.rawQ=pageModeQuestions().map(q=>({...q,origSec:q.sec||defSec(q.n)}));applyExamModeGrouping();cache.clear()}
+  else if(S.pdf&&(S.rawQ.length||S.Q.length)){applyExamModeGrouping();cache.clear();setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok')}
   const n=Object.keys(k).length;
   setMsg('#mKey',n?`Answer key loaded: ${n} answers.`:'Could not read any answers from that key.',n?'ok':'err');
   if(meta&&meta.duration&&S.examMode!=='jam')$('#iDur').value=meta.duration;
-  if(meta&&meta.title)$('#iTitle').value=meta.title;
+  if(meta&&meta.title&&!S.paperName)$('#iTitle').value=meta.title;
   if(meta&&meta.exam&&S.examMode!=='jam')$('#iExam').value=meta.exam;
   $('#keyOut').classList.toggle('hide',!n);$('#tKeyOut').value=n?keyToJSON():'';
   IDB.put('key',JSON.stringify({key:k,meta:meta||{}}));
@@ -1810,8 +1826,8 @@ function goTo(i){
 }
 function drawHeader(){
   const q=qq();const t=qType(q);
-  $('#qtypeT').textContent='Question Type: '+typeDisp(t);
-  $('#mk').innerHTML=`Marks for correct answer: <span class="p">${qMarks(q)}</span> |Negative Marks: <span class="n">${negStr(q)}</span>`;
+  $('#qtypeT').textContent='Type: '+typeDisp(t);
+  $('#mk').innerHTML=`<span class="mk-full">Marks for correct answer: </span><span class="mk-short">+</span><span class="p">${qMarks(q)}</span><span class="mk-full"> | Negative Marks: </span><span class="mk-short"> / −</span><span class="n">${negStr(q)}</span>`;
   $('#qnoT').textContent='Question No. '+q.n;
   const pv=$('#bPrev');if(pv)pv.disabled=S.cur<=0;
   $('#sectabs').innerHTML=secs().map(s=>`<button data-s="${s}" class="${s===q.sec?'on':''}">${secTabLabel(s)}<span class="ic">i</span></button>`).join('');
@@ -1922,7 +1938,10 @@ function save(){
   if(!S.running&&!S.submitted)return;
   LS.set('jamsim_state',{v:2,name:S.name,exam:S.exam,title:S.title,examMode:S.examMode,secTypes:S.secTypes,dur:S.dur,timeLeft:S.timeLeft,resp:S.resp,st:S.st,cur:S.cur,tq:S.tq,zoom:S.zoom,submitted:S.submitted,paperName:S.paperName,paperId:S.paperId,viol:S.viol||0,resultId:S.resultId||0,resultAt:S.resultAt||0,saved:Date.now()});
 }
-function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}if(id!=='exam')exitFS()}
+function notifyIOSExamActive(active){
+  try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge)window.webkit.messageHandlers.iOSBridge.postMessage({action:'setExamActive',active:!!active})}catch(e){}
+}
+function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');$('#app').classList.toggle('ex',id==='exam');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}if(id!=='exam')exitFS()}
 function enterExam(){
   S.running=true;show('exam');goFS();fsBtn();
   const hTitle=S.exam?`${S.exam} — ${S.title}`:S.title;
@@ -1959,12 +1978,14 @@ const STANDALONE=!!(navigator.standalone||(window.matchMedia&&(matchMedia('(disp
 const FSOK=!STANDALONE&&!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function goFS(){
+  notifyIOSExamActive(true);
   try{if(window.AndroidBridge&&typeof window.AndroidBridge.enterFullscreen==='function')window.AndroidBridge.enterFullscreen()}catch(e){}
   if(!FSOK||fsEl())return;
   const el=document.documentElement;
   try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
 function exitFS(){
+  notifyIOSExamActive(false);
   try{if(window.AndroidBridge&&typeof window.AndroidBridge.exitFullscreen==='function')window.AndroidBridge.exitFullscreen()}catch(e){}
   try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
 }
@@ -2127,7 +2148,8 @@ function rescoreR(R,keyObj){
   const rows=(R.rows||[]).map(o=>{
     const k=K[o.n];
     const isNonJam=(R.examMode||'jam')==='nonjam';
-    const t=normType(k&&k.type)||o.t,m=isNonJam?2:((k&&k.marks)||o.m);
+    const t=isNonJam?(inferTypeFromKey(k)||normType(k&&k.type)||o.t):(normType(k&&k.type)||o.t);
+    const m=isNonJam?2:((k&&k.marks)||o.m);
     const sel=Array.isArray(o.sel)?o.sel:(o.r==null?[]:String(o.r).split(',').map(x=>x.trim()).filter(Boolean));
     let got=0,res='na';
     if(!k||!k.ans)res=o.r!=null?'nokey':'na';
@@ -2969,7 +2991,7 @@ async function getReviewContext(R){
   const bytes=await IDB.get(R.paperId);
   if(!bytes||!bytes.length)return null;
   // Parse into a temporary snapshot without overwriting active S state
-  const prev={pdf:S.pdf,bytes:S.bytes,paperName:S.paperName,paperId:S.paperId,pages:S.pages,all:S.all,Q:S.Q,rawQ:S.rawQ,secTypes:S.secTypes,X1:S.X1,X2:S.X2,pageMode:S.pageMode,layout:S.layout,marks:S.marks,fontPt:S.fontPt,colW:S.colW};
+  const prev={pdf:S.pdf,bytes:S.bytes,paperName:S.paperName,paperId:S.paperId,pages:S.pages,all:S.all,Q:S.Q,rawQ:S.rawQ,secTypes:S.secTypes,X1:S.X1,X2:S.X2,pageMode:S.pageMode,layout:S.layout,marks:S.marks,fontPt:S.fontPt,colW:S.colW,examMode:S.examMode,key:S.key};
   const savedCache=new Map(cache);
   try{
     S.bytes=bytes;S.paperName=R.paper||'';S.paperId=R.paperId;
@@ -3160,13 +3182,14 @@ async function measureTightPdfSlices(pdfJsDoc,srcPdfDoc,reg){
     const vy1=Math.min(g.y2,g.y1+(y1+1)/ms+pad);
     const p1=vp.convertToPdfPoint(vx0,vy0);
     const p2=vp.convertToPdfPoint(vx1,vy1);
-    const mb=srcPage.getMediaBox();
+    const cb=(typeof srcPage.getCropBox==='function')?srcPage.getCropBox():srcPage.getMediaBox();
+    const mb=cb||srcPage.getMediaBox();
     const left=Math.max(mb.x,Math.min(p1[0],p2[0]));
     const right=Math.min(mb.x+mb.width,Math.max(p1[0],p2[0]));
     const bottom=Math.max(mb.y,Math.min(p1[1],p2[1]));
     const top=Math.min(mb.y+mb.height,Math.max(p1[1],p2[1]));
     if(right-left<1||top-bottom<1)continue;
-    slices.push({p:g.p,box:{left,bottom,right,top},wPt:right-left,hPt:top-bottom});
+    slices.push({p:g.p,box:{left,bottom,right,top},wPt:right-left,hPt:top-bottom,pageW:mb.width,pageH:mb.height,mbX:mb.x,mbY:mb.y});
   }
   return slices;
 }
@@ -3186,7 +3209,7 @@ function wrapTextLines(font,size,text,maxW){
 
 async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   if(!window.PDFLib)await loadScript(VECTORLIB);
-  const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
+  const {PDFDocument,StandardFonts,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath}=window.PDFLib;
   const srcBytes=ctx.bytes instanceof Uint8Array?ctx.bytes:new Uint8Array(ctx.bytes);
   const srcDoc=await PDFDocument.load(srcBytes,{ignoreEncryption:false});
   const outDoc=await PDFDocument.create();
@@ -3250,11 +3273,20 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
 
   /* ---- Page 1: Executive Summary Cover ---- */
+  const fitText=(font,size,raw,maxW)=>{
+    const clean=A(raw);
+    if(font.widthOfTextAtSize(clean,size)<=maxW)return clean;
+    let out=clean;
+    while(out.length>3&&font.widthOfTextAtSize(out+'...',size)>maxW)out=out.slice(0,-1);
+    return out.trimEnd()+'...';
+  };
   const p1=outDoc.addPage([W,H]);
   rect(p1,M,36,38,4,accent,null);
   txt(p1,exLabel.toUpperCase(),M,58,9.5,fBold,accent);
-  txt(p1,R.title,M,80,20,fBold,ink);
-  txt(p1,`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`,M,98,9.5,fReg,muted);
+  let titleSz=20;const tClean=A(R.title);
+  while(titleSz>12&&fBold.widthOfTextAtSize(tClean,titleSz)>CW)titleSz-=1;
+  txt(p1,fitText(fBold,titleSz,tClean,CW),M,80,titleSz,fBold,ink);
+  txt(p1,fitText(fReg,9.5,`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`,CW),M,98,9.5,fReg,muted);
   hline(p1,M,W-M,112,line,1);
 
   let sy;
@@ -3288,14 +3320,28 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   txt(p1,'Question-by-Question Review Booklet (Lossless Vector Quality)',M+14,sy+18,9.8,fBold,ink);
   txt(p1,`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one per page, embedded directly from your original PDF for 100% clarity at any zoom.`,M+14,sy+33,8.5,fReg,muted);
 
-  const embedSliceCache=new Map();
-  const getEmbedded=async sl=>{
-    const key=`${sl.p}:${sl.box.left.toFixed(1)}:${sl.box.bottom.toFixed(1)}:${sl.box.right.toFixed(1)}:${sl.box.top.toFixed(1)}`;
-    if(embedSliceCache.has(key))return embedSliceCache.get(key);
-    const sp=srcDoc.getPage(sl.p-1);
-    const emb=await outDoc.embedPage(sp,sl.box);
-    embedSliceCache.set(key,emb);
+  // Embed each source PDF page ONCE and clip tightly per slice — zero bloat, 100% vector clarity at any zoom!
+  const embedPageCache=new Map();
+  const getEmbeddedPage=async pNo=>{
+    if(embedPageCache.has(pNo))return embedPageCache.get(pNo);
+    const sp=srcDoc.getPage(pNo-1);
+    const emb=await outDoc.embedPage(sp);
+    embedPageCache.set(pNo,emb);
     return emb;
+  };
+  const drawClippedSlice=async(pg,sl,destX,destTopY,sc)=>{
+    const emb=await getEmbeddedPage(sl.p);
+    const dw=sl.wPt*sc,dh=sl.hPt*sc;
+    const dy=ty(destTopY,dh);
+    pg.pushOperators(pushGraphicsState(),rectangle(destX,dy,dw,dh),clip(),endPath());
+    pg.drawPage(emb,{
+      x:destX-sl.box.left*sc,
+      y:dy-sl.box.bottom*sc,
+      xScale:sc,
+      yScale:sc
+    });
+    pg.pushOperators(popGraphicsState());
+    return {dw,dh};
   };
 
   /* ---- Pages 2..N: STRICTLY ONE QUESTION PER PAGE, 100% ORIGINAL VECTOR CLARITY ---- */
@@ -3382,11 +3428,9 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
           const fitH=(availH-stemToOptsGap-optRowGap*3)/Math.max(1,natTotalH-stemToOptsGap-optRowGap*3);
           const sc=Math.max(0.32,Math.min(fitW,fitH));
 
-          // Draw vector stem directly on clean white
+          // Draw vector stem directly on clean white (strictly clipped, zero bleed)
           for(const sl of stemSlices){
-            const emb=await getEmbedded(sl);
-            const dw=sl.wPt*sc,dh=sl.hPt*sc;
-            pg.drawPage(emb,{x:M+2,y:ty(y,dh),width:dw,height:dh});
+            const {dh}=await drawClippedSlice(pg,sl,M+2,y,sc);
             y+=dh+sliceGap*sc;
           }
           // Subtle light hairline between stem and options
@@ -3405,9 +3449,7 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
               rowH=0;
               for(let j=0;j<ls.length;j++){
                 const sl=ls[j];
-                const emb=await getEmbedded(sl);
-                const dw=sl.wPt*sc,dh=sl.hPt*sc;
-                pg.drawPage(emb,{x:M+lblCol,y:ty(y,dh),width:dw,height:dh});
+                const {dh}=await drawClippedSlice(pg,sl,M+lblCol,y,sc);
                 y+=dh+(j<ls.length-1?sliceGap*sc:0);
                 rowH+=dh+(j<ls.length-1?sliceGap*sc:0);
               }
@@ -3429,9 +3471,7 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
           const sumH=wholeSlices.reduce((a,sl)=>a+sl.hPt,0)+4*(wholeSlices.length-1);
           const sc=Math.max(0.32,Math.min((CW-4)/maxW,availH/Math.max(1,sumH),1.25));
           for(const sl of wholeSlices){
-            const emb=await getEmbedded(sl);
-            const dw=sl.wPt*sc,dh=sl.hPt*sc;
-            pg.drawPage(emb,{x:M+2,y:ty(y,dh),width:dw,height:dh});
+            const {dh}=await drawClippedSlice(pg,sl,M+2,y,sc);
             y+=dh+4*sc;
           }
         }
@@ -3449,7 +3489,7 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   for(let i=0;i<n;i++){
     const pg=allPages[i];
     hline(pg,M,W-M,H-28,line,0.5);
-    txt(pg,`${exLabel} | ${R.title}`,M,H-15,8,fReg,muted);
+    txt(pg,fitText(fReg,8,`${exLabel} | ${R.title}`,CW-90),M,H-15,8,fReg,muted);
     txt(pg,`Page ${i+1} of ${n}`,W-M,H-15,8,fReg,muted,{align:'right'});
   }
 
@@ -3508,7 +3548,10 @@ async function exportPDF(btn){
     doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
     doc.text(A(exLabel.toUpperCase()),M,58);
     doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(20);
-    doc.text(A(R.title),M,80);
+    let jTitleSz=20;const jTC=A(R.title);
+    doc.setFontSize(jTitleSz);
+    while(jTitleSz>12&&doc.getTextWidth(jTC)>CW){jTitleSz-=1;doc.setFontSize(jTitleSz)}
+    doc.text(jTC,M,80,{maxWidth:CW});
     doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(9.5);
     doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),M,98);
     doc.setDrawColor(...line);doc.setLineWidth(1);doc.line(M,112,W-M,112);
@@ -3800,8 +3843,21 @@ document.addEventListener('keydown',e=>{if(!S.running||!$('#mod').classList.cont
 
 // setup
 $('#fPaper').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const b=new Uint8Array(await f.arrayBuffer());await loadPaper(b,f.name);setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');$('#bStart').disabled=false;IDB.put('paper',b);IDB.put('paperName',f.name)}
-  catch(err){setMsg('#mPaper','Could not open this PDF: '+(err&&err.message||err),'err')}};
+  try{
+    const b=new Uint8Array(await f.arrayBuffer());
+    const autoTitle=titleFromPaperName(f.name)||'Mathematics Mock Exam';
+    S.title=autoTitle;
+    const ti=$('#iTitle');if(ti)ti.value=autoTitle;
+    if(S.examMode!=='jam'){
+      const autoExam=inferExam(autoTitle,f.name,'nonjam');
+      S.exam=autoExam;
+      const ei=$('#iExam');if(ei)ei.value=autoExam;
+    }
+    await loadPaper(b,f.name);
+    setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
+    $('#bStart').disabled=false;
+    IDB.put('paper',b);IDB.put('paperName',f.name);
+  }catch(err){setMsg('#mPaper','Could not open this PDF: '+(err&&err.message||err),'err')}};
 async function keyFile(f,after){try{const {key,meta}=await loadKeyFile(f);if(after)after(key,meta);else setKey(key,meta)}catch(err){setMsg('#mKey','Could not read this key: '+(err&&err.message||err),'err');if(after)openMod('Answer key','<p>Could not read this key file.</p>')}}
 $('#fKey').onchange=e=>{const f=e.target.files[0];if(f)keyFile(f);e.target.value=''};
 $('#fKey2').onchange=e=>{
@@ -3823,8 +3879,8 @@ setExamMode('jam');
 $('#bStart').onclick=()=>{goFS();
   S.name=$('#iName').value.trim()||'Candidate';
   if(S.examMode==='jam'){S.exam='IIT JAM';S.dur=180}
-  else{S.exam=$('#iExam').value.trim()||'Non-JAM';S.dur=Math.max(1,+$('#iDur').value||180)}
-  S.title=$('#iTitle').value.trim()||'Mathematics Mock Exam';
+  else{S.exam=$('#iExam').value.trim()||inferExam(S.paperName,S.paperName,'nonjam');S.dur=Math.max(1,+$('#iDur').value||180)}
+  S.title=$('#iTitle').value.trim()||titleFromPaperName(S.paperName)||'Mathematics Mock Exam';
   applyExamModeGrouping();
   S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');enterExam();
 };
@@ -3887,7 +3943,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.4';
+const APP_VERSION='1.9.5';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
@@ -4167,7 +4223,10 @@ const bSetBtn=$('#bSettings');if(bSetBtn)bSetBtn.onclick=openSettings;
   try{
     const kj=await IDB.get('key');if(kj){const o=JSON.parse(kj);if(o&&o.key&&Object.keys(o.key).length)setKey(o.key,o.meta)}
     const b=await IDB.get('paper');const nm=await IDB.get('paperName');
-    if(b&&b.length){await loadPaper(b,nm||'saved paper.pdf');setMsg('#mPaper','Last paper restored — '+paperSummary(),'ok');$('#bStart').disabled=false;
+    if(b&&b.length){await loadPaper(b,nm||'saved paper.pdf');
+      const restoredTitle=titleFromPaperName(nm);
+      if(restoredTitle&&($('#iTitle').value==='Mathematics Mock Exam'||!$('#iTitle').value.trim())){S.title=restoredTitle;$('#iTitle').value=restoredTitle}
+      setMsg('#mPaper','Last paper restored — '+paperSummary(),'ok');$('#bStart').disabled=false;
       const st=LS.get('jamsim_state');if(st&&st.paperName===S.paperName){const b2=$('#bResume');b2.classList.remove('hide');b2.textContent=st.submitted?'View last result':`Resume saved test (${fmtT(st.timeLeft)} left)`}}
   }catch(e){}
 })();
