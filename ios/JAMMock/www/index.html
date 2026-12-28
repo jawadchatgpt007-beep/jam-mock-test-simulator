@@ -1221,7 +1221,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.2</footer>
+<footer>Version : 1.9.3</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1919,9 +1919,9 @@ function save(){
   if(!S.running&&!S.submitted)return;
   LS.set('jamsim_state',{v:2,name:S.name,exam:S.exam,title:S.title,examMode:S.examMode,secTypes:S.secTypes,dur:S.dur,timeLeft:S.timeLeft,resp:S.resp,st:S.st,cur:S.cur,tq:S.tq,zoom:S.zoom,submitted:S.submitted,paperName:S.paperName,paperId:S.paperId,viol:S.viol||0,resultId:S.resultId||0,resultAt:S.resultAt||0,saved:Date.now()});
 }
-function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}}
+function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}if(id!=='exam')exitFS()}
 function enterExam(){
-  S.running=true;show('exam');fsBtn();
+  S.running=true;show('exam');goFS();fsBtn();
   const hTitle=S.exam?`${S.exam} — ${S.title}`:S.title;
   $('#ttl').textContent=hTitle;$('#etabT').textContent=S.title;$('#cname').textContent=S.name;
   if(window.innerWidth<=1000)$('#exam').classList.add('col');
@@ -1961,7 +1961,10 @@ function goFS(){
   const el=document.documentElement;
   try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
-function exitFS(){try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function exitFS(){
+  try{if(window.AndroidBridge&&typeof window.AndroidBridge.exitFullscreen==='function')window.AndroidBridge.exitFullscreen()}catch(e){}
+  try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+}
 let lastViol=0;
 function violation(what){
   if(!S.running)return;
@@ -3570,7 +3573,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.2';
+const APP_VERSION='1.9.3';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;

@@ -44,11 +44,13 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_SAVE_FILE = 1002;
 
+    private FrameLayout root;
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingSaveBytes;
     private String pendingSaveMime;
     private long lastBackAt = 0L;
+    private boolean examFullscreen = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,12 +59,28 @@ public class MainActivity extends Activity {
             requestWindowFeature(Window.FEATURE_NO_TITLE);
         } catch (Throwable ignored) {}
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF1B5E99);
         webView = new WebView(this);
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                if (examFullscreen) {
+                    v.setPadding(0, 0, 0, 0);
+                } else {
+                    android.graphics.Insets bars = insets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                }
+                return insets;
+            });
+        } else {
+            root.setFitsSystemWindows(true);
+        }
 
         configureWebView();
 
@@ -77,13 +95,17 @@ public class MainActivity extends Activity {
             if (w != null) {
                 w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    w.setStatusBarColor(0xFF1B5E99);
+                }
             }
         } catch (Throwable ignored) {}
 
-        root.post(this::enableImmersiveMode);
+        root.post(this::disableImmersiveMode);
     }
 
     private void enableImmersiveMode() {
+        examFullscreen = true;
         try {
             Window window = getWindow();
             if (window == null) return;
@@ -101,6 +123,10 @@ public class MainActivity extends Activity {
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (root != null) {
+                    root.setPadding(0, 0, 0, 0);
+                    root.requestApplyInsets();
+                }
                 WindowInsetsController controller = decor.getWindowInsetsController();
                 if (controller != null) {
                     controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
@@ -119,11 +145,43 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    private void disableImmersiveMode() {
+        examFullscreen = false;
+        try {
+            Window window = getWindow();
+            if (window == null) return;
+            View decor = window.peekDecorView();
+            if (decor == null) return;
+
+            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Build.VERSION.SDK_INT < 35) {
+                WindowManager.LayoutParams lp = window.getAttributes();
+                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                window.setAttributes(lp);
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowInsetsController controller = decor.getWindowInsetsController();
+                if (controller != null) {
+                    controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+                    controller.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                }
+                if (root != null) root.requestApplyInsets();
+            } else {
+                decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus && webView != null) {
-            webView.post(this::enableImmersiveMode);
+            webView.post(examFullscreen ? this::enableImmersiveMode : this::disableImmersiveMode);
         }
     }
 
@@ -368,6 +426,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void exitFullscreen() {
+            runOnUiThread(MainActivity.this::disableImmersiveMode);
+        }
+
+        @JavascriptInterface
         public String getAppVersion() {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
@@ -469,7 +532,7 @@ public class MainActivity extends Activity {
         super.onResume();
         if (webView != null) {
             webView.onResume();
-            webView.post(this::enableImmersiveMode);
+            webView.post(examFullscreen ? this::enableImmersiveMode : this::disableImmersiveMode);
         }
     }
 

@@ -3,7 +3,7 @@
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#2c7fc0</item>
         <item name="android:colorPrimaryDark">#1b5e99</item>
-        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowFullscreen">false</item>
         <item name="android:windowBackground">#eef5fb</item>
     </style>
 </resources>
