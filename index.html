@@ -1221,7 +1221,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.1</footer>
+<footer>Version : 1.9.2</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -3080,53 +3080,100 @@ async function reviewQ(n){
 /* ---------------- result PDF (clean light design) ---------------- */
 const PDFLIB=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
 function loadScript(u){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('could not load '+u));document.head.appendChild(sc)})}
+async function canvasToJpegData(cv,q=0.86){
+  return cv.toDataURL('image/jpeg',q);
+}
+async function renderRegionForExport(pdfDoc,reg,maxWpt){
+  if(!reg||!reg.segs||!reg.segs.length)return null;
+  const w=Math.max(1,reg.xr-reg.xl);
+  const H=reg.segs.reduce((a,g)=>a+(g.y2-g.y1),0);
+  // Crisp ~180 DPI equivalent on A4 without bloating canvas memory on mobile/iPad
+  let k=Math.min(2.2,Math.max(1.2,(maxWpt*1.85)/w));
+  if(w*k*H*k>8e6)k=Math.sqrt(8e6/(w*H));
+  const parts=[];
+  for(const g of reg.segs){
+    const page=await pdfDoc.getPage(g.p);
+    const vp=page.getViewport({scale:k,offsetX:-reg.xl*k,offsetY:-g.y1*k});
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.ceil(w*k));
+    cv.height=Math.max(1,Math.ceil((g.y2-g.y1)*k));
+    const ctx=cv.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    const t=(typeof trimCanvas==='function')?trimCanvas(cv,Math.round(3*k),reg.tl):cv;
+    if(t&&t.width>0&&t.height>0)parts.push(t);
+  }
+  if(!parts.length)return null;
+  const gap=Math.round(4*k);
+  const W=Math.max(...parts.map(p=>p.width));
+  const HH=parts.reduce((a,p)=>a+p.height,0)+gap*(parts.length-1);
+  const out=document.createElement('canvas');
+  out.width=W;out.height=HH;
+  const c=out.getContext('2d');
+  c.fillStyle='#ffffff';c.fillRect(0,0,W,HH);
+  let y=0;for(const p of parts){c.drawImage(p,0,y);y+=p.height+gap}
+  return {cv:out,wPt:W/k,hPt:HH/k,data:await canvasToJpegData(out,0.86)};
+}
 async function exportPDF(btn){
   const R=curR;if(!R)return;
   const old=btn?btn.innerHTML:'';
-  if(btn){btn.disabled=true;btn.textContent='Generating PDF…'}
+  const setStatus=t=>{if(btn){btn.disabled=true;btn.textContent=t}};
+  setStatus('Generating PDF…');
   try{
     if(!window.jspdf){for(const u of PDFLIB)await loadScript(u)}
-    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
-    const A=t=>String(t).replace(/—/g,'-').replace(/–/g,'-').replace(/·/g,'|').replace(/[^\x20-\x7E]/g,'');
-    const rows=R.rows||[],haveKey=!!R.haveKey;const {tot,max,ok,bad,att,unatt,neg,gain}=sumR(R);
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'pt',format:'a4'});
+    const A=t=>String(t==null?'':t).replace(/—/g,'-').replace(/–/g,'-').replace(/·/g,'|').replace(/✓/g,'OK').replace(/✗/g,'X').replace(/[^\x20-\x7E]/g,'');
+    const rows=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
+    const haveKey=!!R.haveKey;
+    const {tot,max,ok,bad,att,unatt,neg,gain}=sumR(R);
     const W=doc.internal.pageSize.getWidth();
+    const H=doc.internal.pageSize.getHeight();
+    const M=36,CW=W-M*2;
     const ink=[15,27,51],muted=[95,111,134],accent=[31,95,191],line=[220,227,236],surf=[244,247,250];
+    const okC=[21,128,61],okBg=[236,253,245],okBd=[134,239,172];
+    const badC=[220,38,38],badBg=[254,242,242],badBd=[252,165,165];
+    const warnC=[180,83,9],warnBg=[255,251,235],warnBd=[253,230,138];
+    const attC=[29,78,216],attBg=[239,246,255],attBd=[147,197,253];
+    const skipC=[71,85,105],skipBg=[241,245,249],skipBd=[203,213,225];
     const exLabel=R.exam||inferExam(R.title,R.paper);
     const acc=att?Math.round(ok/att*100)+'%':'-';
-    // Clean minimal light header
-    doc.setFillColor(...accent);doc.rect(40,36,36,4,'F');
-    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
-    doc.text(A(exLabel.toUpperCase()),40,58);
-    doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(20);
-    doc.text(A(R.title),40,80);
-    doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(10);
-    doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),40,98);
-    doc.setDrawColor(...line);doc.setLineWidth(1);doc.line(40,112,W-40,112);
+    const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
 
-    const sumHead=haveKey?[['Score','Accuracy','Correct','Wrong','Skipped','Gained','Negative','Time']]:[['Status','Maximum marks','Attempted','Skipped','Total questions','Time']];
+    /* ---- Page 1: Executive Summary Cover ---- */
+    doc.setFillColor(...accent);doc.rect(M,36,38,4,'F');
+    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
+    doc.text(A(exLabel.toUpperCase()),M,58);
+    doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(20);
+    doc.text(A(R.title),M,80);
+    doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+    doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),M,98);
+    doc.setDrawColor(...line);doc.setLineWidth(1);doc.line(M,112,W-M,112);
+
+    const sumHead=haveKey?[['Score','Accuracy','Correct','Wrong','Skipped','Gained','Negative','Total time']]:[['Status','Maximum marks','Attempted','Skipped','Total questions','Total time']];
     const sumBody=haveKey
       ? [[`${r2(tot)} / ${max}`,acc,String(ok),String(bad),String(unatt),`+${r2(gain)}`,`-${r2(neg)}`,fmtDur(R.used||0)]]
       : [['Score pending',String(max),String(att),String(unatt),String(rows.length),fmtDur(R.used||0)]];
     doc.autoTable({
       startY:126,theme:'plain',head:sumHead,body:sumBody,
-      styles:{fontSize:10,cellPadding:{top:7,bottom:7,left:6,right:6},halign:'center',textColor:ink,lineColor:line,lineWidth:0.75},
-      headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
-      bodyStyles:{fontStyle:'bold',fontSize:11,fillColor:[255,255,255]},
-      margin:{left:40,right:40}
+      styles:{fontSize:9.5,cellPadding:{top:7,bottom:7,left:5,right:5},halign:'center',textColor:ink,lineColor:line,lineWidth:0.75},
+      headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.2},
+      bodyStyles:{fontStyle:'bold',fontSize:10.5,fillColor:[255,255,255]},
+      margin:{left:M,right:M}
     });
-    let y=doc.lastAutoTable.finalY+18;
+    let sy=doc.lastAutoTable.finalY+18;
     if(!haveKey){
-      doc.setFillColor(255,251,235);doc.setDrawColor(253,230,138);
-      doc.roundedRect(40,y-4,W-80,26,4,4,'FD');
-      doc.setTextColor(180,83,9);doc.setFont('helvetica','normal');doc.setFontSize(9.5);
-      doc.text('Add an answer key to calculate your score and accuracy.',52,y+12);
-      y+=38;
+      doc.setFillColor(...warnBg);doc.setDrawColor(...warnBd);
+      doc.roundedRect(M,sy-4,CW,26,4,4,'FD');
+      doc.setTextColor(...warnC);doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+      doc.text('Add an answer key to calculate your score and accuracy.',M+12,sy+12);
+      sy+=38;
     }
     doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(11);
-    doc.text('Section performance',40,y);
+    doc.text('Section performance',M,sy);
     const secsR=[...new Set(rows.map(e=>e.sec))].sort();
     doc.autoTable({
-      startY:y+8,theme:'plain',
+      startY:sy+8,theme:'plain',
       head:[haveKey?['Section','Attempted','Correct','Wrong','Net marks']:['Section','Total','Attempted','Skipped']],
       body:secsR.map(s=>{
         const e=rows.filter(x=>x.sec===s);const sa=e.filter(x=>x.r!=null).length;
@@ -3135,38 +3182,200 @@ async function exportPDF(btn){
       }),
       styles:{fontSize:9.5,cellPadding:7,textColor:ink,lineColor:line,lineWidth:0.5},
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
-      margin:{left:40,right:40}
+      margin:{left:M,right:M}
     });
-    y=doc.lastAutoTable.finalY+20;
-    doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(11);
-    doc.text('Question review',40,y);
-    const RL={ok:'Correct',bad:'Wrong',na:'Skipped',mta:'Marks to all',nokey:'Attempted'};
-    doc.autoTable({
-      startY:y+8,theme:'plain',
-      head:[haveKey?['Q','Type','Your answer','Correct answer','Status','Time','Marks']:['Q','Type','Your answer','Status','Time']],
-      body:[...rows].sort((a,b)=>(+a.n||0)-(+b.n||0)).map(e=>haveKey
-        ? [e.n,typeDisp(e.t),A(e.r==null?'Skipped':e.r),A(e.k),RL[e.res]||'Skipped',fmtDur(e.time||0),e.res==='nokey'?'-':r2(e.got)]
-        : [e.n,typeDisp(e.t),A(e.r==null?'Skipped':e.r),e.r==null?'Skipped':'Attempted',fmtDur(e.time||0)]),
-      styles:{fontSize:9,cellPadding:6,textColor:ink,lineColor:line,lineWidth:0.5},
-      headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
-      alternateRowStyles:{fillColor:[250,251,252]},
-      columnStyles:{0:{fontStyle:'bold'}},
-      didParseCell:d=>{
-        if(d.section==='body'&&haveKey&&d.column.index===4){
-          const v=d.cell.raw;
-          if(v==='Correct'||v==='Marks to all')d.cell.styles.textColor=[21,128,61];
-          else if(v==='Wrong')d.cell.styles.textColor=[220,38,38];
-          else d.cell.styles.textColor=muted;
+    sy=doc.lastAutoTable.finalY+22;
+    doc.setFillColor(...surf);doc.setDrawColor(...line);
+    doc.roundedRect(M,sy,CW,42,6,6,'FD');
+    doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
+    doc.text('Question-by-Question Review Booklet',M+14,sy+17);
+    doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.8);
+    doc.text(`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one question per page, with status, time spent (top right), your pick, and correct option.`,M+14,sy+31);
+
+    /* ---- Load original question PDF context once (if available) ---- */
+    let ctx=null;
+    try{ctx=await getReviewContext(R)}catch(e){ctx=null}
+
+    const drawBox=(x,y,w,h,bg,bd)=>{doc.setFillColor(...bg);doc.setDrawColor(...bd);doc.setLineWidth(0.9);doc.roundedRect(x,y,w,h,6,6,'FD')};
+
+    /* ---- Pages 2..N: STRICTLY ONE QUESTION PER PAGE ---- */
+    for(let qi=0;qi<rows.length;qi++){
+      const e=rows[qi];
+      setStatus(`Generating PDF (${qi+1}/${rows.length})…`);
+      doc.addPage();
+
+      // Status palette & label
+      let stTxt='SKIPPED',stFg=skipC,stBg=skipBg,stBd=skipBd;
+      if(e.r!=null){
+        if(!haveKey){stTxt='ATTEMPTED';stFg=attC;stBg=attBg;stBd=attBd}
+        else if(e.res==='ok'){stTxt='CORRECT';stFg=okC;stBg=okBg;stBd=okBd}
+        else if(e.res==='mta'){stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd}
+        else if(e.res==='bad'){stTxt='WRONG';stFg=badC;stBg=badBg;stBd=badBd}
+        else{stTxt='NO KEY';stFg=warnC;stBg=warnBg;stBd=warnBd}
+      }else if(haveKey&&e.res==='mta'){
+        stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd;
+      }
+
+      // Header bar: Left = Question + section/type + Correct/Wrong/Skipped + marks | Right ONLY = Time spent
+      drawBox(M,28,CW,52,[248,250,252],line);
+      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(15);
+      const qLabel=`Question ${e.n}`;
+      doc.text(qLabel,M+14,50);
+      const qLw=doc.getTextWidth(qLabel);
+
+      // Small Section / Type pill
+      const metaTxt=A(`Sec ${e.sec} | ${typeDisp(e.t)}`);
+      doc.setFont('helvetica','normal');doc.setFontSize(8.2);
+      const mw=doc.getTextWidth(metaTxt)+14;
+      drawBox(M+22+qLw,37,mw,17,[255,255,255],line);
+      doc.setTextColor(...muted);doc.text(metaTxt,M+29+qLw,48.5);
+
+      // Status pill + marks line (left side below Q#)
+      doc.setFont('helvetica','bold');doc.setFontSize(8.2);
+      const sw=doc.getTextWidth(stTxt)+16;
+      doc.setFillColor(...stBg);doc.setDrawColor(...stBd);doc.setLineWidth(0.75);
+      doc.roundedRect(M+14,59,sw,15,4,4,'FD');
+      doc.setTextColor(...stFg);doc.text(stTxt,M+22,69.5);
+      if(haveKey&&e.res!=='nokey'){
+        doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+        doc.text(A(`${f2(e.got)} / ${e.m} mark${e.m===1?'':'s'}`),M+24+sw,69.5);
+      }else{
+        doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+        doc.text(A(`Max ${e.m} mark${e.m===1?'':'s'}`),M+24+sw,69.5);
+      }
+
+      // RIGHT SIDE ONLY: Time spent
+      const tVal=fmtDur(e.time||0);
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
+      doc.text('TIME SPENT',W-M-14,45,{align:'right'});
+      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(13);
+      doc.text(A(tVal),W-M-14,62,{align:'right'});
+
+      // Answer comparison row: Option picked vs Correct option
+      const gap=12,bw=(CW-gap)/2,by=92,bh=48;
+      const pickTxt=A(e.r==null?'Skipped':e.r);
+      const corTxt=A(haveKey?(e.k||'—'):'No key loaded');
+      const pickBg=(e.res==='ok'||e.res==='mta')?okBg:e.res==='bad'?badBg:skipBg;
+      const pickBd=(e.res==='ok'||e.res==='mta')?okBd:e.res==='bad'?badBd:skipBd;
+      const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:skipC;
+
+      drawBox(M,by,bw,bh,pickBg,pickBd);
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8);
+      doc.text('OPTION YOU PICKED',M+12,by+15);
+      doc.setTextColor(...pickFg);doc.setFont('helvetica','bold');doc.setFontSize(12.5);
+      doc.text(pickTxt,M+12,by+34,{maxWidth:bw-24});
+
+      drawBox(M+bw+gap,by,bw,bh,haveKey?okBg:surf,haveKey?okBd:line);
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8);
+      doc.text('CORRECT OPTION',M+bw+gap+12,by+15);
+      doc.setTextColor(...(haveKey?okC:muted));doc.setFont('helvetica','bold');doc.setFontSize(12.5);
+      doc.text(corTxt,M+bw+gap+12,by+34,{maxWidth:bw-24});
+
+      // Question image area (strictly constrained to fit remaining vertical space on THIS page)
+      let y=by+bh+14;
+      const maxY=H-36;
+      const availH=Math.max(120,maxY-y);
+      const q=ctx&&ctx.Q?ctx.Q.find(x=>x.n===e.n):null;
+
+      if(q&&ctx.pdf){
+        const sel=Array.isArray(e.sel)?e.sel:(e.r==null?[]:String(e.r).split(',').map(x=>x.trim()).filter(Boolean));
+        const cor=Array.isArray(e.kl)?e.kl:[];
+        const hasSplitOpts=!ctx.pageMode&&q.opts&&e.t!=='NAT'&&e.t!=='TF'&&q.stem;
+        let renderedSplit=false;
+
+        if(hasSplitOpts){
+          const stemImg=await renderRegionForExport(ctx.pdf,q.stem,CW-24);
+          if(stemImg&&stemImg.hPt>=6){
+            const optImgs=[];
+            for(let i=0;i<4;i++){
+              optImgs.push(await renderRegionForExport(ctx.pdf,q.opts[i],CW-96));
+            }
+            // Compute natural total height and scale down proportionally if needed so 1 question = 1 page
+            const stemNatW=Math.min(CW-24,stemImg.wPt);
+            const stemNatH=stemImg.hPt*(stemNatW/stemImg.wPt);
+            const optRowPad=14,optGap=7,lblArea=32;
+            const natOptHs=optImgs.map(im=>im?Math.max(22,im.hPt*(Math.min(CW-96,im.wPt)/im.wPt)):24);
+            const totalNatH=(stemNatH+20)+10+natOptHs.reduce((a,b)=>a+b+optRowPad,0)+optGap*3;
+            const fit=totalNatH>availH?Math.max(0.28,availH/totalNatH):1;
+
+            // Draw stem container
+            const sW=Math.min(CW-24,stemNatW*fit);
+            const sH=stemImg.hPt*(sW/stemImg.wPt);
+            const sBoxH=sH+18*fit;
+            drawBox(M,y,CW,sBoxH,[255,255,255],line);
+            doc.addImage(stemImg.data,'JPEG',M+12,y+9*fit,sW,sH,undefined,'FAST');
+            y+=sBoxH+10*fit;
+
+            // Draw options A-D with visual highlight for picked / correct
+            for(let i=0;i<4;i++){
+              const l='ABCD'[i];
+              const isCor=haveKey&&cor.includes(l);
+              const isSel=sel.includes(l);
+              const obg=isCor?okBg:isSel?badBg:[255,255,255];
+              const obd=isCor?okBd:isSel?badBd:line;
+              const ofg=isCor?okC:isSel?badC:ink;
+              const im=optImgs[i];
+              const oW=im?Math.min(CW-96,im.wPt*fit):0;
+              const oH=im?im.hPt*(oW/im.wPt):14*fit;
+              const rowH=Math.max(24*fit,oH+optRowPad*fit);
+              drawBox(M,y,CW,rowH,obg,obd);
+              // Option letter badge
+              const br=Math.min(18,Math.max(12,18*fit));
+              doc.setFillColor(...(isCor?okC:isSel?badC:surf));
+              doc.setDrawColor(...(isCor?okC:isSel?badC:line));
+              doc.roundedRect(M+10,y+(rowH-br)/2,br,br,3,3,'FD');
+              doc.setTextColor(...((isCor||isSel)?[255,255,255]:ink));
+              doc.setFont('helvetica','bold');doc.setFontSize(Math.max(7.5,9.5*fit));
+              doc.text(l,M+10+br/2,y+(rowH+br*0.35)/2,{align:'center'});
+              if(im){
+                doc.addImage(im.data,'JPEG',M+14+lblArea,y+(rowH-oH)/2,oW,oH,undefined,'FAST');
+              }
+              if(isCor||isSel){
+                const tag=isCor&&isSel?'YOUR PICK | CORRECT':isCor?'CORRECT':'YOUR PICK';
+                doc.setTextColor(...ofg);doc.setFont('helvetica','bold');doc.setFontSize(Math.max(6.2,7.2*fit));
+                doc.text(tag,W-M-10,y+rowH/2+2.5,{align:'right'});
+              }
+              y+=rowH+optGap*fit;
+            }
+            renderedSplit=true;
+          }
         }
-      },
-      margin:{left:40,right:40}
-    });
+
+        if(!renderedSplit&&q.whole){
+          const fullImg=await renderRegionForExport(ctx.pdf,q.whole,CW-20);
+          if(fullImg){
+            const s=Math.min((CW-20)/fullImg.wPt,(availH-20)/fullImg.hPt,1.5);
+            const iw=fullImg.wPt*s,ih=fullImg.hPt*s;
+            const ix=M+(CW-iw)/2;
+            drawBox(M,y,CW,Math.min(availH,ih+20),[255,255,255],line);
+            doc.addImage(fullImg.data,'JPEG',ix,y+10,iw,ih,undefined,'FAST');
+          }else{
+            drawBox(M,y,CW,90,surf,line);
+            doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(10);
+            doc.text('Question image could not be rendered from the PDF.',W/2,y+48,{align:'center'});
+          }
+        }
+      }else{
+        drawBox(M,y,CW,110,surf,line);
+        doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+        doc.text('Original question image unavailable',W/2,y+44,{align:'center'});
+        doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(9);
+        doc.text(A(`Reload "${R.paper||'the question paper PDF'}" in the app to embed every question image here.`),W/2,y+64,{align:'center',maxWidth:CW-48});
+      }
+    }
+
     const n=doc.internal.getNumberOfPages();
-    for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8.5);doc.setTextColor(...muted);doc.text(`Page ${i} of ${n}`,W-40,doc.internal.pageSize.getHeight()-20,{align:'right'})}
+    for(let i=1;i<=n;i++){
+      doc.setPage(i);
+      doc.setDrawColor(...line);doc.setLineWidth(0.5);doc.line(M,H-28,W-M,H-28);
+      doc.setFontSize(8);doc.setTextColor(...muted);doc.setFont('helvetica','normal');
+      doc.text(A(`${exLabel} | ${R.title}`),M,H-15,{maxWidth:CW-90});
+      doc.text(`Page ${i} of ${n}`,W-M,H-15,{align:'right'});
+    }
     const d=new Date(R.at),pad=x=>String(x).padStart(2,'0');
     const fn=(A(R.title).replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,' ')||'JAM')+` result ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
     doc.save(fn);
-    showRToast('PDF downloaded');
+    showRToast(`PDF downloaded (${n} pages)`);
   }catch(err){openMod('Could not make the PDF','<p style="font-size:15px">'+esc(err&&err.message||err)+'. Check your internet connection and try again.</p>',[['OK','pri',closeMod]])}
   finally{if(btn){btn.disabled=false;btn.innerHTML=old}}
 }
@@ -3361,7 +3570,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.1';
+const APP_VERSION='1.9.2';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
