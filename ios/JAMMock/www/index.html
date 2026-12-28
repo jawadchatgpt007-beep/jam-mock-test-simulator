@@ -88,6 +88,10 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .mode-toggle button{min-height:42px;padding:0 18px;border:0;background:transparent;color:#1b5e99;font-size:14.5px;font-weight:bold;white-space:nowrap}
 .mode-toggle button.on{background:#1b6fb8;color:#fff}
 .mode-note{font-size:13px;color:#3d5166;background:#f0f6fc;border:1px solid #cfe0f0;border-radius:4px;padding:8px 12px;line-height:1.4}
+.load-warn{font-size:13.5px;line-height:1.48;border-radius:8px;padding:10px 13px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e}
+.load-warn.ok{border-color:#bbf7d0;background:#f0fdf4;color:#166534}
+.load-warn.err{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.load-warn b{font-weight:700}
 .grid3 input:disabled,.grid3 select:disabled{background:#edf1f5;color:#4f5f70;cursor:not-allowed;opacity:.92}
 .tf-opts{display:flex;gap:10px;flex-wrap:wrap;padding:12px 18px}
 .tf-opt{min-width:110px;min-height:44px;padding:0 18px;border:1.5px solid #9bb6cf;border-radius:6px;background:#fff;color:#1b3650;font-size:15px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
@@ -137,9 +141,10 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
     <label class="fld"><b>Paper layout</b><select id="iLayout"><option value="auto">Auto-detect</option><option value="page">One question per page</option><option value="flow">Several questions per page</option></select></label>
     <label class="fld"><b>Duration (minutes)</b><input id="iDur" type="number" min="1" max="600" value="180" inputmode="numeric"></label>
    </div>
+   <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.9.6</p>
+   <p class="home-ver" id="homeVer">Version 1.9.7</p>
   </div>
  </div>
 </main>
@@ -183,10 +188,10 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .dn{width:32px;height:32px;border-radius:50%;border:0;background:#1d7fd0;color:#fff;display:grid;place-items:center;padding:0;transition:transform .2s}
 .dn.up{transform:rotate(180deg)}
 #qarea{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;padding:0 10px 40px 0;background:#fff;position:relative}
-.stem{padding:8px 10px 8px 16px}
+.stem{padding:10px 10px 18px 16px}
 .stem canvas,.oc canvas,.whole canvas{display:block;height:auto;max-width:none}
-.opts{padding:2px 0 10px}
-.opt{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 20px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:46px}
+.opts{padding:6px 0 16px;display:grid;gap:6px}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 14px 11px 20px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:46px}
 .opt .rb{flex:none;padding-top:0;display:inline-flex;align-items:center;gap:9px}
 .opt input{width:18px;height:18px;margin:0;accent-color:#1a73c9;pointer-events:none;flex:none}
 .opt .opt-ltr{font:700 20px/1 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;min-width:18px;text-align:center;flex:none}
@@ -1195,7 +1200,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.6</footer>
+<footer>Version : 1.9.7</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1302,34 +1307,48 @@ function classify(qre,seq){
   const {all,pages}=S;const Q=[];const seen=new Set();let cq=null,curSec=null;const marks={};
   for(const L of all){
     const pg=pages[L.p];const t=L.text.replace(/\s+/g,' ').trim();let m;
-    if(L.top<pg.h*0.055||L.bot>pg.h*0.962||(t.length<70&&/^(JAM\s*20\d\d\b|Page\s*\d+|\d+\s*(\/|of)\s*\d+$)/i.test(t))){L.k='hf';continue}
-    if((m=t.match(/^SECTION\s*[–—\-:]*\s*([ABC])\b/i))&&t.length<90){L.k='sec';curSec=m[1].toUpperCase();cq=null;continue}
-    if(/carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i.test(t)){
+    const isQMatch=(m=t.match(qre))&&+m[1]>=1&&+m[1]<=300&&!/carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i.test(t)&&!/^Q(?:uestion)?\.?\s*\d+\s*(?:[–—\-~]|to)+\s*Q?\.?\s*\d+/i.test(t);
+    const isSec=/^SECTION\s*[–—\-:]*\s*([ABCD])\b/i.test(t)&&t.length<90;
+    const isRunningHF=t.length<70&&/^(JAM\s*20\d\d\b|GATE\s*20\d\d\b|CSIR\s*NET\b|Page\s*\d+(?:\s*(?:of|\/)\s*\d+)?$|\d+\s*(?:\/|of)\s*\d+$|MA\s*\d+\s*\/\s*\d+$)/i.test(t);
+    if(!isQMatch&&!isSec&&(isRunningHF||((L.top<pg.h*0.04||L.bot>pg.h*0.972)&&t.length<90))){L.k='hf';continue}
+    if(isSec&&(m=t.match(/^SECTION\s*[–—\-:]*\s*([ABCD])\b/i))){L.k='sec';curSec=m[1].toUpperCase();cq=null;continue}
+    if(!isQMatch&&/carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i.test(t)&&t.length<180){
       L.k='info';cq=null;
       const r=t.match(/Q\.?\s*(\d+)\s*(?:[–—\-~]|to)+\s*Q?\.?\s*(\d+)[^]*?carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i);
       if(r){const v=WORDN[r[3].toUpperCase()]||+r[3];for(let n=+r[1];n<=+r[2];n++)marks[n]=v}
       continue}
     if(/^(MULTIPLE\s+CHOICE\s+QUESTIONS|MULTIPLE\s+SELECT\s+QUESTIONS|NUMERICAL\s+ANSWER\s+TYPE|END\s+OF\s+(THE\s+)?(QUESTION|PAPER))/i.test(t)){L.k='info';cq=null;continue}
-    if((m=t.match(qre))&&!seen.has(+m[1])&&(!seq||+m[1]===(Q.length?Q[Q.length-1].n+1:1))){
+    if(isQMatch&&!seen.has(+m[1])&&(!seq||+m[1]===(Q.length?Q[Q.length-1].n+1:1))){
       L.k='q';seen.add(+m[1]);cq={n:+m[1],sec:curSec,li:[L.gi]};Q.push(cq);continue}
     L.k='c';if(cq)cq.li.push(L.gi);
   }
   return {Q,marks};
+}
+const _mCtx=document.createElement('canvas').getContext('2d');
+function propRatio(str,len,fh){
+  if(!str||len<=0)return 0;
+  if(len>=str.length)return 1;
+  try{
+    _mCtx.font=`${Math.max(8,fh||12)}px "Times New Roman",serif`;
+    const tot=_mCtx.measureText(str).width;
+    if(tot>0)return _mCtx.measureText(str.slice(0,len)).width/tot;
+  }catch(e){}
+  return len/str.length;
 }
 function xAt(L,off,skip){
   if(skip)while(off<L.text.length&&L.text[off]===' ')off++;
   let k=0;for(let j=0;j<L.offs.length;j++)if(L.offs[j]<=off)k=j;
   const it=L.items[k],loc=off-L.offs[k];
   if(loc>=it.s.length){const nx=L.items[k+1];return nx?nx.x:it.x+it.w}
-  return it.x+it.w*loc/it.s.length;
+  return it.x+it.w*propRatio(it.s,loc,it.fh);
 }
-function xEnd(L,off){let k=0;for(let j=0;j<L.offs.length;j++)if(L.offs[j]<off)k=j;const it=L.items[k],loc=Math.min(off-L.offs[k],it.s.length);return it.x+it.w*loc/it.s.length}
+function xEnd(L,off){let k=0;for(let j=0;j<L.offs.length;j++)if(L.offs[j]<off)k=j;const it=L.items[k],loc=Math.min(off-L.offs[k],it.s.length);return it.x+it.w*propRatio(it.s,loc,it.fh)}
 function qTextX(L){
   let acc='';
   for(let k=0;k<L.items.length&&k<6;k++){
     const it=L.items[k];const t0=(acc+it.s).replace(/\s+/g,'');
-    const m=it.s.match(/^(\s*(?:Q\s*\.?\s*)?\d{1,3}\s*[.:)]?)(\s+)\S/i);
-    if(!acc.replace(/\s/g,'')&&m)return it.x+it.w*(m[1].length+m[2].length)/it.s.length-1.5;   /* "Q. 60 Let…" in one piece */
+    const m=it.s.match(/^(\s*(?:Q(?:uestion)?\s*\.?\s*(?:No\.?)?\s*[:.\-)]?\s*)?\d{1,3}\s*[.:)]?)(\s+)\S/i);
+    if(!acc.replace(/\s/g,'')&&m)return it.x+it.w*propRatio(it.s,m[1].length+m[2].length,it.fh)-0.5;   /* "Q. 60 Let…" in one piece */
     acc+=it.s;
     if(/^Q?\.?\d+[.:)]?$/i.test(t0)&&/\d/.test(t0)){const nx=L.items[k+1];return nx?nx.x:null}
     if(/^Q\.?$/i.test(t0))continue;
@@ -1401,10 +1420,55 @@ function findOpts(Ls,qL){
 }
 function buildQuestions(){
   const {all}=S;
-  let r=classify(/^Q\s*\.?\s*(\d{1,3})(?!\d)/i,false);
-  if(r.Q.length<3)r=classify(/^(\d{1,2})\s*[.)]\s+\S/,true);
+  let r=classify(/^Q(?:uestion)?\s*\.?\s*(?:No\.?)?\s*[:.\-)]?\s*(\d{1,3})(?!\d)(?=\s|[.):\-]|$)/i,false);
+  if(r.Q.length<3){
+    const r2=classify(/^(\d{1,3})\s*[.)]\s+\S/,true);
+    if(r2.Q.length>r.Q.length)r=r2;
+  }
+  if(r.Q.length<3){
+    const r3=classify(/^(\d{1,3})\s*[.)]\s+\S/,false);
+    if(r3.Q.length>r.Q.length)r=r3;
+  }
   const Q=r.Q;S.marks=r.marks;
   if(!Q.length)return [];
+  // Targeted gap-fill pass: if any question number in 1..maxN (or in S.key) was missed due to alternate formatting (e.g. "59." vs "Q.59"), recover it cleanly
+  const presentN=new Set(Q.map(q=>q.n));
+  const maxFound=Math.max(...presentN,0);
+  const keyMax=S.key?Math.max(0,...Object.keys(S.key).map(Number).filter(n=>n>0&&n<=300)):0;
+  const targetMax=Math.max(maxFound,keyMax<=maxFound+5?keyMax:maxFound);
+  if(Q.length>=3&&targetMax>Q.length&&targetMax<=300){
+    const missing=[];for(let n=1;n<=targetMax;n++)if(!presentN.has(n))missing.push(n);
+    for(const mn of missing){
+      const prevQ=[...Q].filter(q=>q.n<mn).sort((a,b)=>b.n-a.n)[0];
+      const nextQ=[...Q].filter(q=>q.n>mn).sort((a,b)=>a.n-b.n)[0];
+      const loGi=prevQ?prevQ.li[0]+1:0;
+      const hiGi=nextQ?nextQ.li[0]:all.length;
+      const reExact=new RegExp(`^(?:Q(?:uestion)?\\s*\\.?\\s*(?:No\\.?)?\\s*[:.\\-)]?\\s*)?${mn}(?!\\d)\\s*[.):\\-]?(?:\\s+|$)`,'i');
+      let hitGi=-1;
+      for(let gi=loGi;gi<hiGi;gi++){
+        const L=all[gi];if(!L||L.k==='hf'||L.k==='q')continue;
+        const tx=L.text.replace(/\s+/g,' ').trim();
+        if(!tx||/carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i.test(tx))continue;
+        if(reExact.test(tx)&&tx.length>=2){
+          // Avoid false match on a bare standalone number inside a formula/option
+          const after=tx.replace(reExact,'').trim();
+          const hasQPrefix=/^Q/i.test(tx);
+          if(hasQPrefix||/^[.)]/.test(tx.slice(String(mn).length).trim())||after.length>=4){
+            hitGi=gi;break;
+          }
+        }
+      }
+      if(hitGi>=0){
+        const newLi=[];
+        for(let gi=hitGi;gi<hiGi;gi++){if(all[gi].k==='q')break;newLi.push(gi)}
+        if(prevQ)prevQ.li=prevQ.li.filter(gi=>gi<hitGi);
+        all[hitGi].k='q';
+        Q.push({n:mn,sec:prevQ?prevQ.sec:null,li:newLi});
+        presentN.add(mn);
+      }
+    }
+    Q.sort((a,b)=>a.n-b.n);
+  }
   const qls=Q.map(q=>all[q.li[0]]);
   const pw=Math.max(...S.pages.filter(Boolean).map(p=>p.w));
   S.X1=Math.max(0,Math.min(...qls.map(L=>L.x0))-6);
@@ -1439,50 +1503,25 @@ function buildQuestions(){
 /* one question per page: the whole page (minus running header/footer) is the question */
 const HFRE=/^(JAM\s*20\d\d\b|Page\s*\d+|\d+\s*(\/|of)\s*\d+$|MA\s*\d+\s*\/\s*\d+$|\d{1,3}$)/i;
 function isHF(L,pg,t){if(t.length>=80)return false;if(/^(JAM\s*20\d\d\b|Page\s*\d+\s*(of\s*\d+)?$|MA\s*\d+\s*\/\s*\d+$)/i.test(t))return true;return HFRE.test(t)&&(L.top<pg.h*0.1||L.bot>pg.h*0.9)}
-const LABELRE=/^Q(?:uestion)?\s*\.?\s*(?:No\.?)?\s*[:.]?\s*(\d{1,3})(?!\d)/i;
-function pageLabels(pg){return pg.lines.filter(L=>{const t=L.text.trim();return LABELRE.test(t)&&!/carry/i.test(t)})}
+const LABELRE=/^Q(?:uestion)?\s*\.?\s*(?:No\.?)?\s*[:.\-)]?\s*(\d{1,3})(?!\d)/i;
+function pageLabels(pg){return pg.lines.filter(L=>{const t=L.text.trim();return LABELRE.test(t)&&!/carry/i.test(t)&&!/^Q(?:uestion)?\.?\s*\d+\s*(?:[–—\-~]|to)+\s*Q?\.?\s*\d+/i.test(t)})}
 function buildPerPage(){
   const Q=[];let curSec=null;let maxW=0;
+  // Pre-collect every page's primary question number so we can tell hidden duplicate text apart from a REAL 2nd question on the same page
+  const primaryNums=new Set();
   for(let p=1;p<=S.pdf.numPages;p++){
-    const pg=S.pages[p];let top=0,bot=pg.h,n=null;let C=[];let labL=null;
-    const labs=pageLabels(pg);
-    for(const L of pg.lines){const t=L.text.replace(/\s+/g,' ').trim();let m;
-      if(labs.length&&L.top>=labs[0].top)break;
-      if((m=t.match(/^SECTION\s*[–—\-:]*\s*([ABC])\b/i))&&t.length<90)curSec=m[1].toUpperCase()}
-    if(labs.length){
-      /* the visible question is the first label on the page; text of later questions may be
-         hidden under white boxes in cropped papers, so everything from the next label on is ignored */
-      const f=labs[0];labL=f;n=+f.text.trim().match(LABELRE)[1];
-      const endTop=labs[1]?labs[1].top:Infinity;
-      top=Math.max(0,f.top-0.9*f.fh);
-      for(const L of pg.lines){const t=L.text.replace(/\s+/g,' ').trim();
-        if(L.bot<top||L.top>=endTop-1)continue;
-        if(isHF(L,pg,t)){if(L.top>f.top)bot=Math.min(bot,L.top-1);continue}
-        C.push(L)}
-      if(labs[1])bot=Math.min(bot,endTop-2);
-      const ft=C[0].text.replace(/\s+/g,' ').trim();
-      if(/^Q(?:uestion)?\s*\.?\s*(?:No\.?)?\s*[:.]?\s*\d{1,3}\s*[.:)]?$/i.test(ft)&&C.length>1){top=C[0].bot+1;C=C.slice(1)}
-    }else{
-      for(const L of pg.lines){
-        const t=L.text.replace(/\s+/g,' ').trim();let m;
-        if(isHF(L,pg,t)){if(L.top<pg.h/2)top=Math.max(top,L.bot+1);else bot=Math.min(bot,L.top-1);continue}
-        if((m=t.match(/^SECTION\s*[–—\-:]*\s*([ABC])\b/i))&&t.length<90){if(!C.length)top=Math.max(top,L.bot+1);continue}
-        if(!C.length&&(/carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i.test(t)||/^(MULTIPLE\s+CHOICE|MULTIPLE\s+SELECT|NUMERICAL\s+ANSWER)/i.test(t))){top=Math.max(top,L.bot+1);continue}
-        if(!C.length&&n==null&&(m=t.match(/^(\d{1,3})\s*[.)]\s+\S/)))n=+m[1];
-        C.push(L);
-      }
-      const txt=C.map(L=>L.text).join(' ');
-      if(n==null&&/general\s+instructions|instructions\s+to\s+(the\s+)?candidates|read\s+the\s+following\s+instructions/i.test(txt))continue;
-    }
-    const seq=C.length?findOpts(C,null):null;
+    const labs=pageLabels(S.pages[p]);
+    if(labs.length)primaryNums.add(+labs[0].text.trim().match(LABELRE)[1]);
+  }
+  const pushPageSlice=(p,pg,f,labL,n,top,bot,C,sec)=>{
+    if(!C.length)return;
+    const seq=findOpts(C,null);
     let sx=0;
-    if(C.length){
-      const f=labL||C[0];const tx=/^\s*(Q|\d)/i.test(f.text)?qTextX(f):null;
-      const stemLs=seq?C.filter(L=>L.top<seq[0].L.top):C;
-      if(tx!=null&&!stemLs.filter(L=>L!==f).some(L=>L.x0<tx-3))sx=tx-2;
-      maxW=Math.max(maxW,Math.max(...C.map(L=>L.x1))-Math.min(...C.map(L=>L.x0)));
-    }
-    const q={n,sec:curSec,page:p,whole:{segs:[{p,y1:top,y2:bot}],xl:sx,xr:pg.w,tl:true},stem:null,opts:null};
+    const refL=labL||C[0];const tx=/^\s*(Q|\d)/i.test(refL.text)?qTextX(refL):null;
+    const stemLs=seq?C.filter(L=>L.top<seq[0].L.top):C;
+    if(tx!=null&&!stemLs.filter(L=>L!==refL).some(L=>L.x0<tx-3))sx=tx-2;
+    maxW=Math.max(maxW,Math.max(...C.map(L=>L.x1))-Math.min(...C.map(L=>L.x0)));
+    const q={n,sec,page:p,whole:{segs:[{p,y1:top,y2:bot}],xl:sx,xr:pg.w,tl:true},stem:null,opts:null};
     if(seq){
       const cuts=seq.map((m,k)=>{if(k===0)return Math.max(top,cutStem(C,top,m));const P=seq[k-1];return P.L===m.L?null:Math.max(top,cutBetween(C,seq.slice(0,k).reverse().find(o=>o.L!==m.L),m))});
       for(let k=1;k<4;k++)if(cuts[k]==null)cuts[k]=cuts[k-1];
@@ -1495,6 +1534,44 @@ function buildPerPage(){
       });
     }
     Q.push(q);
+  };
+  for(let p=1;p<=S.pdf.numPages;p++){
+    const pg=S.pages[p];let top=0,bot=pg.h,n=null;let C=[];
+    const labs=pageLabels(pg);
+    for(const L of pg.lines){const t=L.text.replace(/\s+/g,' ').trim();let m;
+      if(labs.length&&L.top>=labs[0].top)break;
+      if((m=t.match(/^SECTION\s*[–—\-:]*\s*([ABCD])\b/i))&&t.length<90)curSec=m[1].toUpperCase()}
+    if(labs.length){
+      for(let li=0;li<labs.length;li++){
+        const f=labs[li];const qn=+f.text.trim().match(LABELRE)[1];
+        // Ignore secondary labels ONLY when they belong to a later cropped page's hidden text
+        if(li>0&&primaryNums.has(qn))break;
+        const endTop=labs[li+1]?labs[li+1].top:Infinity;
+        let sTop=Math.max(0,f.top-0.9*f.fh);
+        let sBot=labs[li+1]?Math.min(pg.h,endTop-2):pg.h;
+        let sC=[];
+        for(const L of pg.lines){const t=L.text.replace(/\s+/g,' ').trim();
+          if(L.bot<sTop||L.top>=endTop-1)continue;
+          if(isHF(L,pg,t)){if(L.top>f.top)sBot=Math.min(sBot,L.top-1);continue}
+          sC.push(L)}
+        if(!sC.length)continue;
+        const ft=sC[0].text.replace(/\s+/g,' ').trim();
+        if(/^Q(?:uestion)?\s*\.?\s*(?:No\.?)?\s*[:.]?\s*\d{1,3}\s*[.:)]?$/i.test(ft)&&sC.length>1){sTop=sC[0].bot+1;sC=sC.slice(1)}
+        pushPageSlice(p,pg,f,f,qn,sTop,sBot,sC,curSec);
+      }
+    }else{
+      for(const L of pg.lines){
+        const t=L.text.replace(/\s+/g,' ').trim();let m;
+        if(isHF(L,pg,t)){if(L.top<pg.h/2)top=Math.max(top,L.bot+1);else bot=Math.min(bot,L.top-1);continue}
+        if((m=t.match(/^SECTION\s*[–—\-:]*\s*([ABCD])\b/i))&&t.length<90){if(!C.length)top=Math.max(top,L.bot+1);continue}
+        if(!C.length&&(/carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i.test(t)||/^(MULTIPLE\s+CHOICE|MULTIPLE\s+SELECT|NUMERICAL\s+ANSWER)/i.test(t))){top=Math.max(top,L.bot+1);continue}
+        if(!C.length&&n==null&&(m=t.match(/^(\d{1,3})\s*[.)]\s+\S/)))n=+m[1];
+        C.push(L);
+      }
+      const txt=C.map(L=>L.text).join(' ');
+      if(n==null&&/general\s+instructions|instructions\s+to\s+(the\s+)?candidates|read\s+the\s+following\s+instructions/i.test(txt))continue;
+      pushPageSlice(p,pg,null,null,n,top,bot,C,curSec);
+    }
   }
   // keep one page per question number (first page wins)
   const seen=new Set();let QQ=[];
@@ -1526,10 +1603,26 @@ function looksPerPage(){
   if(qp>=0.6*N&&dup>=0.2*qp&&inc)return true;
   return qp===0&&num2<N*0.3;
 }
+function scoreParsedQ(list){
+  if(!list||!list.length)return -1e9;
+  const ns=new Set(list.map(q=>q.n).filter(n=>n>0));
+  const keyHits=S.key?Object.keys(S.key).filter(k=>ns.has(+k)).length:0;
+  const maxN=ns.size?Math.max(...ns):0;
+  const gaps=Math.max(0,maxN-ns.size);
+  return ns.size*100 + keyHits*20 - gaps*5;
+}
 function buildAll(){
   const mode=$('#iLayout').value;let Q;
-  if(mode==='page'||(mode==='auto'&&looksPerPage())){Q=buildPerPage();S.layout='page';S.marks={}}
-  else{Q=buildQuestions();S.layout='flow';if(!Q.length){Q=buildPerPage();S.layout='page'}}
+  if(mode==='page'){Q=buildPerPage();S.layout='page';S.marks={}}
+  else if(mode==='flow'){Q=buildQuestions();S.layout='flow';if(!Q.length){Q=buildPerPage();S.layout='page'}}
+  else{
+    const preferPage=looksPerPage();
+    const Qp=buildPerPage(),pmarks={};
+    const Qf=buildQuestions(),fmarks={...S.marks};
+    const sp=scoreParsedQ(Qp),sf=scoreParsedQ(Qf);
+    if(sp>sf||(sp===sf&&preferPage)){Q=Qp;S.layout='page';S.marks=pmarks}
+    else{Q=Qf;S.layout='flow';S.marks=fmarks}
+  }
   // marks ranges from "Q.1 – Q.10 carry ONE mark each" anywhere in the paper
   for(const L of S.all){const r=L.text.match(/Q\.?\s*(\d+)\s*(?:[–—\-~]|to)+\s*Q?\.?\s*(\d+)[^]*?carry\s+(ONE|TWO|THREE|\d+)\s+marks?/i);
     if(r){const v=WORDN[r[3].toUpperCase()]||+r[3];for(let n=+r[1];n<=+r[2];n++)S.marks[n]=v}}
@@ -1639,10 +1732,44 @@ function pageModeQuestions(){
   const ns=Object.keys(S.key).map(Number);const N=ns.length?Math.max(...ns):60;
   return Array.from({length:N},(_,i)=>({n:i+1,sec:defSec(i+1),pm:true}));
 }
+function getLoadIssues(){
+  const qNums=[...new Set((S.Q||[]).map(q=>+q.n||0).filter(n=>n>0))].sort((a,b)=>a-b);
+  const qSet=new Set(qNums);
+  const kNums=Object.keys(S.key||{}).map(Number).filter(n=>n>0).sort((a,b)=>a-b);
+  const kSet=new Set(kNums);
+  const maxQ=qNums.length?qNums[qNums.length-1]:0;
+  const gapQs=[];
+  for(let n=1;n<=maxQ;n++)if(!qSet.has(n))gapQs.push(n);
+  const unmatchedKeys=kNums.filter(n=>!qSet.has(n));
+  const missingKeys=kNums.length?qNums.filter(n=>!kSet.has(n)):[];
+  return {qCount:qNums.length,kCount:kNums.length,maxQ,gapQs,unmatchedKeys,missingKeys,hasIssue:gapQs.length>0||unmatchedKeys.length>0||missingKeys.length>0};
+}
+function fmtQList(arr){return arr.length<=12?arr.map(n=>'Q.'+n).join(', '):arr.slice(0,12).map(n=>'Q.'+n).join(', ')+` +${arr.length-12} more`}
+function updateLoadBanner(){
+  const el=$('#loadWarn');if(!el)return;
+  if(!S.pdf||!S.Q.length){el.classList.add('hide');el.innerHTML='';return}
+  const st=getLoadIssues();
+  if(!st.hasIssue){
+    el.className='load-warn ok';
+    el.innerHTML=st.kCount
+      ? `<b>✓ Ready:</b> All <b>${st.qCount}</b> questions and all <b>${st.kCount}</b> answer keys matched.`
+      : `<b>✓ Loaded:</b> All <b>${st.qCount}</b> questions (Q.1–Q.${st.maxQ}) detected cleanly.`;
+    el.classList.remove('hide');
+    return;
+  }
+  const lines=[];
+  if(st.gapQs.length)lines.push(`• <b>Missing from question paper (${st.gapQs.length}):</b> ${fmtQList(st.gapQs)}`);
+  if(st.unmatchedKeys.length)lines.push(`• <b>In answer key but NOT found in paper (${st.unmatchedKeys.length}):</b> ${fmtQList(st.unmatchedKeys)}`);
+  if(st.missingKeys.length)lines.push(`• <b>Missing from answer key (${st.missingKeys.length}):</b> ${fmtQList(st.missingKeys)}`);
+  el.className='load-warn';
+  el.innerHTML=`<b>⚠ Check before starting (${st.qCount} questions loaded${st.kCount?`, ${st.kCount} key answers`:''})</b><br>${lines.join('<br>')}<br><span style="font-size:12.5px">Try switching <b>Paper layout</b> above to <i>One question per page</i> or <i>Several questions per page</i> if a question was missed.</span>`;
+  el.classList.remove('hide');
+}
 function paperSummary(){
   const by={};for(const q of S.Q)by[q.sec]=(by[q.sec]||0)+1;
   const parts=Object.keys(by).sort().map(s=>`${secTabLabel(s)}: ${by[s]}`).join(' · ');
   const wo=S.Q.filter(q=>q.opts).length;
+  updateLoadBanner();
   return `${S.paperName}: ${S.Q.length} questions — ${parts}; options split for ${wo}.`;
 }
 
@@ -1681,15 +1808,20 @@ function keyFromJSON(o){
     if(v&&typeof v==='object'&&!Array.isArray(v)&&!('min' in v))add(k,v.key??v.answer??v.ans,v.type,v.marks);else add(k,v)}
   return {key,meta};
 }
-const KEYV=String.raw`(MTA|Marks\s*to\s*all|True|False|T|F|[A-D](?:\s*[;,]\s*[A-D])*|-?\d*\.?\d+\s*(?:to|:)\s*-?\d*\.?\d+|-?\d*\.?\d+)`;
+const KEYV=String.raw`(MTA|Marks\s*to\s*all|True|False|T|F|[A-D](?:\s*[;,\/]\s*[A-D])*|[A-D]{2,4}|-?\d*\.?\d+\s*(?:to|:|~|–|—|-)\s*-?\d*\.?\d+|-?\d*\.?\d+)`;
 function keyFromLines(texts){
   const key={};
-  const reF=new RegExp(String.raw`(?:^|\s)(\d{1,3})\s+(?:\d\s+)?(MCQ|MSQ|NAT|TF|T\/F|TRUE\/FALSE)\s+(?:([ABCD])\s+)?`+KEYV+String.raw`\s+(\d(?:\.\d+)?)(?=\s|$)`,'gi');
-  for(const t of texts){let m;reF.lastIndex=0;while((m=reF.exec(t))){const a=keyVal(m[4]);if(a)key[+m[1]]={ans:a,type:normType(m[2]),marks:+m[5]}}}
-  if(Object.keys(key).length>=5)return key;
-  const reS=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
+  const reF=new RegExp(String.raw`(?:^|\s)(\d{1,3})\s+(?:\d\s+)?(MCQ|MSQ|NAT|TF|T\/F|TRUE\/FALSE)\s+(?:([ABCD])\s+)?`+KEYV+String.raw`(?:\s+(\d(?:\.\d+)?))?(?=\s|$)`,'gi');
+  for(const t of texts){let m;reF.lastIndex=0;while((m=reF.exec(t))){const a=keyVal(m[4]);if(a)key[+m[1]]={ans:a,type:normType(m[2]),marks:m[5]?+m[5]:undefined}}}
+  if(Object.keys(key).length>=5){
+    // Also do a gap-fill check with simpler regex for any row missed by reF
+    const reS0=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):\-]?\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
+    for(const t of texts){let m;reS0.lastIndex=0;while((m=reS0.exec(t))){const n=+m[1];if(n<1||n>300||key[n])continue;const a=keyVal(m[2]);if(a)key[n]={ans:a,marks:m[3]?+m[3]:undefined}}}
+    return key;
+  }
+  const reS=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):\-]?\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
   const k2={};
-  for(const t of texts){let m;reS.lastIndex=0;while((m=reS.exec(t))){const n=+m[1];if(n<1||n>100||k2[n])continue;const a=keyVal(m[2]);if(a)k2[n]={ans:a,marks:m[3]?+m[3]:undefined}}}
+  for(const t of texts){let m;reS.lastIndex=0;while((m=reS.exec(t))){const n=+m[1];if(n<1||n>300||k2[n])continue;const a=keyVal(m[2]);if(a)k2[n]={ans:a,marks:m[3]?+m[3]:undefined}}}
   return Object.keys(k2).length>Object.keys(key).length?k2:key;
 }
 async function loadKeyFile(file){
@@ -1708,9 +1840,19 @@ function fmtAns(a){if(!a)return '—';if(a.mta)return 'MTA';if(a.l)return a.l.ma
 function setKey(k,meta){
   S.key=k;S.keyMeta=meta||{};
   if(S.pageMode&&S.pdf){S.rawQ=pageModeQuestions().map(q=>({...q,origSec:q.sec||defSec(q.n)}));applyExamModeGrouping();cache.clear()}
-  else if(S.pdf&&(S.rawQ.length||S.Q.length)){applyExamModeGrouping();cache.clear();setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok')}
+  else if(S.pdf&&(S.rawQ.length||S.Q.length)){
+    const lay=$('#iLayout');
+    if(lay&&lay.value==='auto'){
+      const prevN=S.Q.length;
+      const iss=getLoadIssues();
+      if(iss.hasIssue||Object.keys(k).length!==prevN){buildAll();cache.clear()}
+      else{applyExamModeGrouping();cache.clear()}
+    }else{applyExamModeGrouping();cache.clear()}
+    setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
+  }
   const n=Object.keys(k).length;
   setMsg('#mKey',n?`Answer key loaded: ${n} answers.`:'Could not read any answers from that key.',n?'ok':'err');
+  updateLoadBanner();
   if(meta&&meta.duration)$('#iDur').value=meta.duration;
   if(meta&&meta.title&&!S.paperName)$('#iTitle').value=meta.title;
   $('#keyOut').classList.toggle('hide',!n);$('#tKeyOut').value=n?keyToJSON():'';
@@ -2202,7 +2344,7 @@ function editSingleKey(qNo){
       <div class="note" style="font-size:14px">Your answer: <b>${esc(row.r==null?'—':row.r)}</b> · Current result: <b>${esc(row.res)}</b></div>
       <label class="fld"><b>Correct answer</b><input id="skAns" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${esc(curK)}" placeholder="e.g. B, A,C, 2.4 to 2.6, True, False, or MTA"></label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <label class="fld"><b>Type</b><select id="skType" style="width:100%;height:42px;font-size:15px;padding:0 8px;border:1px solid #bbb;border-radius:4px"><option value="MCQ"${row.t==='MCQ'?' selected':''}>MCQ</option><option value="MSQ"${row.t==='MSQ'?' selected':''}>MSQ</option><option value="NAT"${row.t==='NAT'?' selected':''}>NAT</option><option value="TF"${row.t==='TF'?' selected':''}>True/False</option></select></label>
+        <label class="fld"><b>Type</b><select id="skType" style="width:100%;height:42px;font-size:15px;padding:0 8px;border:1px solid #bbb;border-radius:4px"><option value="MCQ"${row.t==='MCQ'?' selected':''}>MCQ</option><option value="MSQ"${row.t==='MSQ'?' selected':''}>MSQ</option><option value="NAT"${row.t==='NAT'?' selected':''}>NAT</option>${(curR.rows||[]).some(x=>x.t==='TF')||row.t==='TF'?`<option value="TF"${row.t==='TF'?' selected':''}>True/False</option>`:''}</select></label>
         <label class="fld"><b>Marks</b><input id="skMarks" type="number" min="0.5" step="0.5" style="width:100%;height:42px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" value="${row.m}"></label>
       </div>
       <p class="note" style="margin:0">Leave answer blank to clear the key for Q.${row.n}. Total score updates immediately.</p>
@@ -3394,7 +3536,7 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
           const lblCol=34; // clean bold (A) / (B) / (C) / (D) column width
           const stemWCap=CW-4;
           const optWCap=CW-lblCol-4;
-          const sliceGap=3,stemToOptsGap=22,optRowGap=14;
+          const sliceGap=3,stemToOptsGap=36,optRowGap=22;
 
           const stemSumH=stemSlices.reduce((a,sl)=>a+sl.hPt,0)+sliceGap*(stemSlices.length-1);
           const optSumHs=optSliceLists.map(ls=>ls.length?(ls.reduce((a,sl)=>a+sl.hPt,0)+sliceGap*(ls.length-1)):18);
@@ -3652,7 +3794,7 @@ async function exportPDF(btn){
           if(stemImg&&stemImg.hPt>=6){
             const optImgs=[];
             for(let i=0;i<4;i++)optImgs.push(await renderRegionForExport(ctx.pdf,q.opts[i],CW-34));
-            const lblCol=34,stemToOptsGap=22,optRowGap=14;
+            const lblCol=34,stemToOptsGap=36,optRowGap=22;
             const stemNatW=stemImg.wPt,optMaxW=Math.max(...optImgs.map(im=>im?im.wPt:1),1);
             const fitW=Math.min((CW-4)/Math.max(1,stemNatW),(CW-lblCol-4)/optMaxW,1.25);
             const optNatHs=optImgs.map(im=>im?im.hPt:18);
@@ -3808,7 +3950,7 @@ $('#bUseful').onclick=()=>openMod('Useful Data',`<div style="font-size:16px;line
  ['Sₙ','group of all permutations of {1, 2, …, n}'],['ℤₙ','group of all congruence classes of integers modulo n'],['ln','natural logarithm (to the base e)'],['|x|','absolute value of x'],
  ['y′, y″','first and second derivatives of y with respect to x']
 ].map(([a,b])=>`<tr><td style="font:20px 'Times New Roman',serif;padding-right:24px">${a}</td><td style="white-space:normal">${b}</td></tr>`).join('')}</table></div>`);
-$('#iLayout').onchange=()=>{if(!S.pdf)return;buildAll();setMsg('#mPaper',paperSummary(),'ok')};
+$('#iLayout').onchange=()=>{if(!S.pdf)return;buildAll();cache.clear();setMsg('#mPaper',paperSummary(),'ok')};
 $('#bInstr').onclick=instructions;$('#etab').onclick=instructions;$('#bPaper').onclick=paperView;
 $('#bCalc').onclick=()=>$('#calc').classList.toggle('hide');$('#calcX').onclick=()=>$('#calc').classList.add('hide');
 $('#cKeys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)calcPress(b.dataset.c)});
@@ -3847,13 +3989,34 @@ $('#bUseKey').onclick=()=>{try{const {key,meta}=keyFromJSON(JSON.parse($('#tKey'
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){openMod('Copy this',`<textarea style="min-height:300px">${esc(t)}</textarea>`)}}
 $('#bCopyKey').onclick=e=>copyText($('#tKeyOut').value,e.target);
 setExamMode();
-$('#bStart').onclick=()=>{goFS();
+function launchExamNow(){
+  goFS();
   S.name='Candidate';
   S.dur=Math.max(1,+$('#iDur').value||180);
   S.title=$('#iTitle').value.trim()||titleFromPaperName(S.paperName)||'Mock Exam';
   S.exam=inferExam(S.title,S.paperName,'unified');
   applyExamModeGrouping();
   S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');enterExam();
+}
+$('#bStart').onclick=()=>{
+  applyExamModeGrouping();
+  updateLoadBanner();
+  const st=getLoadIssues();
+  if(st.hasIssue){
+    const parts=[];
+    if(st.gapQs.length)parts.push(`<li><b>Missing from question paper (${st.gapQs.length}):</b> ${esc(fmtQList(st.gapQs))}</li>`);
+    if(st.unmatchedKeys.length)parts.push(`<li><b>In answer key but not found in paper (${st.unmatchedKeys.length}):</b> ${esc(fmtQList(st.unmatchedKeys))}</li>`);
+    if(st.missingKeys.length)parts.push(`<li><b>Missing from answer key (${st.missingKeys.length}):</b> ${esc(fmtQList(st.missingKeys))}</li>`);
+    openMod('Check before starting',
+      `<div style="font-size:15px;line-height:1.5">
+        <p style="margin-top:0">Detected <b>${st.qCount}</b> question${st.qCount===1?'':'s'}${st.kCount?` and <b>${st.kCount}</b> answer key entries`:''}, with the following mismatch:</p>
+        <ul style="margin:8px 0 12px;padding-left:20px;display:grid;gap:6px">${parts.join('')}</ul>
+        <p class="note" style="margin:0;font-size:13.5px">Tip: Try changing <b>Paper layout</b> on the setup screen (<i>One question per page</i> ↔ <i>Several questions per page</i>) before starting so all questions load completely.</p>
+      </div>`,
+      [['Go back & fix','',closeMod],['Start anyway','pri',()=>{closeMod();launchExamNow()}]]);
+    return;
+  }
+  launchExamNow();
 };
 $('#bResume').onclick=()=>{const st=LS.get('jamsim_state');if(!st)return;Object.assign(S,{name:'Candidate',exam:st.exam||inferExam(st.title,st.paperName,'unified'),title:st.title||titleFromPaperName(st.paperName)||'Mock Exam',dur:st.dur||180,timeLeft:st.timeLeft,resp:st.resp||{},st:st.st||{},cur:st.cur||0,tq:st.tq||{},zoom:st.zoom||1,viol:st.viol||0,submitted:!!st.submitted,resultId:st.resultId||0,resultAt:st.resultAt||st.resultId||0});
   setExamMode();
@@ -3914,7 +4077,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.6';
+const APP_VERSION='1.9.7';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
