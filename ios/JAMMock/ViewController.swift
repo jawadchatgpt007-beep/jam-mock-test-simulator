@@ -64,6 +64,10 @@ private final class LocalAppSchemeHandler: NSObject, WKURLSchemeHandler {
                 of: "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
                 with: "./vendor/jspdf.plugin.autotable.min.js"
             )
+            html = html.replacingOccurrences(
+                of: "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js",
+                with: "./vendor/pdf-lib.min.js"
+            )
             if let rewritten = html.data(using: .utf8) {
                 data = rewritten
             }

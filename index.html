@@ -217,11 +217,13 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .stem{padding:8px 10px 8px 16px}
 .stem canvas,.oc canvas,.whole canvas{display:block;height:auto;max-width:none}
 .opts{padding:2px 0 10px}
-.opt{display:flex;align-items:flex-start;gap:0;padding:8px 10px 8px 22px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.opt .rb{width:36px;flex:none;padding-top:9px;display:flex}
-.opt input{width:16px;height:16px;margin:0;accent-color:#1a73c9;pointer-events:none}
-.opt .oc{flex:1}
-.opt .ltr{font:25px "Times New Roman",serif;line-height:30px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 20px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:46px}
+.opt .rb{flex:none;padding-top:0;display:inline-flex;align-items:center;gap:9px}
+.opt input{width:18px;height:18px;margin:0;accent-color:#1a73c9;pointer-events:none;flex:none}
+.opt .opt-ltr{font:700 20px/1 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;min-width:18px;text-align:center;flex:none}
+.opt .oc{flex:1;min-width:0;display:flex;align-items:center}
+.opt .oc canvas{display:block;height:auto}
+.opt .ltr{font:26px "Times New Roman",serif;line-height:30px}
 .opt:active{background:#f3f8fd}
 .whole{padding:8px 10px 8px 16px}
 .loading{padding:40px;color:#888;font-size:16px}
@@ -1221,7 +1223,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.3</footer>
+<footer>Version : 1.9.4</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1611,7 +1613,7 @@ function setExamMode(mode){
   }else{
     if(ex){ex.disabled=false}
     if(dur){dur.disabled=false}
-    if(note)note.innerHTML='<b>Non-JAM mixed mode:</b> auto-categorizes from answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b>. Questions stay 100% unchanged.';
+    if(note)note.innerHTML='<b>Non-JAM mixed mode:</b> auto-categorizes from answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b>. Marks: <b>MCQ +2 / −2/3</b> · <b>MSQ +2 / 0</b> · <b>NAT +2 / 0</b>. Questions stay 100% unchanged.';
   }
   applyExamModeGrouping();
   if(S.pdf&&S.Q.length)setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
@@ -1624,7 +1626,8 @@ function qType(q){
 }
 function qMarks(q){
   if(S.examMode==='jam')return S.marks[q.n]||defMarks(q.n);
-  const k=S.key[q.n];return (k&&k.marks)||S.marks[q.n]||defMarks(q.n);
+  // Non-JAM mixed mode: questions may be out of order; all MCQ/MSQ/NAT/TF carry 2 marks (MCQ -2/3, others 0)
+  return 2;
 }
 function negStr(q){if(qType(q)!=='MCQ')return '0';const m=qMarks(q);return m===1?'1/3':m===2?'2/3':(m/3).toFixed(2)}
 function negVal(q){return qType(q)==='MCQ'?qMarks(q)/3:0}
@@ -1775,8 +1778,8 @@ async function renderRegion(reg,s){
 function curScale(){
   const aw=Math.max(200,$('#qarea').clientWidth-60);
   const fit=aw/Math.max(100,S.colW||(S.X2-S.X1));
-  const byFont=S.fontPt?25/S.fontPt:2.3;   /* question text ≈ 25px */
-  return Math.max(0.4,Math.min(fit,byFont,3))*S.zoom;
+  const byFont=S.fontPt?29/S.fontPt:2.65;   /* question text ≈ 29px — slightly larger & easier to read */
+  return Math.max(0.4,Math.min(fit,byFont,3.25))*S.zoom;
 }
 async function qCanvases(q,s){
   const ck=q.n+'@'+s.toFixed(3)+'@'+qType(q);
@@ -1836,8 +1839,8 @@ async function drawQ(keep){
     const st=document.createElement('div');st.className='stem';if(r.stem)st.appendChild(r.stem);box.appendChild(st);
     const op=document.createElement('div');op.className='opts';
     'ABCD'.split('').forEach((l,k)=>{const d=document.createElement('div');d.className='opt';d.dataset.l=l;
-      d.innerHTML=`<span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"></span><div class="oc"></div>`;
-      if(r.opts[k])d.querySelector('.oc').appendChild(r.opts[k]);else d.querySelector('.oc').innerHTML=`<span class="ltr">(${l})</span>`;
+      d.innerHTML=`<span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"><span class="opt-ltr">${l}</span></span><div class="oc"></div>`;
+      if(r.opts[k])d.querySelector('.oc').appendChild(r.opts[k]);
       op.appendChild(d)});
     box.appendChild(op);
   }else{
@@ -1848,7 +1851,7 @@ async function drawQ(keep){
       tf.innerHTML=`<button type="button" class="tf-opt" data-l="TRUE" aria-label="True">True</button><button type="button" class="tf-opt" data-l="FALSE" aria-label="False">False</button>`;
       box.appendChild(tf);
     }else{const op=document.createElement('div');op.className='opts';
-      op.innerHTML='ABCD'.split('').map(l=>`<div class="opt" data-l="${l}"><span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1"></span><div class="oc"><span class="ltr">(${l})</span></div></div>`).join('');
+      op.innerHTML='ABCD'.split('').map(l=>`<div class="opt" data-l="${l}"><span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"><span class="opt-ltr">${l}</span></span><div class="oc"></div></div>`).join('');
       box.appendChild(op)}
   }
   syncSel();if(keep)qa.scrollTop=st0;
@@ -2123,7 +2126,8 @@ function rescoreR(R,keyObj){
   const haveKey=Object.keys(K).length>0;
   const rows=(R.rows||[]).map(o=>{
     const k=K[o.n];
-    const t=normType(k&&k.type)||o.t,m=(k&&k.marks)||o.m;
+    const isNonJam=(R.examMode||'jam')==='nonjam';
+    const t=normType(k&&k.type)||o.t,m=isNonJam?2:((k&&k.marks)||o.m);
     const sel=Array.isArray(o.sel)?o.sel:(o.r==null?[]:String(o.r).split(',').map(x=>x.trim()).filter(Boolean));
     let got=0,res='na';
     if(!k||!k.ans)res=o.r!=null?'nokey':'na';
@@ -2958,7 +2962,7 @@ function jumpToSkipped(){
 }
 async function getReviewContext(R){
   if(S.pdf&&(S.paperId===R.paperId||(!R.paperId&&S.paperName===R.paper))){
-    return {pdf:S.pdf,Q:S.Q,X1:S.X1,X2:S.X2,pageMode:S.pageMode};
+    return {pdf:S.pdf,bytes:S.bytes||null,Q:S.Q,X1:S.X1,X2:S.X2,pageMode:S.pageMode};
   }
   if(!R.paperId||!PDFJS)return null;
   if(revPdfCache.has(R.paperId))return revPdfCache.get(R.paperId);
@@ -2976,7 +2980,7 @@ async function getReviewContext(R){
       for(const L of pl.lines){L.p=p;L.gi=S.all.length;S.all.push(L)}
     }
     buildAll();
-    const ctx={pdf:S.pdf,Q:S.Q,X1:S.X1,X2:S.X2,pageMode:S.pageMode};
+    const ctx={pdf:S.pdf,bytes:bytes||null,Q:S.Q,X1:S.X1,X2:S.X2,pageMode:S.pageMode};
     revPdfCache.set(R.paperId,ctx);
     return ctx;
   }catch(e){
@@ -3080,19 +3084,18 @@ async function reviewQ(n){
   }
 }
 
-/* ---------------- result PDF (clean light design) ---------------- */
+/* ---------------- result PDF (100% lossless vector via pdf-lib + high-DPI PNG fallback) ---------------- */
 const PDFLIB=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
-function loadScript(u){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('could not load '+u));document.head.appendChild(sc)})}
-async function canvasToJpegData(cv,q=0.86){
-  return cv.toDataURL('image/jpeg',q);
-}
+const VECTORLIB='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+function loadScript(u){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${u}"]`)){res();return}const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('could not load '+u));document.head.appendChild(sc)})}
+async function canvasToPngData(cv){return cv.toDataURL('image/png')}
 async function renderRegionForExport(pdfDoc,reg,maxWpt){
   if(!reg||!reg.segs||!reg.segs.length)return null;
   const w=Math.max(1,reg.xr-reg.xl);
   const H=reg.segs.reduce((a,g)=>a+(g.y2-g.y1),0);
-  // Crisp ~180 DPI equivalent on A4 without bloating canvas memory on mobile/iPad
-  let k=Math.min(2.2,Math.max(1.2,(maxWpt*1.85)/w));
-  if(w*k*H*k>8e6)k=Math.sqrt(8e6/(w*H));
+  // Lossless high-DPI PNG fallback (~300 DPI equivalent)
+  let k=Math.min(4.0,Math.max(2.5,(maxWpt*3.2)/w));
+  if(w*k*H*k>16e6)k=Math.sqrt(16e6/(w*H));
   const parts=[];
   for(const g of reg.segs){
     const page=await pdfDoc.getPage(g.p);
@@ -3115,20 +3118,378 @@ async function renderRegionForExport(pdfDoc,reg,maxWpt){
   const c=out.getContext('2d');
   c.fillStyle='#ffffff';c.fillRect(0,0,W,HH);
   let y=0;for(const p of parts){c.drawImage(p,0,y);y+=p.height+gap}
-  return {cv:out,wPt:W/k,hPt:HH/k,data:await canvasToJpegData(out,0.86)};
+  return {cv:out,wPt:W/k,hPt:HH/k,data:await canvasToPngData(out)};
 }
+
+/* Measure exact tight ink bounds of a region using a scratch canvas (never embedded in PDF) */
+async function measureTightPdfSlices(pdfJsDoc,srcPdfDoc,reg){
+  if(!reg||!reg.segs||!reg.segs.length)return [];
+  const slices=[];
+  const pad=2.5;
+  for(const g of reg.segs){
+    const pg=await pdfJsDoc.getPage(g.p);
+    const srcPage=srcPdfDoc.getPage(g.p-1);
+    const rot=((srcPage.getRotation()&&srcPage.getRotation().angle)||0)%360;
+    if(rot!==0)throw new Error('rotated-page');
+    const vp=pg.getViewport({scale:1});
+    const w=Math.max(1,reg.xr-reg.xl);
+    const h=Math.max(1,g.y2-g.y1);
+    // Render low-res mask purely to find tight top/bottom/left/right ink coordinates
+    const ms=1.2;
+    const cw=Math.max(1,Math.ceil(w*ms)),ch=Math.max(1,Math.ceil(h*ms));
+    const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+    const cx=cv.getContext('2d',{willReadFrequently:true});
+    cx.fillStyle='#ffffff';cx.fillRect(0,0,cw,ch);
+    const vpMask=pg.getViewport({scale:ms,offsetX:-reg.xl*ms,offsetY:-g.y1*ms});
+    await pg.render({canvasContext:cx,viewport:vpMask}).promise;
+    const data=cx.getImageData(0,0,cw,ch).data;
+    let x0=cw,x1=-1,y0=ch,y1=-1;
+    for(let y=0;y<ch;y++){
+      const row=y*cw*4;
+      for(let x=0;x<cw;x++){
+        const i=row+x*4;
+        if(data[i]<246||data[i+1]<246||data[i+2]<246){
+          if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+        }
+      }
+    }
+    if(y1<0)continue;
+    const vx0=Math.max(reg.xl,reg.tl?(reg.xl+x0/ms-pad):reg.xl);
+    const vx1=Math.min(reg.xr,reg.xl+(x1+1)/ms+pad);
+    const vy0=Math.max(g.y1,g.y1+y0/ms-pad);
+    const vy1=Math.min(g.y2,g.y1+(y1+1)/ms+pad);
+    const p1=vp.convertToPdfPoint(vx0,vy0);
+    const p2=vp.convertToPdfPoint(vx1,vy1);
+    const mb=srcPage.getMediaBox();
+    const left=Math.max(mb.x,Math.min(p1[0],p2[0]));
+    const right=Math.min(mb.x+mb.width,Math.max(p1[0],p2[0]));
+    const bottom=Math.max(mb.y,Math.min(p1[1],p2[1]));
+    const top=Math.min(mb.y+mb.height,Math.max(p1[1],p2[1]));
+    if(right-left<1||top-bottom<1)continue;
+    slices.push({p:g.p,box:{left,bottom,right,top},wPt:right-left,hPt:top-bottom});
+  }
+  return slices;
+}
+
+function wrapTextLines(font,size,text,maxW){
+  const words=String(text||'').split(/\s+/).filter(Boolean);
+  if(!words.length)return [''];
+  const lines=[];let cur=words[0];
+  for(let i=1;i<words.length;i++){
+    const next=cur+' '+words[i];
+    if(font.widthOfTextAtSize(next,size)<=maxW)cur=next;
+    else{lines.push(cur);cur=words[i]}
+  }
+  lines.push(cur);
+  return lines;
+}
+
+async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
+  if(!window.PDFLib)await loadScript(VECTORLIB);
+  const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
+  const srcBytes=ctx.bytes instanceof Uint8Array?ctx.bytes:new Uint8Array(ctx.bytes);
+  const srcDoc=await PDFDocument.load(srcBytes,{ignoreEncryption:false});
+  const outDoc=await PDFDocument.create();
+  const fReg=await outDoc.embedFont(StandardFonts.Helvetica);
+  const fBold=await outDoc.embedFont(StandardFonts.HelveticaBold);
+
+  const A=t=>String(t==null?'':t).replace(/—/g,'-').replace(/–/g,'-').replace(/·/g,'|').replace(/✓/g,'OK').replace(/✗/g,'X').replace(/−/g,'-').replace(/[^\x20-\x7E]/g,'');
+  const C=(r,g,b)=>rgb(r/255,g/255,b/255);
+  const ink=C(15,27,51),muted=C(95,111,134),accent=C(31,95,191),line=C(220,227,236),surf=C(244,247,250),white=C(255,255,255);
+  const okC=C(21,128,61),okBg=C(236,253,245),okBd=C(134,239,172);
+  const badC=C(220,38,38),badBg=C(254,242,242),badBd=C(252,165,165);
+  const warnC=C(180,83,9),warnBg=C(255,251,235),warnBd=C(253,230,138);
+  const attC=C(29,78,216),attBg=C(239,246,255),attBd=C(147,197,253);
+  const skipC=C(71,85,105),skipBg=C(241,245,249),skipBd=C(203,213,225);
+
+  const W=595.28,H=841.89,M=36,CW=W-M*2;
+  const ty=(topY,h=0)=>H-topY-h;
+  const rect=(pg,x,topY,w,h,fill,border,bw=0.8)=>{
+    const o={x,y:ty(topY,h),width:w,height:h};
+    if(fill)o.color=fill;
+    if(border){o.borderColor=border;o.borderWidth=bw}
+    pg.drawRectangle(o);
+  };
+  const hline=(pg,x1,x2,topY,col,bw=0.6)=>{
+    pg.drawLine({start:{x:x1,y:ty(topY)},end:{x:x2,y:ty(topY)},thickness:bw,color:col});
+  };
+  const txt=(pg,str,x,baselineTopY,size,font,col,opts={})=>{
+    const s=A(str);let dx=x;
+    if(opts.align==='right')dx=x-font.widthOfTextAtSize(s,size);
+    else if(opts.align==='center')dx=x-font.widthOfTextAtSize(s,size)/2;
+    pg.drawText(s,{x:dx,y:H-baselineTopY,size,font,color:col});
+  };
+  const drawTable=(pg,topY,cols,head,body)=>{
+    const headH=24,rowH=26,n=cols.length;
+    const colW=cols.map(f=>f*CW);
+    let y=topY;
+    rect(pg,M,y,CW,headH,surf,line,0.6);
+    let cx=M;
+    for(let i=0;i<n;i++){
+      txt(pg,head[i],cx+colW[i]/2,y+15,8.3,fReg,muted,{align:'center'});
+      if(i>0)pg.drawLine({start:{x:cx,y:ty(y)},end:{x:cx,y:ty(y,headH)},thickness:0.5,color:line});
+      cx+=colW[i];
+    }
+    y+=headH;
+    for(const r of body){
+      rect(pg,M,y,CW,rowH,white,line,0.6);
+      cx=M;
+      for(let i=0;i<n;i++){
+        txt(pg,r[i],cx+colW[i]/2,y+16.5,9.5,i===0&&n<=5?fBold:fBold,ink,{align:'center'});
+        if(i>0)pg.drawLine({start:{x:cx,y:ty(y)},end:{x:cx,y:ty(y,rowH)},thickness:0.5,color:line});
+        cx+=colW[i];
+      }
+      y+=rowH;
+    }
+    return y;
+  };
+
+  const {tot,max,ok,bad,att,unatt,neg,gain}=sumR(R);
+  const exLabel=R.exam||inferExam(R.title,R.paper);
+  const acc=att?Math.round(ok/att*100)+'%':'-';
+  const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
+
+  /* ---- Page 1: Executive Summary Cover ---- */
+  const p1=outDoc.addPage([W,H]);
+  rect(p1,M,36,38,4,accent,null);
+  txt(p1,exLabel.toUpperCase(),M,58,9.5,fBold,accent);
+  txt(p1,R.title,M,80,20,fBold,ink);
+  txt(p1,`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`,M,98,9.5,fReg,muted);
+  hline(p1,M,W-M,112,line,1);
+
+  let sy;
+  if(haveKey){
+    sy=drawTable(p1,126,[0.15,0.12,0.10,0.10,0.11,0.12,0.12,0.18],
+      ['Score','Accuracy','Correct','Wrong','Skipped','Gained','Negative','Total time'],
+      [[`${r2(tot)} / ${max}`,acc,String(ok),String(bad),String(unatt),`+${r2(gain)}`,`-${r2(neg)}`,fmtDur(R.used||0)]]);
+  }else{
+    sy=drawTable(p1,126,[0.20,0.18,0.14,0.14,0.16,0.18],
+      ['Status','Max marks','Attempted','Skipped','Questions','Total time'],
+      [['Pending',String(max),String(att),String(unatt),String(rows.length),fmtDur(R.used||0)]]);
+  }
+  sy+=18;
+  if(!haveKey){
+    rect(p1,M,sy,CW,28,warnBg,warnBd,0.75);
+    txt(p1,'Add an answer key to calculate your score and accuracy.',M+12,sy+17.5,9.5,fReg,warnC);
+    sy+=42;
+  }
+  txt(p1,'Section performance',M,sy+10,11.5,fBold,ink);
+  const secsR=[...new Set(rows.map(e=>e.sec))].sort();
+  const sBody=secsR.map(s=>{
+    const es=rows.filter(x=>x.sec===s);const sa=es.filter(x=>x.r!=null).length;
+    if(haveKey)return [`Sec ${s} | ${typeDisp(es[0].t)}`,`${sa} / ${es.length}`,String(es.filter(x=>x.res==='ok'||x.res==='mta').length),String(es.filter(x=>x.res==='bad').length),`${r2(es.reduce((a,x)=>a+x.got,0))} / ${es.reduce((a,x)=>a+x.m,0)}`];
+    return [`Sec ${s} | ${typeDisp(es[0].t)}`,String(es.length),String(sa),String(es.length-sa)];
+  });
+  sy=haveKey
+    ? drawTable(p1,sy+18,[0.30,0.17,0.16,0.16,0.21],['Section','Attempted','Correct','Wrong','Net marks'],sBody)
+    : drawTable(p1,sy+18,[0.40,0.20,0.20,0.20],['Section','Total','Attempted','Skipped'],sBody);
+  sy+=22;
+  rect(p1,M,sy,CW,46,surf,line,0.75);
+  txt(p1,'Question-by-Question Review Booklet (Lossless Vector Quality)',M+14,sy+18,9.8,fBold,ink);
+  txt(p1,`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one per page, embedded directly from your original PDF for 100% clarity at any zoom.`,M+14,sy+33,8.5,fReg,muted);
+
+  const embedSliceCache=new Map();
+  const getEmbedded=async sl=>{
+    const key=`${sl.p}:${sl.box.left.toFixed(1)}:${sl.box.bottom.toFixed(1)}:${sl.box.right.toFixed(1)}:${sl.box.top.toFixed(1)}`;
+    if(embedSliceCache.has(key))return embedSliceCache.get(key);
+    const sp=srcDoc.getPage(sl.p-1);
+    const emb=await outDoc.embedPage(sp,sl.box);
+    embedSliceCache.set(key,emb);
+    return emb;
+  };
+
+  /* ---- Pages 2..N: STRICTLY ONE QUESTION PER PAGE, 100% ORIGINAL VECTOR CLARITY ---- */
+  for(let qi=0;qi<rows.length;qi++){
+    const e=rows[qi];
+    setStatus(`Building crisp PDF (${qi+1}/${rows.length})…`);
+    const pg=outDoc.addPage([W,H]);
+
+    let stTxt='SKIPPED',stFg=skipC,stBg=skipBg,stBd=skipBd;
+    if(e.r!=null){
+      if(!haveKey){stTxt='ATTEMPTED';stFg=attC;stBg=attBg;stBd=attBd}
+      else if(e.res==='ok'){stTxt='CORRECT';stFg=okC;stBg=okBg;stBd=okBd}
+      else if(e.res==='mta'){stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd}
+      else if(e.res==='bad'){stTxt='WRONG';stFg=badC;stBg=badBg;stBd=badBd}
+      else{stTxt='NO KEY';stFg=warnC;stBg=warnBg;stBd=warnBd}
+    }else if(haveKey&&e.res==='mta'){
+      stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd;
+    }
+
+    // Header bar: Left = Q#, Sec|Type, Status + marks | Right ONLY = Time spent
+    rect(pg,M,28,CW,52,C(248,250,252),line,0.8);
+    const qLabel=`Question ${e.n}`;
+    txt(pg,qLabel,M+14,50,15,fBold,ink);
+    const qLw=fBold.widthOfTextAtSize(A(qLabel),15);
+    const metaTxt=A(`Sec ${e.sec} | ${typeDisp(e.t)}`);
+    const mw=fReg.widthOfTextAtSize(metaTxt,8.2)+14;
+    rect(pg,M+22+qLw,37,mw,17,white,line,0.65);
+    txt(pg,metaTxt,M+29+qLw,48.5,8.2,fReg,muted);
+
+    const sw=fBold.widthOfTextAtSize(stTxt,8)+16;
+    rect(pg,M+14,58,sw,15,stBg,stBd,0.7);
+    txt(pg,stTxt,M+22,68.5,8,fBold,stFg);
+    const mkLine=(haveKey&&e.res!=='nokey')?`${f2(e.got)} / ${e.m} mark${e.m===1?'':'s'}`:`Max ${e.m} mark${e.m===1?'':'s'}`;
+    txt(pg,mkLine,M+24+sw,68.5,8.5,fReg,muted);
+
+    // RIGHT SIDE ONLY: Time spent
+    txt(pg,'TIME SPENT',W-M-14,45,7.8,fReg,muted,{align:'right'});
+    txt(pg,fmtDur(e.time||0),W-M-14,63,13,fBold,ink,{align:'right'});
+
+    // Answer comparison row
+    const gap=12,bw=(CW-gap)/2,by=92,bh=46;
+    const pickTxt=A(e.r==null?'Skipped':e.r);
+    const corTxt=A(haveKey?(e.k||'-'):'No key loaded');
+    const pickBg=(e.res==='ok'||e.res==='mta')?okBg:e.res==='bad'?badBg:skipBg;
+    const pickBd=(e.res==='ok'||e.res==='mta')?okBd:e.res==='bad'?badBd:skipBd;
+    const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:skipC;
+
+    rect(pg,M,by,bw,bh,pickBg,pickBd,0.8);
+    txt(pg,'OPTION YOU PICKED',M+12,by+15,7.8,fReg,muted);
+    txt(pg,pickTxt,M+12,by+34,12.5,fBold,pickFg);
+
+    rect(pg,M+bw+gap,by,bw,bh,haveKey?okBg:surf,haveKey?okBd:line,0.8);
+    txt(pg,'CORRECT OPTION',M+bw+gap+12,by+15,7.8,fReg,muted);
+    txt(pg,corTxt,M+bw+gap+12,by+34,12.5,fBold,haveKey?okC:muted);
+
+    // Question content area: CLEAN WHITE, NO OPTION BOXES, NO RED/GREEN ON OPTIONS, ALWAYS A B C D
+    let y=by+bh+22;
+    const maxY=H-42;
+    const availH=Math.max(120,maxY-y);
+    const q=ctx.Q?ctx.Q.find(x=>x.n===e.n):null;
+
+    if(q){
+      const hasSplitOpts=!ctx.pageMode&&q.opts&&e.t!=='NAT'&&e.t!=='TF'&&q.stem;
+      let drewSplit=false;
+
+      if(hasSplitOpts){
+        const stemSlices=await measureTightPdfSlices(ctx.pdf,srcDoc,q.stem);
+        if(stemSlices.length){
+          const optSliceLists=[];
+          for(let i=0;i<4;i++)optSliceLists.push(await measureTightPdfSlices(ctx.pdf,srcDoc,q.opts[i]));
+          const stemMaxW=Math.max(...stemSlices.map(sl=>sl.wPt),1);
+          const optMaxW=Math.max(...optSliceLists.flatMap(ls=>ls.map(sl=>sl.wPt)),1);
+          const lblCol=28; // clean bold A / B / C / D column width
+          const stemWCap=CW-4;
+          const optWCap=CW-lblCol-4;
+          const sliceGap=3,stemToOptsGap=22,optRowGap=14;
+
+          const stemSumH=stemSlices.reduce((a,sl)=>a+sl.hPt,0)+sliceGap*(stemSlices.length-1);
+          const optSumHs=optSliceLists.map(ls=>ls.length?(ls.reduce((a,sl)=>a+sl.hPt,0)+sliceGap*(ls.length-1)):18);
+          const natTotalH=stemSumH+stemToOptsGap+optSumHs.reduce((a,b)=>a+b,0)+optRowGap*3;
+
+          // Slightly enlarged crisp scale when page space allows; never overflows 1 page
+          const fitW=Math.min(stemWCap/stemMaxW,optWCap/optMaxW,1.25);
+          const fitH=(availH-stemToOptsGap-optRowGap*3)/Math.max(1,natTotalH-stemToOptsGap-optRowGap*3);
+          const sc=Math.max(0.32,Math.min(fitW,fitH));
+
+          // Draw vector stem directly on clean white
+          for(const sl of stemSlices){
+            const emb=await getEmbedded(sl);
+            const dw=sl.wPt*sc,dh=sl.hPt*sc;
+            pg.drawPage(emb,{x:M+2,y:ty(y,dh),width:dw,height:dh});
+            y+=dh+sliceGap*sc;
+          }
+          // Subtle light hairline between stem and options
+          y+=Math.max(8,stemToOptsGap*0.42);
+          hline(pg,M,W-M,y,C(232,236,242),0.6);
+          y+=Math.max(10,stemToOptsGap*0.58);
+
+          // Draw options A B C D — NO box, NO red/green shading, ALWAYS plain bold A B C D
+          const ltrSize=Math.max(10,Math.min(13.5,11.5*sc));
+          for(let i=0;i<4;i++){
+            const l='ABCD'[i];
+            const ls=optSliceLists[i];
+            const rowStart=y;
+            let rowH=16;
+            if(ls.length){
+              rowH=0;
+              for(let j=0;j<ls.length;j++){
+                const sl=ls[j];
+                const emb=await getEmbedded(sl);
+                const dw=sl.wPt*sc,dh=sl.hPt*sc;
+                pg.drawPage(emb,{x:M+lblCol,y:ty(y,dh),width:dw,height:dh});
+                y+=dh+(j<ls.length-1?sliceGap*sc:0);
+                rowH+=dh+(j<ls.length-1?sliceGap*sc:0);
+              }
+            }else{
+              y+=rowH;
+            }
+            // Place A, B, C, D at exact vertical midline of the option
+            txt(pg,l,M+4,rowStart+rowH/2+ltrSize*0.34,ltrSize,fBold,ink);
+            y+=optRowGap*Math.min(1.1,Math.max(0.65,sc));
+          }
+          drewSplit=true;
+        }
+      }
+
+      if(!drewSplit&&q.whole){
+        const wholeSlices=await measureTightPdfSlices(ctx.pdf,srcDoc,q.whole);
+        if(wholeSlices.length){
+          const maxW=Math.max(...wholeSlices.map(sl=>sl.wPt),1);
+          const sumH=wholeSlices.reduce((a,sl)=>a+sl.hPt,0)+4*(wholeSlices.length-1);
+          const sc=Math.max(0.32,Math.min((CW-4)/maxW,availH/Math.max(1,sumH),1.25));
+          for(const sl of wholeSlices){
+            const emb=await getEmbedded(sl);
+            const dw=sl.wPt*sc,dh=sl.hPt*sc;
+            pg.drawPage(emb,{x:M+2,y:ty(y,dh),width:dw,height:dh});
+            y+=dh+4*sc;
+          }
+        }
+      }
+    }else{
+      rect(pg,M,y,CW,90,surf,line,0.7);
+      txt(pg,'Original question content unavailable',W/2,y+38,10.5,fBold,ink,{align:'center'});
+      txt(pg,`Reload "${R.paper||'the question paper PDF'}" to embed the original vector question.`,W/2,y+56,8.8,fReg,muted,{align:'center'});
+    }
+  }
+
+  // Footer on every page
+  const allPages=outDoc.getPages();
+  const n=allPages.length;
+  for(let i=0;i<n;i++){
+    const pg=allPages[i];
+    hline(pg,M,W-M,H-28,line,0.5);
+    txt(pg,`${exLabel} | ${R.title}`,M,H-15,8,fReg,muted);
+    txt(pg,`Page ${i+1} of ${n}`,W-M,H-15,8,fReg,muted,{align:'right'});
+  }
+
+  const bytes=await outDoc.save();
+  const d=new Date(R.at),pad=x=>String(x).padStart(2,'0');
+  const fn=(A(R.title).replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,' ')||'JAM')+` result ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
+  const blob=new Blob([bytes],{type:'application/pdf'});
+  const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+  return n;
+}
+
 async function exportPDF(btn){
   const R=curR;if(!R)return;
   const old=btn?btn.innerHTML:'';
   const setStatus=t=>{if(btn){btn.disabled=true;btn.textContent=t}};
   setStatus('Generating PDF…');
   try{
+    const rows=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
+    const haveKey=!!R.haveKey;
+    let ctx=null;
+    try{ctx=await getReviewContext(R)}catch(e){ctx=null}
+
+    // Primary path: 100% lossless vector PDF embedding via pdf-lib (crystal clear at ANY zoom!)
+    if(ctx&&ctx.bytes&&ctx.pdf){
+      try{
+        const pages=await exportPDFVector(R,ctx,rows,haveKey,setStatus);
+        showRToast(`Vector PDF downloaded (${pages} pages)`);
+        return;
+      }catch(vecErr){
+        console.warn('Vector PDF export fallback to high-DPI PNG:',vecErr);
+      }
+    }
+
+    // Fallback path: crisp lossless high-DPI PNG via jsPDF (NO option boxes, NO red/green on options, ALWAYS A B C D)
     if(!window.jspdf){for(const u of PDFLIB)await loadScript(u)}
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'pt',format:'a4'});
-    const A=t=>String(t==null?'':t).replace(/—/g,'-').replace(/–/g,'-').replace(/·/g,'|').replace(/✓/g,'OK').replace(/✗/g,'X').replace(/[^\x20-\x7E]/g,'');
-    const rows=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
-    const haveKey=!!R.haveKey;
+    const A=t=>String(t==null?'':t).replace(/—/g,'-').replace(/–/g,'-').replace(/·/g,'|').replace(/✓/g,'OK').replace(/✗/g,'X').replace(/−/g,'-').replace(/[^\x20-\x7E]/g,'');
     const {tot,max,ok,bad,att,unatt,neg,gain}=sumR(R);
     const W=doc.internal.pageSize.getWidth();
     const H=doc.internal.pageSize.getHeight();
@@ -3143,7 +3504,6 @@ async function exportPDF(btn){
     const acc=att?Math.round(ok/att*100)+'%':'-';
     const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
 
-    /* ---- Page 1: Executive Summary Cover ---- */
     doc.setFillColor(...accent);doc.rect(M,36,38,4,'F');
     doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
     doc.text(A(exLabel.toUpperCase()),M,58);
@@ -3195,19 +3555,13 @@ async function exportPDF(btn){
     doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.8);
     doc.text(`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one question per page, with status, time spent (top right), your pick, and correct option.`,M+14,sy+31);
 
-    /* ---- Load original question PDF context once (if available) ---- */
-    let ctx=null;
-    try{ctx=await getReviewContext(R)}catch(e){ctx=null}
-
     const drawBox=(x,y,w,h,bg,bd)=>{doc.setFillColor(...bg);doc.setDrawColor(...bd);doc.setLineWidth(0.9);doc.roundedRect(x,y,w,h,6,6,'FD')};
 
-    /* ---- Pages 2..N: STRICTLY ONE QUESTION PER PAGE ---- */
     for(let qi=0;qi<rows.length;qi++){
       const e=rows[qi];
       setStatus(`Generating PDF (${qi+1}/${rows.length})…`);
       doc.addPage();
 
-      // Status palette & label
       let stTxt='SKIPPED',stFg=skipC,stBg=skipBg,stBd=skipBd;
       if(e.r!=null){
         if(!haveKey){stTxt='ATTEMPTED';stFg=attC;stBg=attBg;stBd=attBd}
@@ -3219,139 +3573,99 @@ async function exportPDF(btn){
         stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd;
       }
 
-      // Header bar: Left = Question + section/type + Correct/Wrong/Skipped + marks | Right ONLY = Time spent
       drawBox(M,28,CW,52,[248,250,252],line);
       doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(15);
       const qLabel=`Question ${e.n}`;
       doc.text(qLabel,M+14,50);
       const qLw=doc.getTextWidth(qLabel);
 
-      // Small Section / Type pill
       const metaTxt=A(`Sec ${e.sec} | ${typeDisp(e.t)}`);
       doc.setFont('helvetica','normal');doc.setFontSize(8.2);
       const mw=doc.getTextWidth(metaTxt)+14;
       drawBox(M+22+qLw,37,mw,17,[255,255,255],line);
       doc.setTextColor(...muted);doc.text(metaTxt,M+29+qLw,48.5);
 
-      // Status pill + marks line (left side below Q#)
       doc.setFont('helvetica','bold');doc.setFontSize(8.2);
       const sw=doc.getTextWidth(stTxt)+16;
       doc.setFillColor(...stBg);doc.setDrawColor(...stBd);doc.setLineWidth(0.75);
       doc.roundedRect(M+14,59,sw,15,4,4,'FD');
       doc.setTextColor(...stFg);doc.text(stTxt,M+22,69.5);
-      if(haveKey&&e.res!=='nokey'){
-        doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-        doc.text(A(`${f2(e.got)} / ${e.m} mark${e.m===1?'':'s'}`),M+24+sw,69.5);
-      }else{
-        doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-        doc.text(A(`Max ${e.m} mark${e.m===1?'':'s'}`),M+24+sw,69.5);
-      }
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+      doc.text(A(haveKey&&e.res!=='nokey'?`${f2(e.got)} / ${e.m} mark${e.m===1?'':'s'}`:`Max ${e.m} mark${e.m===1?'':'s'}`),M+24+sw,69.5);
 
-      // RIGHT SIDE ONLY: Time spent
-      const tVal=fmtDur(e.time||0);
       doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
       doc.text('TIME SPENT',W-M-14,45,{align:'right'});
       doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(13);
-      doc.text(A(tVal),W-M-14,62,{align:'right'});
+      doc.text(A(fmtDur(e.time||0)),W-M-14,62,{align:'right'});
 
-      // Answer comparison row: Option picked vs Correct option
-      const gap=12,bw=(CW-gap)/2,by=92,bh=48;
+      const gap=12,bw=(CW-gap)/2,by=92,bh=46;
       const pickTxt=A(e.r==null?'Skipped':e.r);
-      const corTxt=A(haveKey?(e.k||'—'):'No key loaded');
+      const corTxt=A(haveKey?(e.k||'-'):'No key loaded');
       const pickBg=(e.res==='ok'||e.res==='mta')?okBg:e.res==='bad'?badBg:skipBg;
       const pickBd=(e.res==='ok'||e.res==='mta')?okBd:e.res==='bad'?badBd:skipBd;
       const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:skipC;
 
       drawBox(M,by,bw,bh,pickBg,pickBd);
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8);
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
       doc.text('OPTION YOU PICKED',M+12,by+15);
       doc.setTextColor(...pickFg);doc.setFont('helvetica','bold');doc.setFontSize(12.5);
       doc.text(pickTxt,M+12,by+34,{maxWidth:bw-24});
 
       drawBox(M+bw+gap,by,bw,bh,haveKey?okBg:surf,haveKey?okBd:line);
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8);
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
       doc.text('CORRECT OPTION',M+bw+gap+12,by+15);
       doc.setTextColor(...(haveKey?okC:muted));doc.setFont('helvetica','bold');doc.setFontSize(12.5);
       doc.text(corTxt,M+bw+gap+12,by+34,{maxWidth:bw-24});
 
-      // Question image area (strictly constrained to fit remaining vertical space on THIS page)
-      let y=by+bh+14;
-      const maxY=H-36;
+      let y=by+bh+22;
+      const maxY=H-42;
       const availH=Math.max(120,maxY-y);
       const q=ctx&&ctx.Q?ctx.Q.find(x=>x.n===e.n):null;
 
       if(q&&ctx.pdf){
-        const sel=Array.isArray(e.sel)?e.sel:(e.r==null?[]:String(e.r).split(',').map(x=>x.trim()).filter(Boolean));
-        const cor=Array.isArray(e.kl)?e.kl:[];
         const hasSplitOpts=!ctx.pageMode&&q.opts&&e.t!=='NAT'&&e.t!=='TF'&&q.stem;
         let renderedSplit=false;
 
         if(hasSplitOpts){
-          const stemImg=await renderRegionForExport(ctx.pdf,q.stem,CW-24);
+          const stemImg=await renderRegionForExport(ctx.pdf,q.stem,CW-4);
           if(stemImg&&stemImg.hPt>=6){
             const optImgs=[];
-            for(let i=0;i<4;i++){
-              optImgs.push(await renderRegionForExport(ctx.pdf,q.opts[i],CW-96));
-            }
-            // Compute natural total height and scale down proportionally if needed so 1 question = 1 page
-            const stemNatW=Math.min(CW-24,stemImg.wPt);
-            const stemNatH=stemImg.hPt*(stemNatW/stemImg.wPt);
-            const optRowPad=14,optGap=7,lblArea=32;
-            const natOptHs=optImgs.map(im=>im?Math.max(22,im.hPt*(Math.min(CW-96,im.wPt)/im.wPt)):24);
-            const totalNatH=(stemNatH+20)+10+natOptHs.reduce((a,b)=>a+b+optRowPad,0)+optGap*3;
-            const fit=totalNatH>availH?Math.max(0.28,availH/totalNatH):1;
+            for(let i=0;i<4;i++)optImgs.push(await renderRegionForExport(ctx.pdf,q.opts[i],CW-34));
+            const lblCol=28,stemToOptsGap=22,optRowGap=14;
+            const stemNatW=stemImg.wPt,optMaxW=Math.max(...optImgs.map(im=>im?im.wPt:1),1);
+            const fitW=Math.min((CW-4)/Math.max(1,stemNatW),(CW-lblCol-4)/optMaxW,1.25);
+            const optNatHs=optImgs.map(im=>im?im.hPt:18);
+            const totalContentH=stemImg.hPt+optNatHs.reduce((a,b)=>a+b,0);
+            const fitH=(availH-stemToOptsGap-optRowGap*3)/Math.max(1,totalContentH);
+            const sc=Math.max(0.32,Math.min(fitW,fitH));
 
-            // Draw stem container
-            const sW=Math.min(CW-24,stemNatW*fit);
-            const sH=stemImg.hPt*(sW/stemImg.wPt);
-            const sBoxH=sH+18*fit;
-            drawBox(M,y,CW,sBoxH,[255,255,255],line);
-            doc.addImage(stemImg.data,'JPEG',M+12,y+9*fit,sW,sH,undefined,'FAST');
-            y+=sBoxH+10*fit;
+            const sW=stemImg.wPt*sc,sH=stemImg.hPt*sc;
+            doc.addImage(stemImg.data,'PNG',M+2,y,sW,sH,undefined,'NONE');
+            y+=sH+Math.max(8,stemToOptsGap*0.42);
+            doc.setDrawColor(232,236,242);doc.setLineWidth(0.6);doc.line(M,y,W-M,y);
+            y+=Math.max(10,stemToOptsGap*0.58);
 
-            // Draw options A-D with visual highlight for picked / correct
+            const ltrSize=Math.max(10,Math.min(13.5,11.5*sc));
             for(let i=0;i<4;i++){
               const l='ABCD'[i];
-              const isCor=haveKey&&cor.includes(l);
-              const isSel=sel.includes(l);
-              const obg=isCor?okBg:isSel?badBg:[255,255,255];
-              const obd=isCor?okBd:isSel?badBd:line;
-              const ofg=isCor?okC:isSel?badC:ink;
               const im=optImgs[i];
-              const oW=im?Math.min(CW-96,im.wPt*fit):0;
-              const oH=im?im.hPt*(oW/im.wPt):14*fit;
-              const rowH=Math.max(24*fit,oH+optRowPad*fit);
-              drawBox(M,y,CW,rowH,obg,obd);
-              // Option letter badge
-              const br=Math.min(18,Math.max(12,18*fit));
-              doc.setFillColor(...(isCor?okC:isSel?badC:surf));
-              doc.setDrawColor(...(isCor?okC:isSel?badC:line));
-              doc.roundedRect(M+10,y+(rowH-br)/2,br,br,3,3,'FD');
-              doc.setTextColor(...((isCor||isSel)?[255,255,255]:ink));
-              doc.setFont('helvetica','bold');doc.setFontSize(Math.max(7.5,9.5*fit));
-              doc.text(l,M+10+br/2,y+(rowH+br*0.35)/2,{align:'center'});
-              if(im){
-                doc.addImage(im.data,'JPEG',M+14+lblArea,y+(rowH-oH)/2,oW,oH,undefined,'FAST');
-              }
-              if(isCor||isSel){
-                const tag=isCor&&isSel?'YOUR PICK | CORRECT':isCor?'CORRECT':'YOUR PICK';
-                doc.setTextColor(...ofg);doc.setFont('helvetica','bold');doc.setFontSize(Math.max(6.2,7.2*fit));
-                doc.text(tag,W-M-10,y+rowH/2+2.5,{align:'right'});
-              }
-              y+=rowH+optGap*fit;
+              const oW=im?im.wPt*sc:0;
+              const oH=im?im.hPt*sc:16;
+              doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(ltrSize);
+              doc.text(l,M+4,y+oH/2+ltrSize*0.34);
+              if(im)doc.addImage(im.data,'PNG',M+lblCol,y,oW,oH,undefined,'NONE');
+              y+=oH+optRowGap*Math.min(1.1,Math.max(0.65,sc));
             }
             renderedSplit=true;
           }
         }
 
         if(!renderedSplit&&q.whole){
-          const fullImg=await renderRegionForExport(ctx.pdf,q.whole,CW-20);
+          const fullImg=await renderRegionForExport(ctx.pdf,q.whole,CW-4);
           if(fullImg){
-            const s=Math.min((CW-20)/fullImg.wPt,(availH-20)/fullImg.hPt,1.5);
+            const s=Math.min((CW-4)/fullImg.wPt,availH/fullImg.hPt,1.25);
             const iw=fullImg.wPt*s,ih=fullImg.hPt*s;
-            const ix=M+(CW-iw)/2;
-            drawBox(M,y,CW,Math.min(availH,ih+20),[255,255,255],line);
-            doc.addImage(fullImg.data,'JPEG',ix,y+10,iw,ih,undefined,'FAST');
+            doc.addImage(fullImg.data,'PNG',M+2,y,iw,ih,undefined,'NONE');
           }else{
             drawBox(M,y,CW,90,surf,line);
             doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(10);
@@ -3398,7 +3712,7 @@ function instructions(){
   <div class="leg2"><div><span class="st">1</span>You have not visited the question yet.</div><div><span class="st na">2</span>You have not answered the question.</div><div><span class="st a">3</span>You have answered the question.</div><div><span class="st m">4</span>You have NOT answered the question, but have marked it for review.</div><div><span class="st am">5</span>Answered and marked for review — this will be evaluated.</div></div>
   <p><b>Save &amp; Next</b> saves your answer and moves on. <b>Mark for Review &amp; Next</b> saves the answer (if any), marks it, and moves on. Choosing an option and then jumping to another question from the palette <b>does not save</b> the answer — exactly like the real interface.</p>
   <p>MCQ (Section A): one correct option; wrong answers carry 1/3 negative of the marks. MSQ (Section B): one or more correct options, full marks only if you pick all correct ones and no wrong one; no negative marks. NAT (Section C): type the number with the on-screen keypad; no negative marks. True/False (Non-JAM Mode only): pick True or False; no negative marks.</p>
-  <p><b>Exam Mode:</b> <b>JAM Mode</b> locks the paper to the actual IIT JAM pattern (180 min · Section A MCQ, Section B MSQ, Section C NAT). <b>Non-JAM Mode</b> auto-categorizes mixed papers using your answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b> while keeping every PDF question untouched.</p>
+  <p><b>Exam Mode:</b> <b>JAM Mode</b> locks the paper to the actual IIT JAM pattern (180 min · Section A MCQ, Section B MSQ, Section C NAT). <b>Non-JAM Mode</b> auto-categorizes mixed papers using your answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b> (all MCQ: <b>2 marks, −2/3 negative</b>; all MSQ &amp; NAT: <b>2 marks, no negative</b>) while keeping every PDF question untouched.</p>
   <p><b>Do not go back or leave this screen.</b> The test runs in full screen. Pressing Back, leaving full screen, or switching to another tab or app gives a warning (the test is not submitted). On iPad, Home Screen apps always keep Apple&rsquo;s top time/date bar (an iPadOS restriction); to hide that bar, open the site in the <b>Safari browser</b> and tap <b>Full screen</b> at the top right.</p>
   <p>Pinch with two fingers on the question (or Ctrl + mouse wheel) to change its size. Scroll questions and the palette with your finger. The › tab hides or shows the palette.</p></div>`);
 }
@@ -3573,7 +3887,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.3';
+const APP_VERSION='1.9.4';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;

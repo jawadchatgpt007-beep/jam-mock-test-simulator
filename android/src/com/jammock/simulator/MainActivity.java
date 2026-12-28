@@ -227,6 +227,8 @@ public class MainActivity extends Activity {
                         return serveAsset("www/vendor/jspdf.umd.min.js");
                     } else if (path.endsWith("/jspdf.plugin.autotable.min.js")) {
                         return serveAsset("www/vendor/jspdf.plugin.autotable.min.js");
+                    } else if (path.endsWith("/pdf-lib.min.js")) {
+                        return serveAsset("www/vendor/pdf-lib.min.js");
                     }
                 }
                 return super.shouldInterceptRequest(view, request);
