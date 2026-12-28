@@ -136,7 +136,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
       <button type="button" id="bModeNonJAM" aria-pressed="false">Non-JAM Mode</button>
      </div>
     </div>
-    <div class="mode-note" id="modeNote"><b>60 Qs:</b> Q1–10 MCQ (1m, −1/3) · Q11–30 MCQ (2m, −2/3) · Q31–40 MSQ (2m) · Q41–50 NAT (1m) · Q51–60 NAT (2m). <b>Other counts:</b> MCQ 33.3% 1m / 66.7% 2m · MSQ 2m · NAT 50% 1m / 50% 2m.</div>
+    <div class="mode-note" id="modeNote"><b>60 Qs:</b> Q1–10 MCQ (1m, −1/3) · Q11–30 MCQ (2m, −2/3) · Q31–40 MSQ (2m) · Q41–50 NAT (1m) · Q51–60 NAT (2m). <b>Other counts:</b> categorized from answer key labels — 33.33% of MCQs 1m / 66.67% of MCQs 2m · all MSQs 2m · 50% of NATs 1m / 50% of NATs 2m.</div>
    </div>
    <div class="fld"><b>1. Question paper (PDF)</b>
     <div class="row"><label class="fbtn">Choose question paper PDF<input type="file" id="fPaper" accept="application/pdf,.pdf"></label><span class="msg" id="mPaper">No file chosen.</span></div>
@@ -153,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.9.8</p>
+   <p class="home-ver" id="homeVer">Version 1.9.9</p>
   </div>
  </div>
 </main>
@@ -1209,7 +1209,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.8</footer>
+<footer>Version : 1.9.9</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1645,14 +1645,17 @@ function defSec(n){return n<=30?'A':n<=40?'B':'C'}
 function defMarks(n){return n<=10?1:n<=30?2:n<=40?2:n<=50?1:2}
 function typeDisp(t){return t==='TF'?'True/False':t}
 function inferTypeFromKey(k){
-  if(!k||!k.ans)return k&&k.type?k.type:null;
+  if(!k)return null;
+  const exp=normType(k.type);
+  if(exp)return exp;
+  if(!k.ans)return null;
   const a=k.ans;
-  if(a.mta)return k.type||null;
+  if(a.mta)return null;
   if(a.tf||(Array.isArray(a.l)&&a.l.some(x=>x==='TRUE'||x==='FALSE')))return 'TF';
   if(a.min!=null)return 'NAT';
   if(Array.isArray(a.l)&&a.l.length>1)return 'MSQ';
   if(Array.isArray(a.l)&&a.l.length===1)return 'MCQ';
-  return k.type||null;
+  return null;
 }
 function computeDynamicMarksMap(items,getType,mode){
   const list=[...(items||[])];
@@ -1729,8 +1732,8 @@ function setExamMode(mode){
   if(dur)dur.disabled=false; // duration always editable
   if(note){
     note.innerHTML=isJAM
-      ? '<b>60 Qs:</b> Q1–10 MCQ (1m, −1/3) · Q11–30 MCQ (2m, −2/3) · Q31–40 MSQ (2m) · Q41–50 NAT (1m) · Q51–60 NAT (2m). <b>Other counts:</b> MCQ 33.3% 1m / 66.7% 2m · MSQ 2m · NAT 50% 1m / 50% 2m.'
-      : '<b>Non-JAM Mode:</b> all questions carry <b>2 marks</b> — MCQ (−2/3), MSQ (0), NAT (0), True/False (0). Auto-grouped MCQ → MSQ → NAT → True/False.';
+      ? '<b>60 Qs:</b> Q1–10 MCQ (1m, −1/3) · Q11–30 MCQ (2m, −2/3) · Q31–40 MSQ (2m) · Q41–50 NAT (1m) · Q51–60 NAT (2m). <b>Other counts:</b> categorized from answer key labels — 33.33% of MCQs 1m / 66.67% of MCQs 2m · all MSQs 2m · 50% of NATs 1m / 50% of NATs 2m.'
+      : '<b>Non-JAM Mode:</b> all questions carry <b>2 marks</b> — MCQ (−2/3), MSQ (0), NAT (0), True/False (0). Categorized from answer key type labels (MCQ → MSQ → NAT → True/False).';
   }
   applyExamModeGrouping();
   cache.clear();
@@ -1845,30 +1848,67 @@ function keyFromJSON(o){
   if(o&&typeof o==='object'&&!Array.isArray(o)){if(o.duration)meta.duration=+o.duration;if(o.title)meta.title=String(o.title);if(o.exam)meta.exam=String(o.exam)}
   const src=Array.isArray(o)?o:(o.answers||o.key||o.answerKey||o.answer_key||o);
   const add=(n,v,type,marks)=>{n=parseInt(String(n).replace(/^Q\.?\s*/i,''));const a=keyVal(v);if(!n||!a)return;key[n]={ans:a,type:normType(type),marks:marks?+marks:undefined}};
-  if(Array.isArray(src))for(const e of src){if(!e||typeof e!=='object')continue;add(e.q??e.no??e.n??e.qno??e.question,e.key??e.answer??e.ans??e.correct,e.type,e.marks)}
+  if(Array.isArray(src))for(const e of src){if(!e||typeof e!=='object')continue;add(e.q??e.no??e.n??e.qno??e.question,e.key??e.answer??e.ans??e.correct,e.type??e.qtype??e.kind??e.questionType,e.marks)}
   else for(const k of Object.keys(src)){if(!/^\s*(Q\.?\s*)?\d+\s*$/i.test(k))continue;const v=src[k];
-    if(v&&typeof v==='object'&&!Array.isArray(v)&&!('min' in v))add(k,v.key??v.answer??v.ans,v.type,v.marks);else add(k,v)}
+    if(v&&typeof v==='object'&&!Array.isArray(v)&&!('min' in v))add(k,v.key??v.answer??v.ans??v.correct,v.type??v.qtype??v.kind??v.questionType,v.marks);else add(k,v)}
   return {key,meta};
 }
+const TYPE_TOK=String.raw`(?:MCQ|MSQ|NAT|TF|T\/F|TRUE\/FALSE)`;
 const KEYV=String.raw`(MTA|Marks\s*to\s*all|True|False|T|F|[A-D](?:\s*[;,\/]\s*[A-D])*|[A-D]{2,4}|-?\d*\.?\d+\s*(?:to|:|~|–|—|-)\s*-?\d*\.?\d+|-?\d*\.?\d+)`;
+const KEYV_SP=String.raw`(MTA|Marks\s*to\s*all|True|False|T|F|[A-D](?:\s*[;,\/]\s*[A-D])+|[A-D](?:\s+[A-D]){1,3}|[A-D]{2,4}|[A-D]|-?\d*\.?\d+\s*(?:to|:|~|–|—|-)\s*-?\d*\.?\d+|-?\d*\.?\d+)`;
 function keyFromLines(texts){
   const key={};
-  const reF=new RegExp(String.raw`(?:^|\s)(\d{1,3})\s+(?:\d\s+)?(MCQ|MSQ|NAT|TF|T\/F|TRUE\/FALSE)\s+(?:([ABCD])\s+)?`+KEYV+String.raw`(?:\s+(\d(?:\.\d+)?))?(?=\s|$)`,'gi');
-  for(const t of texts){let m;reF.lastIndex=0;while((m=reF.exec(t))){const a=keyVal(m[4]);if(a)key[+m[1]]={ans:a,type:normType(m[2]),marks:m[5]?+m[5]:undefined}}}
-  if(Object.keys(key).length>=5){
-    // Also do a gap-fill check with simpler regex for any row missed by reF
-    const reS0=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):\-]?\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
-    for(const t of texts){let m;reS0.lastIndex=0;while((m=reS0.exec(t))){const n=+m[1];if(n<1||n>300||key[n])continue;const a=keyVal(m[2]);if(a)key[n]={ans:a,marks:m[3]?+m[3]:undefined}}}
-    return key;
+  const hasSecCol=texts.some(t=>/\b(?:section|sec\.?)\b/i.test(t)&&/\b(?:q\.?\s*no|question|type|key|answer)\b/i.test(t));
+  const setEntry=(n,v,type,marks)=>{
+    if(!n||n<1||n>300)return;
+    const a=keyVal(v);
+    if(!a)return;
+    const tp=normType(type);
+    const prev=key[n];
+    if(prev&&prev.type&&!tp)return;
+    key[n]={ans:a,type:tp||(prev&&prev.type)||undefined,marks:marks!=null&&isFinite(+marks)?+marks:(prev&&prev.marks)};
+  };
+  const trailMk=String.raw`(?:\s+[|]?\s*(\d(?:\.\d+)?)(?!\s+(?:${TYPE_TOK}\b|[A-D](?:\s|[;,\/]|$)|True\b|False\b|MTA\b|-?\d)))?`;
+  // Pass 1a: If table has explicit Section column, match: Q# [Session] Type Section Key [Marks]
+  if(hasSecCol){
+    const reSec=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*(?:\d+\s+[|\-–—]?\s*)?[\[(]?\s*(${TYPE_TOK})\s*[\])]?\s*[|:,\-–—]?\s*(?:[ABCD]\s+[|]?\s*)?`+KEYV+trailMk+String.raw`(?=\s|$)`,'gi');
+    for(const t of texts){let m;reSec.lastIndex=0;while((m=reSec.exec(t))){const tp=normType(m[2]);if(tp!=='NAT'&&/^\d+(?:\.\d+)?$/.test(String(m[3]||'').trim()))continue;setEntry(+m[1],m[3],m[2],m[4])}}
   }
-  const reS=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):\-]?\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
-  const k2={};
-  for(const t of texts){let m;reS.lastIndex=0;while((m=reS.exec(t))){const n=+m[1];if(n<1||n>300||k2[n])continue;const a=keyVal(m[2]);if(a)k2[n]={ans:a,marks:m[3]?+m[3]:undefined}}}
-  return Object.keys(k2).length>Object.keys(key).length?k2:key;
+  // Pass 1b: Without Section column, avoid dropping first MSQ option in "31 MSQ A C" or eating marks digit in "14 MCQ C 2"
+  const reMSQSp=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*(?:\d+\s+[|\-–—]?\s*)?[\[(]?\s*(MSQ)\s*[\])]?\s*[|:,\-–—]?\s*([A-D](?:\s+[A-D]){1,3})`+trailMk+String.raw`(?=\s|$)`,'gi');
+  const reTypeKey=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*(?:\d+\s+[|\-–—]?\s*)?[\[(]?\s*(${TYPE_TOK})\s*[\])]?\s*[|:,\-–—]?\s*`+KEYV+trailMk+String.raw`(?=\s|$)`,'gi');
+  // Unambiguous Section+Key patterns even without header line: "41 NAT C 2.4 to 2.6", "1 MCQ A C", "31 MSQ B A;B"
+  const reNATSec=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*(?:\d+\s+[|\-–—]?\s*)?[\[(]?\s*(NAT)\s*[\])]?\s*[|:,\-–—]?\s*[ABCD]\s+[|]?\s*(-?\d*\.?\d+\s*(?:to|:|~|–|—|-)\s*-?\d*\.?\d+|-?\d*\.?\d+)`+trailMk+String.raw`(?=\s|$)`,'gi');
+  const reMCQSec=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*(?:\d+\s+[|\-–—]?\s*)?[\[(]?\s*(MCQ)\s*[\])]?\s*[|:,\-–—]?\s*[ABCD]\s+[|]?\s*([A-D])`+trailMk+String.raw`(?=\s|$)`,'gi');
+  const reMSQSec=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*(?:\d+\s+[|\-–—]?\s*)?[\[(]?\s*(MSQ)\s*[\])]?\s*[|:,\-–—]?\s*[ABCD]\s+[|]?\s*([A-D](?:\s*[;,\/]\s*[A-D])+|[A-D]{2,4})`+trailMk+String.raw`(?=\s|$)`,'gi');
+  for(const t of texts){
+    let m;
+    reNATSec.lastIndex=0;while((m=reNATSec.exec(t)))if(!key[+m[1]]||!key[+m[1]].type)setEntry(+m[1],m[3],m[2],m[4]);
+    reMCQSec.lastIndex=0;while((m=reMCQSec.exec(t)))if(!key[+m[1]]||!key[+m[1]].type)setEntry(+m[1],m[3],m[2],m[4]);
+    reMSQSec.lastIndex=0;while((m=reMSQSec.exec(t)))if(!key[+m[1]]||!key[+m[1]].type)setEntry(+m[1],m[3],m[2],m[4]);
+    if(!hasSecCol){reMSQSp.lastIndex=0;while((m=reMSQSp.exec(t)))if(!key[+m[1]]||!key[+m[1]].type)setEntry(+m[1],m[3],m[2],m[4])}
+    reTypeKey.lastIndex=0;while((m=reTypeKey.exec(t)))if(!key[+m[1]]||!key[+m[1]].type)setEntry(+m[1],m[3],m[2],m[4]);
+  }
+  // Pass 2: Answer-before-Type formats (e.g. "1 B MCQ", "31 A, C (MSQ)", "32 A C MSQ", "41 2.4 to 2.6 NAT 2")
+  const reKeyType=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):|\-–—]?\s*`+KEYV_SP+String.raw`\s*[|,:\-–—]?\s*[\[(]?\s*(${TYPE_TOK})\s*[\])]?`+trailMk+String.raw`(?=\s|$)`,'gi');
+  for(const t of texts){let m;reKeyType.lastIndex=0;while((m=reKeyType.exec(t)))if(!key[+m[1]]||!key[+m[1]].type)setEntry(+m[1],m[2],m[3],m[4])}
+  // Pass 3: Simple rows without inline type (inheriting active single-type section header if seen)
+  const reSimple=new RegExp(String.raw`(?:^|\s)(?:Q\.?\s*)?(\d{1,3})\s*[.):\-]?\s+`+KEYV+String.raw`(?:\s+(\d))?(?=\s|$)`,'gi');
+  let curSecType=undefined;
+  for(const t of texts){
+    const raw=String(t||'').trim();
+    const hits=[...new Set((raw.match(/\b(MCQ|MSQ|NAT|T\/F|TRUE\/FALSE|TF)\b/gi)||[]).map(x=>normType(x)).filter(Boolean))];
+    if(hits.length===1&&!/^\s*(?:Q\.?\s*)?\d{1,3}\s*[.):|\-–—]?\s+/i.test(raw)&&raw.length<=60){curSecType=hits[0];continue}
+    let m;reSimple.lastIndex=0;
+    while((m=reSimple.exec(t))){const n=+m[1];if(n<1||n>300||key[n])continue;setEntry(n,m[2],curSecType,m[3])}
+  }
+  return key;
 }
 async function loadKeyFile(file){
-  const isJson=/\.(json|txt)$/i.test(file.name)||/json|text/.test(file.type);
+  const isJson=/\.json$/i.test(file.name)||/json/.test(file.type);
+  const isTxt=/\.txt$/i.test(file.name)||/text\/plain/.test(file.type);
   if(isJson){const o=JSON.parse(await file.text());return keyFromJSON(o)}
+  if(isTxt){const txt=await file.text();try{return keyFromJSON(JSON.parse(txt))}catch(e){return {key:keyFromLines(txt.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean)),meta:{}}}}
   const pdf=await PDFJS.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
   const texts=[];
   for(let p=1;p<=pdf.numPages;p++){const pl=await pageLines(await pdf.getPage(p));for(const L of pl.lines)texts.push(L.text.replace(/\s+/g,' ').trim())}
@@ -1893,7 +1933,12 @@ function setKey(k,meta){
     setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
   }
   const n=Object.keys(k).length;
-  setMsg('#mKey',n?`Answer key loaded: ${n} answers.`:'Could not read any answers from that key.',n?'ok':'err');
+  const cnt={MCQ:0,MSQ:0,NAT:0,TF:0};
+  for(const qn of Object.keys(k)){const tp=inferTypeFromKey(k[qn]);if(tp&&cnt[tp]!=null)cnt[tp]++}
+  const bParts=['MCQ','MSQ','NAT','TF'].filter(t=>cnt[t]).map(t=>`${cnt[t]} ${typeDisp(t)}`).join(', ');
+  const explN=Object.values(k).filter(x=>x&&x.type).length;
+  const msg=n?`Answer key loaded: ${n} answers${bParts?` (${bParts})`:''}${explN?` · ${explN} typed`:''}.`:'Could not read any answers from that key.';
+  setMsg('#mKey',msg,n?'ok':'err');
   updateLoadBanner();
   if(meta&&meta.duration)$('#iDur').value=meta.duration;
   if(meta&&meta.title&&!S.paperName)$('#iTitle').value=meta.title;
@@ -3920,7 +3965,7 @@ function instructions(){
   <div class="leg2"><div><span class="st">1</span>You have not visited the question yet.</div><div><span class="st na">2</span>You have not answered the question.</div><div><span class="st a">3</span>You have answered the question.</div><div><span class="st m">4</span>You have NOT answered the question, but have marked it for review.</div><div><span class="st am">5</span>Answered and marked for review — this will be evaluated.</div></div>
   <p><b>Save &amp; Next</b> saves your answer and moves on. <b>Mark for Review &amp; Next</b> saves the answer (if any), marks it, and moves on. Choosing an option and then jumping to another question from the palette <b>does not save</b> the answer — exactly like the real interface.</p>
   <p>Questions are grouped automatically from your answer key in order: <b>MCQ → MSQ → NAT → True/False</b> (never modifying any PDF question). Duration is always editable.</p>
-  <p><b>JAM Mode:</b> For <b>60 questions</b>, locked strictly in order — Q1–10 MCQ (1m, −1/3), Q11–30 MCQ (2m, −2/3), Q31–40 MSQ (2m, no neg), Q41–50 NAT (1m, no neg), Q51–60 NAT (2m, no neg). For <b>any other count</b>, MCQ uses 33.33% 1m (−1/3) / 66.67% 2m (−2/3), MSQ are all 2m (no neg), and NAT uses 50% 1m / 50% 2m (no neg).</p>
+  <p><b>JAM Mode:</b> For <b>60 questions</b>, locked strictly in order — Q1–10 MCQ (1m, −1/3), Q11–30 MCQ (2m, −2/3), Q31–40 MSQ (2m, no neg), Q41–50 NAT (1m, no neg), Q51–60 NAT (2m, no neg). For <b>any other count</b>, questions are categorized from your uploaded answer key&rsquo;s <b>MCQ / MSQ / NAT / True-False</b> labels (even for single-option MSQs): 33.33% of total MCQs are 1m (−1/3) and 66.67% of total MCQs are 2m (−2/3), all MSQs are 2m (no neg), and 50% of total NATs are 1m / 50% of total NATs are 2m (no neg).</p>
   <p><b>Non-JAM Mode:</b> All questions carry <b>2 marks</b> — MCQ (−2/3 negative), MSQ (no neg), NAT (no neg), True/False (no neg). Duration is always editable in both modes.</p>
   <p><b>Do not go back or leave this screen.</b> The test runs in full screen. Pressing Back, leaving full screen, or switching to another tab or app gives a warning (the test is not submitted). On iPad, Home Screen apps always keep Apple&rsquo;s top time/date bar (an iPadOS restriction); to hide that bar, open the site in the <b>Safari browser</b> and tap <b>Full screen</b> at the top right.</p>
   <p>Pinch with two fingers on the question (or Ctrl + mouse wheel) to change its size. Scroll questions and the palette with your finger. The › tab hides or shows the palette.</p></div>`);
@@ -4125,7 +4170,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.8';
+const APP_VERSION='1.9.9';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
@@ -4321,7 +4366,7 @@ function openSettings(){
     <div class="set-card">
       <details style="border:0;background:transparent;padding:0">
         <summary style="font-size:14.5px;font-weight:700;color:#0f172a">Answer key JSON format</summary>
-        <p class="set-sub" style="margin:8px 0">MCQ: one letter (A–D). MSQ: comma-separated letters (A,C). NAT: a number or range "min to max". True/False: "True", "False", "T", or "F". "MTA" gives marks to all. Questions are automatically ordered <b>MCQ → MSQ → NAT → True/False</b>.</p>
+        <p class="set-sub" style="margin:8px 0">When your answer key includes a <b>type</b> label (<code>MCQ</code>, <code>MSQ</code>, <code>NAT</code>, <code>TF</code>), it always decides the question category (even for single-option MSQs like <code>"A"</code>). Otherwise: one letter → MCQ, multiple letters → MSQ, number/range → NAT, True/False → TF. <code>"MTA"</code> gives marks to all. Ordered <b>MCQ → MSQ → NAT → True/False</b>.</p>
         <pre id="setSample" style="margin:0 0 10px;max-height:200px;font-size:12px">{
   "duration": 180,
   "answers": {
