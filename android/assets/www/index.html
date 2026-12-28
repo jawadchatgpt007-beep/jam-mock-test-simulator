@@ -665,8 +665,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 
 /* Reduced motion override */
 @media (prefers-reduced-motion:reduce){
-  .ap-card.ap-enter,.ap-card.ap-enter .ap-stagger,.ap-card.ap-enter .ap-tile,.ek-bg{animation:none!important;opacity:1!important;transform:none!important}
-  .ek-panel,.ap-ring-prog{transition:none!important}
+  .ap-card.ap-enter,.ap-card.ap-enter .ap-stagger,.ap-card.ap-enter .ap-tile,.ek-bg,.sp-card,.sp-seg,#rQmap,.r-qm,.hcard{animation:none!important;opacity:1!important;transform:none!important}
+  .ek-panel,.ap-ring-prog,.sp-ring-fg,.hc-ring-fg,.r-qm,.sp-card,.hcard{transition:none!important}
 }
 
 .rcard-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -794,57 +794,239 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .r-tile.bad .r-tile-lbl,.r-tile.bad .r-tile-val{color:var(--res-error)}
 .r-tile.acc .r-tile-lbl{color:var(--res-accent)}
 
-/* Section performance cards */
-.r-sec-list{display:grid;gap:12px}
-.r-sec-card{
-  background:var(--res-surface);border:1px solid var(--res-divider);border-radius:var(--res-r-card);
-  padding:16px 20px;display:grid;gap:12px;
+/* ---- Lower Analytics Keyframes (calm, Apple-fluid, zero endless effects) ---- */
+@keyframes spCardRise{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
-.r-sec-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.r-sec-name{font-size:14px;line-height:1.35;font-weight:600;color:var(--res-text)}
-.r-sec-att{font-size:12px;line-height:1.35;font-weight:400;color:var(--res-text-2);font-variant-numeric:tabular-nums}
-.r-sec-row{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding-top:8px;border-top:1px solid var(--res-divider);font-size:12px;font-variant-numeric:tabular-nums;
+@keyframes spBarGrow{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
 }
-.r-sec-metric{display:inline-flex;align-items:center;gap:4px;color:var(--res-text-2);font-weight:500}
-.r-sec-metric.ok{color:var(--res-success)}
-.r-sec-metric.bad{color:var(--res-error)}
-.r-sec-metric.net{color:var(--res-text);font-weight:600}
+@keyframes qmTilePop{
+  0%{opacity:0;transform:translateY(8px) scale(.86)}
+  68%{opacity:1;transform:translateY(-1px) scale(1.03)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes hcSlideIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
 
-/* Compact Question Map — high contrast */
-.r-qmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
-.r-qm{
-  height:40px;min-width:0;border-radius:10px;padding:0;
-  border:1.5px solid #94A3B8;background:#EEF2F7;color:#0F172A;
-  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
-  display:inline-flex;align-items:center;justify-content:center;position:relative;
-  transition:transform 120ms var(--res-ease),box-shadow 150ms var(--res-ease),border-color 150ms var(--res-ease);
+/* Shared section heading row */
+.r-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.r-sec-head-l{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.r-sec-h2{margin:0;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--res-text)}
+.r-sec-cnt{
+  display:inline-flex;align-items:center;padding:3px 10px;border-radius:9999px;
+  font-size:12px;font-weight:600;color:var(--res-text-2);
+  background:var(--res-surface-2);border:1px solid var(--res-divider);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
 }
-.r-qm:hover{border-color:#0F172A;box-shadow:0 2px 6px rgba(15,23,42,.18)}
-.r-qm:active{transform:scale(.95)}
-.r-qm.att{background:#1D4ED8;border-color:#1E3A8A;color:#FFFFFF}
-.r-qm.ok{background:#15803D;border-color:#14532D;color:#FFFFFF}
-.r-qm.bad{background:#DC2626;border-color:#991B1B;color:#FFFFFF}
-.r-qm.nokey{background:#B45309;border-color:#78350F;color:#FFFFFF}
-.r-qm.skip{background:#EEF2F7;border:1.5px solid #64748B;color:#0F172A}
-#result[data-theme="dark"] .r-qm.skip{background:#1E293B;border-color:#64748B;color:#F8FAFC}
-#result[data-theme="dark"] .r-qm.att{background:#4F46E5;border-color:#A5B4FC;color:#FFFFFF}
-#result[data-theme="dark"] .r-qm.ok{background:#15803D;border-color:#4ADE80;color:#FFFFFF}
-#result[data-theme="dark"] .r-qm.bad{background:#DC2626;border-color:#FCA5A5;color:#FFFFFF}
-#result[data-theme="dark"] .r-qm.nokey{background:#B45309;border-color:#FCD34D;color:#FFFFFF}
-#result[data-theme="dark"] .r-qm:hover{border-color:#FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.r-qmap-leg{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:12.5px;font-weight:500;color:var(--res-text)}
-.r-qmap-leg span{display:inline-flex;align-items:center;gap:6px}
-.r-qmap-dot{width:12px;height:12px;border-radius:3px;border:1.5px solid #64748B;display:inline-block;flex:none}
-.r-qmap-dot.att{background:#1D4ED8;border-color:#1E3A8A}
-.r-qmap-dot.ok{background:#15803D;border-color:#14532D}
-.r-qmap-dot.bad{background:#DC2626;border-color:#991B1B}
-.r-qmap-dot.skip{background:#EEF2F7;border-color:#64748B}
-#result[data-theme="dark"] .r-qmap-dot.skip{background:#1E293B;border-color:#64748B}
-#result[data-theme="dark"] .r-qmap-dot.att{background:#4F46E5;border-color:#A5B4FC}
-#result[data-theme="dark"] .r-qmap-dot.ok{background:#15803D;border-color:#4ADE80}
-#result[data-theme="dark"] .r-qmap-dot.bad{background:#DC2626;border-color:#FCA5A5}
+
+/* ---- Redesigned Section Performance Bento Grid ---- */
+.r-sec-list{display:grid;gap:14px}
+.sp-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:600px){.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media (min-width:1024px){.sp-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}}
+.sp-card{
+  background:var(--res-surface);
+  border:1px solid rgba(29,29,31,.06);
+  border-radius:22px;
+  padding:18px 18px 16px;
+  display:grid;gap:14px;
+  box-shadow:0 4px 20px rgba(15,23,42,.045),0 1px 2px rgba(15,23,42,.03);
+  transition:transform 220ms var(--res-ease),box-shadow 220ms var(--res-ease),border-color 220ms var(--res-ease);
+  animation:spCardRise 480ms var(--res-ease) both;
+  animation-delay:calc(var(--si,0) * 65ms);
+  position:relative;overflow:hidden;
+}
+[data-theme="dark"] .sp-card{border-color:var(--res-divider);box-shadow:0 6px 24px rgba(0,0,0,.32)}
+.sp-card::before{
+  content:"";position:absolute;top:0;left:18px;right:18px;height:3px;
+  border-radius:0 0 9999px 9999px;
+  background:var(--sp-accent,var(--res-accent));opacity:.9;
+}
+.sp-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 28px rgba(15,23,42,.085),0 2px 6px rgba(15,23,42,.04);
+  border-color:rgba(0,113,227,.22);
+}
+[data-theme="dark"] .sp-card:hover{box-shadow:0 14px 32px rgba(0,0,0,.45);border-color:rgba(129,140,248,.38)}
+.sp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sp-meta{display:grid;gap:5px;min-width:0}
+.sp-badge{
+  justify-self:start;display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:9999px;
+  font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--sp-accent,var(--res-accent));background:var(--sp-soft,var(--res-accent-soft));
+}
+.sp-name{font-size:16px;line-height:1.2;font-weight:700;letter-spacing:-.015em;color:var(--res-text)}
+.sp-ring{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center}
+.sp-ring svg{width:46px;height:46px;transform:rotate(-90deg);display:block}
+.sp-ring-bg{fill:none;stroke:var(--res-surface-2);stroke-width:4.5}
+.sp-ring-fg{
+  fill:none;stroke:var(--sp-accent,var(--res-accent));stroke-width:4.5;stroke-linecap:round;
+  transition:stroke-dashoffset 850ms cubic-bezier(.22,1,.36,1);
+}
+.sp-ring-lbl{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:11px;font-weight:700;color:var(--res-text);font-variant-numeric:tabular-nums;
+}
+.sp-score-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.sp-score{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+.sp-score b{font-size:23px;line-height:1;font-weight:700;letter-spacing:-.03em;color:var(--res-text)}
+.sp-score b.neg{color:var(--res-error)}
+.sp-score span{font-size:12.5px;font-weight:500;color:var(--res-text-2)}
+.sp-att{font-size:11.5px;font-weight:600;color:var(--res-text-2);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.sp-bar{
+  display:flex;height:8px;width:100%;border-radius:9999px;overflow:hidden;
+  background:var(--res-surface-2);gap:2px;
+}
+.sp-seg{
+  height:100%;border-radius:9999px;transform-origin:left center;
+  animation:spBarGrow 650ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(120ms + var(--si,0) * 65ms);
+}
+.sp-seg.ok{background:#16A34A}
+.sp-seg.bad{background:#DC2626}
+.sp-seg.nokey{background:#D97706}
+.sp-seg.att{background:var(--res-accent)}
+[data-theme="dark"] .sp-seg.ok{background:#22C55E}
+[data-theme="dark"] .sp-seg.bad{background:#EF4444}
+[data-theme="dark"] .sp-seg.nokey{background:#F59E0B}
+.sp-chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px;align-content:start}
+.sp-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 9px;border-radius:9999px;
+  font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  background:var(--res-surface-2);color:var(--res-text-2);
+}
+.sp-chip i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.sp-chip.ok{background:var(--res-success-soft);color:var(--res-success)}
+.sp-chip.ok i{background:#16A34A}
+.sp-chip.bad{background:var(--res-error-soft);color:var(--res-error)}
+.sp-chip.bad i{background:#DC2626}
+.sp-chip.nokey{background:var(--res-warning-soft);color:var(--res-warning)}
+.sp-chip.nokey i{background:#D97706}
+.sp-chip.skip i{background:#94A3B8}
+[data-theme="dark"] .sp-chip.ok i{background:#4ADE80}
+[data-theme="dark"] .sp-chip.bad i{background:#F87171}
+[data-theme="dark"] .sp-chip.nokey i{background:#FBBF24}
+
+/* ---- Redesigned Question Map Card & Interactive High-Contrast Matrix ---- */
+#rQmap{
+  border-radius:24px;padding:22px 20px;gap:18px;
+  border:1px solid rgba(29,29,31,.06);
+  box-shadow:0 6px 26px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.03);
+  animation:spCardRise 500ms var(--res-ease) both;animation-delay:140ms;
+}
+[data-theme="dark"] #rQmap{border-color:var(--res-divider);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.qm-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.qm-hd-l{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qm-skip-btn{
+  min-height:36px;padding:0 14px;border-radius:9999px;
+  border:1px solid rgba(0,113,227,.22);background:var(--res-accent-soft);color:var(--res-accent);
+  font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+  transition:background 160ms var(--res-ease),transform 140ms var(--res-ease),color 160ms var(--res-ease);
+}
+.qm-skip-btn:hover{background:var(--res-accent);color:var(--res-accent-text);border-color:var(--res-accent)}
+.qm-skip-btn:active{transform:scale(.96)}
+
+/* Interactive legend/filter pills */
+.qm-leg{display:flex;flex-wrap:wrap;gap:8px}
+.qm-pill{
+  min-height:32px;padding:0 11px;border-radius:9999px;
+  border:1px solid var(--res-divider);background:var(--res-surface-2);color:var(--res-text);
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  transition:background 160ms var(--res-ease),border-color 160ms var(--res-ease),transform 120ms var(--res-ease),color 160ms var(--res-ease);
+}
+.qm-pill:hover{border-color:#64748B;transform:translateY(-1px)}
+.qm-pill:active{transform:scale(.96)}
+.qm-pill i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.qm-pill.all i{background:linear-gradient(135deg,#15803D 0 50%,#DC2626 50% 100%)}
+.qm-pill.ok i{background:#15803D}
+.qm-pill.bad i{background:#DC2626}
+.qm-pill.nokey i{background:#B45309}
+.qm-pill.att i{background:#1D4ED8}
+.qm-pill.skip i{background:#E2E8F0;border:1.5px solid #64748B}
+[data-theme="dark"] .qm-pill.skip i{background:#1E293B;border-color:#94A3B8}
+.qm-pill.on{background:#0F172A;border-color:#0F172A;color:#FFFFFF}
+.qm-pill.ok.on{background:#15803D;border-color:#15803D;color:#FFFFFF}
+.qm-pill.bad.on{background:#DC2626;border-color:#DC2626;color:#FFFFFF}
+.qm-pill.nokey.on{background:#B45309;border-color:#B45309;color:#FFFFFF}
+.qm-pill.att.on{background:#1D4ED8;border-color:#1D4ED8;color:#FFFFFF}
+.qm-pill.skip.on{background:#334155;border-color:#334155;color:#FFFFFF}
+.qm-pill.on i{box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+[data-theme="dark"] .qm-pill.on{background:#F1F5F9;border-color:#F1F5F9;color:#0B0F17}
+[data-theme="dark"] .qm-pill.ok.on{background:#16A34A;border-color:#4ADE80;color:#FFFFFF}
+[data-theme="dark"] .qm-pill.bad.on{background:#DC2626;border-color:#FCA5A5;color:#FFFFFF}
+[data-theme="dark"] .qm-pill.nokey.on{background:#B45309;border-color:#FCD34D;color:#FFFFFF}
+[data-theme="dark"] .qm-pill.att.on{background:#4F46E5;border-color:#A5B4FC;color:#FFFFFF}
+[data-theme="dark"] .qm-pill.skip.on{background:#475569;border-color:#CBD5E1;color:#FFFFFF}
+.qm-pill span.qm-pcnt{opacity:.78;font-weight:500}
+
+/* High-contrast tactile rounded-square matrix */
+.r-qmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:9px}
+@media (max-width:420px){.r-qmap-grid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}}
+.r-qm{
+  height:42px;min-width:0;border-radius:12px;padding:0;
+  font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  display:inline-flex;align-items:center;justify-content:center;position:relative;
+  border:1.5px solid #94A3B8;background:#F1F5F9;color:#0F172A;
+  box-shadow:0 1px 2px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform 200ms cubic-bezier(.34,1.4,.64,1),box-shadow 200ms var(--res-ease),opacity 220ms var(--res-ease),filter 220ms var(--res-ease),border-color 180ms var(--res-ease);
+  animation:qmTilePop 380ms cubic-bezier(.34,1.3,.64,1) both;
+  animation-delay:calc(min(var(--qi,0),28) * 16ms);
+}
+.r-qmap-grid.qm-filtered .r-qm{animation:none}
+@media (max-width:420px){.r-qm{height:38px;border-radius:11px;font-size:12.5px}}
+.r-qm.ok{
+  background:linear-gradient(180deg,#1B9E4B 0%,#15803D 100%);
+  border-color:#14532D;color:#FFFFFF;
+  box-shadow:0 2px 6px rgba(21,128,61,.26),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.r-qm.bad{
+  background:linear-gradient(180deg,#E53935 0%,#C62828 100%);
+  border-color:#8E1B1B;color:#FFFFFF;
+  box-shadow:0 2px 6px rgba(220,38,38,.26),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.r-qm.nokey{
+  background:linear-gradient(180deg,#D97706 0%,#B45309 100%);
+  border-color:#78350F;color:#FFFFFF;
+  box-shadow:0 2px 6px rgba(180,83,9,.26),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.r-qm.att{
+  background:linear-gradient(180deg,#2563EB 0%,#1D4ED8 100%);
+  border-color:#1E3A8A;color:#FFFFFF;
+  box-shadow:0 2px 6px rgba(29,78,216,.26),inset 0 1px 0 rgba(255,255,255,.26);
+}
+.r-qm.skip{
+  background:linear-gradient(180deg,#FFFFFF 0%,#EDF2F7 100%);
+  border:1.5px solid #64748B;color:#0F172A;
+  box-shadow:0 1px 3px rgba(15,23,42,.07);
+}
+.r-qm:hover{transform:translateY(-2px) scale(1.06);z-index:2}
+.r-qm.ok:hover{box-shadow:0 6px 14px rgba(21,128,61,.38)}
+.r-qm.bad:hover{box-shadow:0 6px 14px rgba(220,38,38,.38)}
+.r-qm.nokey:hover{box-shadow:0 6px 14px rgba(180,83,9,.38)}
+.r-qm.att:hover{box-shadow:0 6px 14px rgba(29,78,216,.38)}
+.r-qm.skip:hover{border-color:#0F172A;box-shadow:0 5px 12px rgba(15,23,42,.16)}
+.r-qm:active{transform:scale(.93)}
+.r-qm.dim{opacity:.14;filter:grayscale(.65);transform:scale(.88);box-shadow:none}
+.r-qm.dim:hover{opacity:.55;filter:none;transform:scale(.98)}
+#result[data-theme="dark"] .r-qm.skip{
+  background:linear-gradient(180deg,#263349 0%,#1E293B 100%);
+  border-color:#64748B;color:#F8FAFC;
+  box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+}
+#result[data-theme="dark"] .r-qm.ok{border-color:#4ADE80;box-shadow:0 2px 8px rgba(34,197,94,.28)}
+#result[data-theme="dark"] .r-qm.bad{border-color:#FCA5A5;box-shadow:0 2px 8px rgba(239,68,68,.28)}
+#result[data-theme="dark"] .r-qm.nokey{border-color:#FCD34D;box-shadow:0 2px 8px rgba(245,158,11,.28)}
+#result[data-theme="dark"] .r-qm.att{background:linear-gradient(180deg,#6366F1 0%,#4F46E5 100%);border-color:#A5B4FC}
+#result[data-theme="dark"] .r-qm.skip:hover{border-color:#F8FAFC}
+.qm-tip{font-size:12px;color:var(--res-text-2);margin:0}
 
 /* Question review & sticky filter chips */
 .r-rev-wrap{display:grid;gap:12px}
@@ -982,57 +1164,106 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;max-width:100%}
 .katex{font-size:1.02em}
 
-/* Unified Test History (works on light Setup & light/dark Results) */
-.hist{width:100%;display:grid;gap:12px}
-.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:16px;font-weight:600;color:var(--res-text)}
-.hhead .hsb{font-weight:400;font-size:12px;color:var(--res-text-2)}
+/* Unified Test History — Apple-inspired sleek list (Setup & light/dark Results) */
+.hist{width:100%;display:grid;gap:14px}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hhead-l{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hhead-t{font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--res-text)}
+.hhead .hsb{
+  display:inline-flex;align-items:center;padding:3px 10px;border-radius:9999px;
+  font-weight:600;font-size:12px;color:var(--res-text-2);
+  background:var(--res-surface-2);border:1px solid var(--res-divider);
+  font-variant-numeric:tabular-nums;
+}
 .hhead .hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hhead .sbtn,.hhead .himp{
-  min-height:36px;padding:0 12px;font-size:12px;font-weight:500;
+  min-height:36px;padding:0 14px;font-size:12.5px;font-weight:600;gap:6px;
   display:inline-flex;align-items:center;border:1px solid var(--res-divider);
-  background:var(--res-surface);border-radius:10px;color:var(--res-text);position:relative;overflow:hidden;cursor:pointer;
+  background:var(--res-surface);border-radius:9999px;color:var(--res-text);
+  position:relative;overflow:hidden;cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+  transition:transform 140ms var(--res-ease),border-color 160ms var(--res-ease),background 160ms var(--res-ease),color 160ms var(--res-ease);
 }
+.hhead .sbtn:hover,.hhead .himp:hover{border-color:var(--res-accent);color:var(--res-accent);background:var(--res-accent-soft)}
+.hhead .sbtn:active,.hhead .himp:active{transform:scale(.96)}
 .hhead .himp input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .hsearch{
-  width:100%;height:44px;padding:0 14px;border:1px solid var(--res-divider);
-  border-radius:12px;font-size:14px;background:var(--res-surface);color:var(--res-text);
+  width:100%;height:44px;padding:0 16px;border:1px solid var(--res-divider);
+  border-radius:9999px;font-size:14px;background:var(--res-surface);color:var(--res-text);
+  box-shadow:0 1px 3px rgba(15,23,42,.04);
+  transition:border-color 160ms var(--res-ease),box-shadow 160ms var(--res-ease);
 }
-.hlist{display:grid;gap:8px;max-height:440px;overflow:auto;padding-right:2px}
+.hsearch:focus{outline:none;border-color:var(--res-accent);box-shadow:0 0 0 3px var(--res-accent-soft)}
+.hlist{display:grid;gap:10px;max-height:480px;overflow:auto;padding:2px 2px 4px}
 .hcard{
-  display:flex;align-items:center;gap:12px;padding:14px 16px;
-  background:var(--res-surface);border:1px solid var(--res-divider);border-radius:14px;
-  cursor:pointer;transition:border-color 160ms var(--res-ease),background 160ms var(--res-ease);
+  display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px;
+  background:var(--res-surface);
+  border:1px solid rgba(29,29,31,.06);
+  border-radius:20px;
+  box-shadow:0 3px 14px rgba(15,23,42,.045),0 1px 2px rgba(15,23,42,.025);
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:transform 200ms var(--res-ease),border-color 180ms var(--res-ease),box-shadow 200ms var(--res-ease),background 180ms var(--res-ease);
+  animation:hcSlideIn 400ms var(--res-ease) both;
+  animation-delay:calc(min(var(--hi,0),8) * 50ms);
 }
-.hcard:hover{border-color:var(--res-accent)}
-.hcard.on{border-color:var(--res-accent);background:var(--res-accent-soft)}
-.hcard .hl{flex:1;display:grid;gap:3px;min-width:0}
-.hcard .htop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+[data-theme="dark"] .hcard{border-color:var(--res-divider);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.hcard::before{
+  content:"";position:absolute;left:0;top:14px;bottom:14px;width:3.5px;border-radius:0 4px 4px 0;
+  background:transparent;transition:background 180ms var(--res-ease);
+}
+.hcard:hover{
+  transform:translateY(-1.5px);
+  border-color:rgba(0,113,227,.28);
+  box-shadow:0 10px 26px rgba(15,23,42,.085),0 2px 6px rgba(15,23,42,.03);
+}
+[data-theme="dark"] .hcard:hover{border-color:rgba(129,140,248,.4);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.hcard.on{border-color:rgba(0,113,227,.18);background:linear-gradient(90deg,var(--res-accent-soft) 0%,var(--res-surface) 52%)}
+.hcard.on::before{background:var(--res-accent)}
+[data-theme="dark"] .hcard.on{border-color:rgba(129,140,248,.28);background:linear-gradient(90deg,rgba(129,140,248,.16) 0%,var(--res-surface) 56%)}
+.hc-ring{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center}
+.hc-ring svg{width:44px;height:44px;transform:rotate(-90deg);display:block}
+.hc-ring-bg{fill:none;stroke:var(--res-surface-2);stroke-width:4.5}
+.hc-ring-fg{fill:none;stroke:var(--res-accent);stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset 700ms var(--res-ease)}
+.hc-ring-lbl{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:var(--res-text);font-variant-numeric:tabular-nums}
+.hcard .hl{flex:1;display:grid;gap:4px;min-width:0}
+.hcard .htop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .hcard .ebadge{
-  display:inline-block;padding:2px 8px;border-radius:var(--res-r-pill);
-  background:var(--res-accent-soft);color:var(--res-accent);font-size:11px;line-height:1.4;font-weight:500;flex:none;
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--res-r-pill);
+  background:var(--res-accent-soft);color:var(--res-accent);font-size:10.5px;line-height:1.35;font-weight:700;letter-spacing:.02em;flex:none;
 }
 .hcard.on .ebadge{background:var(--res-accent);color:var(--res-accent-text)}
-.hcard .hl b{font-size:14px;font-weight:600;color:var(--res-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hcard .hl .hsub{font-size:12px;color:var(--res-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hcard .hmarks{display:grid;justify-items:end;gap:2px;flex:none}
-.hcard .hs{display:flex;align-items:baseline;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hcard .hs b{font-size:16px;line-height:1.1;font-weight:600;color:var(--res-text)}
-.hcard .hs span{font-size:12px;color:var(--res-text-2)}
-.hcard .hs em{font-style:normal;font-size:12px;color:var(--res-accent);margin-left:4px;font-weight:500}
-.hcard .hstat{font-size:12px;color:var(--res-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.hcard .hstat .ok{color:var(--res-success);font-weight:500}.hcard .hstat .bad{color:var(--res-error);font-weight:500}
-.hcard .hbtns{display:flex;align-items:center;gap:4px;flex:none}
-.hcard .sbtn{
-  min-width:56px;min-height:36px;padding:0 10px;font-size:12px;font-weight:500;
-  border:1px solid var(--res-divider);background:var(--res-surface);color:var(--res-text);border-radius:10px;
+.hc-cur{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;
+  background:var(--res-success-soft);color:var(--res-success);font-size:10.5px;font-weight:700;
 }
+.hcard .hl b{font-size:14.5px;font-weight:650;letter-spacing:-.01em;color:var(--res-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcard .hl .hsub{font-size:12px;color:var(--res-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hcard .hmarks{display:grid;justify-items:end;gap:4px;flex:none}
+.hcard .hs{display:flex;align-items:baseline;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hcard .hs b{font-size:17px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--res-text)}
+.hcard .hs span{font-size:12px;color:var(--res-text-2)}
+.hcard .hstat{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px;font-weight:600;color:var(--res-text-2);font-variant-numeric:tabular-nums}
+.hcard .hstat .ok{color:var(--res-success)}
+.hcard .hstat .bad{color:var(--res-error)}
+.hcard .hstat .nk{color:var(--res-warning)}
+.hcard .hbtns{display:flex;align-items:center;gap:6px;flex:none}
+.hcard .sbtn{
+  min-width:60px;min-height:36px;padding:0 12px;font-size:12px;font-weight:600;
+  border:1px solid var(--res-divider);background:var(--res-surface-2);color:var(--res-text);border-radius:9999px;
+  transition:background 150ms var(--res-ease),color 150ms var(--res-ease),border-color 150ms var(--res-ease);
+}
+.hcard .sbtn:hover{background:var(--res-accent);border-color:var(--res-accent);color:var(--res-accent-text)}
+.hcard.on .sbtn{background:transparent;border-color:rgba(0,113,227,.3);color:var(--res-accent)}
 .hcard .hdel{
-  width:36px;height:36px;border:1px solid transparent;background:transparent;
-  color:var(--res-text-2);border-radius:10px;font-size:18px;line-height:1;padding:0;
+  width:34px;height:34px;border:0;background:transparent;
+  color:var(--res-text-2);border-radius:9999px;font-size:18px;line-height:1;padding:0;
+  transition:background 150ms var(--res-ease),color 150ms var(--res-ease);
 }
 .hcard .hdel:hover{color:var(--res-error);background:var(--res-error-soft)}
-@media (max-width:520px){
-  .hcard{flex-wrap:wrap;gap:8px}.hcard .hl{flex-basis:100%}.hcard .hmarks{justify-items:start;flex:1}
+@media (max-width:560px){
+  .hcard{flex-wrap:wrap;gap:10px;padding:14px 14px 14px 16px}
+  .hcard .hl{flex-basis:calc(100% - 58px)}
+  .hcard .hmarks{justify-items:start;flex:1;padding-left:0}
 }
 @media (max-width:390px){
   .r-tiles-scored{grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1087,7 +1318,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.8.0</footer>
+<footer>Version : 1.9.0</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -2184,22 +2415,33 @@ function drawHist(keepFocusId){
   const h=getHist();
   const q=hQuery.trim().toLowerCase();
   const shown=q?h.filter(R=>`${R.exam||''} ${R.title||''} ${R.paper||''} ${fmtDate(R.at)}`.toLowerCase().includes(q)):h;
-  const card=(R,mark)=>{
-    const m=sumR(R);const pct=m.max?Math.max(0,m.tot)/m.max*100:0;const on=mark&&curR&&curR.id===R.id;
+  const icExp=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>`;
+  const icImp=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>`;
+  const card=(R,mark,idx)=>{
+    const m=sumR(R);const pct=m.max?Math.max(0,Math.min(100,m.tot/m.max*100)):0;const on=mark&&curR&&curR.id===R.id;
     const exam=R.exam||inferExam(R.title,R.paper);
     const paper=(R.paper||'').replace(/\.pdf$/i,'');
     const sub=`${fmtDate(R.at)}${paper?' · '+paper:''} · ${fmtT(R.used||0)}`;
-    const stat=R.haveKey?`<span class="ok">${m.ok}✓</span> <span class="bad">${m.bad}✗</span> ${m.unatt}–`:`${m.att}/${R.rows.length} att`;
-    return `<div class="hcard${on?' on':''}" data-h="${R.id}" role="button" tabindex="0" aria-label="View full details for ${esc(exam)} ${esc(R.title)}">
+    const nk=(R.rows||[]).filter(e=>e.r!=null&&e.res==='nokey').length;
+    const stat=R.haveKey
+      ? `<span class="ok">${m.ok}✓</span><span class="bad">${m.bad}✗</span>${nk>0?`<span class="nk">${nk}?</span>`:''}<span>${m.unatt}–</span>`
+      : `<span>${m.att}/${(R.rows||[]).length} attempted</span>`;
+    const r=17,c=2*Math.PI*r,off=R.haveKey?c*(1-pct/100):c;
+    const ringCol=R.haveKey?(m.tot<0?'var(--res-error)':pct>=70?'var(--res-success)':pct>=40?'var(--res-accent)':'var(--res-warning)'):'var(--res-divider)';
+    return `<div class="hcard${on?' on':''}" style="--hi:${idx}" data-h="${R.id}" role="button" tabindex="0" aria-label="View full details for ${esc(exam)} ${esc(R.title)}">
+      <div class="hc-ring" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><circle class="hc-ring-bg" cx="22" cy="22" r="${r}"/><circle class="hc-ring-fg" cx="22" cy="22" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="stroke:${ringCol}"/></svg>
+        <span class="hc-ring-lbl">${R.haveKey?Math.round(pct)+'%':'—'}</span>
+      </div>
       <div class="hl">
-        <div class="htop"><span class="ebadge">${esc(exam)}</span><b>${esc(R.title)}</b></div>
+        <div class="htop"><span class="ebadge">${esc(exam)}</span>${on?'<span class="hc-cur">● Current</span>':''}<b>${esc(R.title)}</b></div>
         <span class="hsub">${esc(sub)}</span>
       </div>
       <div class="hmarks">
-        <div class="hs"><b>${R.haveKey?m.tot.toFixed(2):'—'}</b><span>/ ${m.max}</span><em>${R.haveKey?pct.toFixed(1)+'%':'no key'}</em></div>
+        <div class="hs"><b>${R.haveKey?fmtNum(m.tot):'—'}</b><span>/ ${fmtNum(m.max)}</span></div>
         <div class="hstat">${stat}</div>
       </div>
-      <div class="hbtns"><button type="button" class="sbtn" data-h="${R.id}">${on?'Showing':'View'}</button><button type="button" class="hdel" data-del="${R.id}" title="Delete this record" aria-label="Delete record">×</button></div>
+      <div class="hbtns"><button type="button" class="sbtn" data-h="${R.id}">${on?'Open':'View'}</button><button type="button" class="hdel" data-del="${R.id}" title="Delete this record" aria-label="Delete record">×</button></div>
     </div>`;
   };
   for(const id of ['#histR','#histS']){
@@ -2208,9 +2450,9 @@ function drawHist(keepFocusId){
     const existingList=el.querySelector('.hlist');
     const searchHtml=h.length>=6?`<input type="search" class="hsearch" data-hq="${id}" value="${esc(hQuery)}" placeholder="Search ${h.length} saved tests (exam, name, date)…">`:'';
     if(keepFocusId===id&&existingList){
-      existingList.innerHTML=shown.length?shown.map(R=>card(R,id==='#histR')).join(''):'<p class="note" style="margin:6px 0">No matching tests found.</p>';
+      existingList.innerHTML=shown.length?shown.map((R,i)=>card(R,id==='#histR',i)).join(''):'<p class="note" style="margin:6px 0">No matching tests found.</p>';
     }else{
-      el.innerHTML=`<div class="hhead"><div>Test History <span class="hsb">(${h.length} saved · kept forever)</span></div><div class="hact"><button type="button" class="sbtn" data-exp="1">Export JSON</button><label class="himp">Import JSON<input type="file" data-imp="1" accept="application/json,.json"></label></div></div>${searchHtml}<div class="hlist">${shown.length?shown.map(R=>card(R,id==='#histR')).join(''):'<p class="note" style="margin:6px 0">No matching tests found.</p>'}</div>`;
+      el.innerHTML=`<div class="hhead"><div class="hhead-l"><span class="hhead-t">Test History</span><span class="hsb">${h.length} saved · kept forever</span></div><div class="hact"><button type="button" class="sbtn" data-exp="1">${icExp}Export</button><label class="himp">${icImp}Import<input type="file" data-imp="1" accept="application/json,.json"></label></div></div>${searchHtml}<div class="hlist">${shown.length?shown.map((R,i)=>card(R,id==='#histR',i)).join(''):'<p class="note" style="margin:6px 0">No matching tests found.</p>'}</div>`;
     }
     el.classList.remove('hide');
   }
@@ -2722,48 +2964,102 @@ function renderResult(R,opts){
   const mSet=$('#rmSettings');if(mSet)mSet.onclick=()=>{closeResMenu();openSettings()};
   const mTheme=$('#rmTheme');if(mTheme)mTheme.onclick=()=>{closeResMenu();const next=getTheme()==='dark'?'light':'dark';LS.set(THEME_KEY,next);renderResult(curR,{skipEnter:true})};
 
-  /* 8. Section Performance Cards */
+  /* 8. Section Breakdown — Bento Analytics Grid with Animated Mini-Rings */
   const secsR=[...new Set(rows.map(e=>e.sec))].sort();
-  $('#secList').innerHTML=`<div class="r-rev-hd"><h2 class="rcard-t">Section performance</h2><span class="rcard-c">${secsR.length} section${secsR.length===1?'':'s'}</span></div>`+secsR.map(s=>{
+  const secAccentMap=isDark
+    ? {MCQ:['#60A5FA','rgba(96,165,250,.15)'],MSQ:['#A78BFA','rgba(167,139,250,.15)'],NAT:['#2DD4BF','rgba(45,212,191,.15)'],TF:['#FB923C','rgba(251,146,60,.15)']}
+    : {MCQ:['#0071E3','#E8F3FF'],MSQ:['#7C3AED','#F3EEFF'],NAT:['#0F766E','#E6F7F5'],TF:['#C2410C','#FFF1EB']};
+  const spR=18,spC=2*Math.PI*spR;
+  const spCards=secsR.map((s,si)=>{
     const es=rows.filter(x=>x.sec===s);
+    const tp=es[0]?es[0].t:'';
+    const [accCol,softCol]=secAccentMap[tp]||secAccentMap.MCQ;
     const sTotal=es.length,sAtt=es.filter(x=>x.r!=null).length;
-    const sOk=es.filter(x=>x.res==='ok'||x.res==='mta').length,sBad=es.filter(x=>x.res==='bad').length;
+    const sOk=es.filter(x=>x.res==='ok'||x.res==='mta').length;
+    const sBad=es.filter(x=>x.res==='bad').length;
+    const sNk=es.filter(x=>x.r!=null&&x.res==='nokey').length;
+    const sSkip=Math.max(0,sTotal-sAtt);
     const sMax=es.reduce((a,x)=>a+x.m,0),sNet=r2(es.reduce((a,x)=>a+x.got,0));
+    const sGraded=sOk+sBad;
+    const sAcc=haveKey&&sGraded>0?Math.round(sOk/sGraded*100):null;
+    const sRingPct=haveKey?(sAcc!=null?sAcc:0):(sTotal>0?Math.round(sAtt/sTotal*100):0);
+    const sOff=spC*(1-sRingPct/100);
+    const den=Math.max(1,sTotal);
     const bar=haveKey
-      ? `${sOk?`<span class="r-seg ok" style="width:${sOk/Math.max(1,sTotal)*100}%"></span>`:''}${sBad?`<span class="r-seg bad" style="width:${sBad/Math.max(1,sTotal)*100}%"></span>`:''}`
-      : `${sAtt?`<span class="r-seg att" style="width:${sAtt/Math.max(1,sTotal)*100}%"></span>`:''}`;
-    return `<div class="r-sec-card">
-      <div class="r-sec-top">
-        <span class="r-sec-name">Section ${esc(s)} · ${esc(typeDisp(es[0]?es[0].t:''))}</span>
-        <span class="r-sec-att">${sAtt} / ${sTotal} attempted</span>
+      ? `${sOk?`<span class="sp-seg ok" style="width:${sOk/den*100}%"></span>`:''}${sBad?`<span class="sp-seg bad" style="width:${sBad/den*100}%"></span>`:''}${sNk?`<span class="sp-seg nokey" style="width:${sNk/den*100}%"></span>`:''}`
+      : `${sAtt?`<span class="sp-seg att" style="width:${sAtt/den*100}%"></span>`:''}`;
+    const chips=haveKey
+      ? `<span class="sp-chip ok"><i></i>${sOk} correct</span><span class="sp-chip bad"><i></i>${sBad} wrong</span>${sNk?`<span class="sp-chip nokey"><i></i>${sNk} no key</span>`:''}${sSkip?`<span class="sp-chip skip"><i></i>${sSkip} skipped</span>`:''}`
+      : `<span class="sp-chip"><i></i>${sAtt} attempted</span><span class="sp-chip skip"><i></i>${sSkip} skipped</span>`;
+    return `<article class="sp-card" style="--si:${si};--sp-accent:${accCol};--sp-soft:${softCol}">
+      <div class="sp-top">
+        <div class="sp-meta">
+          <span class="sp-badge">Section ${esc(s)}</span>
+          <span class="sp-name">${esc(typeDisp(tp))}</span>
+        </div>
+        <div class="sp-ring" aria-label="${haveKey?(sAcc!=null?sAcc+'% accuracy':'No graded answers'):sRingPct+'% attempted'}">
+          <svg viewBox="0 0 46 46" aria-hidden="true">
+            <circle class="sp-ring-bg" cx="23" cy="23" r="${spR}"/>
+            <circle class="sp-ring-fg" data-sp-off="${sOff.toFixed(2)}" cx="23" cy="23" r="${spR}" stroke-dasharray="${spC.toFixed(2)}" stroke-dashoffset="${spC.toFixed(2)}"/>
+          </svg>
+          <span class="sp-ring-lbl">${haveKey?(sAcc!=null?sAcc+'%':'—'):sRingPct+'%'}</span>
+        </div>
       </div>
-      <div class="r-segbar">${bar}</div>
-      ${haveKey?`<div class="r-sec-row">
-        <span class="r-sec-metric ok">${IC.ok}${sOk} correct</span>
-        <span class="r-sec-metric bad">${IC.bad}${sBad} wrong</span>
-        <span class="r-sec-metric net">${sNet} / ${sMax}</span>
-      </div>`:''}
-    </div>`;
+      <div class="sp-score-row">
+        <div class="sp-score">${haveKey?`<b class="${sNet<0?'neg':''}">${fmtNum(sNet)}</b><span>/ ${fmtNum(sMax)}</span>`:`<b>${sAtt}</b><span>/ ${sTotal}</span>`}</div>
+        <span class="sp-att">${haveKey?`${sAtt} / ${sTotal} att`:`${sMax} marks`}</span>
+      </div>
+      <div class="sp-bar" aria-hidden="true">${bar}</div>
+      <div class="sp-chips">${chips}</div>
+    </article>`;
   }).join('');
+  $('#secList').innerHTML=`<div class="r-sec-head"><div class="r-sec-head-l"><h2 class="r-sec-h2">Section breakdown</h2><span class="r-sec-cnt">${secsR.length} section${secsR.length===1?'':'s'}</span></div></div><div class="sp-grid">${spCards}</div>`;
 
-  /* 10. Compact Question Map */
-  const qmapBtns=[...rows].sort((a,b)=>(+a.n||0)-(+b.n||0)).map(e=>{
+  // Animate mini section rings smoothly (respecting reduced motion)
+  const spReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spCircles=$$('#secList .sp-ring-fg');
+  if(spReduced){spCircles.forEach(c=>c.setAttribute('stroke-dashoffset',c.dataset.spOff||'0'))}
+  else{requestAnimationFrame(()=>requestAnimationFrame(()=>spCircles.forEach(c=>c.setAttribute('stroke-dashoffset',c.dataset.spOff||'0'))))}
+
+  /* 10. Interactive High-Contrast Question Map (strictly sorted starting from 1) */
+  const sortedRows=[...rows].sort((a,b)=>(+a.n||0)-(+b.n||0));
+  let qmOk=0,qmBad=0,qmNk=0,qmAtt=0,qmSkip=0;
+  const qmapBtns=sortedRows.map((e,idx)=>{
     let cls='skip',lbl='Skipped';
     if(e.r!=null){
-      if(!haveKey){cls='att';lbl='Attempted'}
-      else if(e.res==='ok'||e.res==='mta'){cls='ok';lbl='Correct'}
-      else if(e.res==='bad'){cls='bad';lbl='Wrong'}
-      else{cls='nokey';lbl='No key'}
-    }
-    return `<button type="button" class="r-qm ${cls}" data-qmn="${e.n}" aria-label="Question ${e.n}: ${lbl}">${e.n}</button>`;
+      if(!haveKey){cls='att';lbl='Attempted';qmAtt++}
+      else if(e.res==='ok'||e.res==='mta'){cls='ok';lbl='Correct';qmOk++}
+      else if(e.res==='bad'){cls='bad';lbl='Wrong';qmBad++}
+      else{cls='nokey';lbl='No key';qmNk++}
+    }else{qmSkip++}
+    return `<button type="button" class="r-qm ${cls}" style="--qi:${idx}" data-qmn="${e.n}" data-qst="${cls}" aria-label="Question ${e.n}: ${lbl}">${e.n}</button>`;
   }).join('');
-  const leg=haveKey
-    ? `<span><i class="r-qmap-dot ok"></i>Correct</span><span><i class="r-qmap-dot bad"></i>Wrong</span><span><i class="r-qmap-dot skip"></i>Skipped</span>`
-    : `<span><i class="r-qmap-dot att"></i>Attempted</span><span><i class="r-qmap-dot skip"></i>Skipped</span>`;
-  $('#rQmap').innerHTML=`<div class="rcard-hd"><h2 class="rcard-t">Question map</h2>${unatt>0?`<button type="button" class="r-btn r-btn-ghost" id="bRevSkip">Review skipped (${unatt})</button>`:''}</div>
+  const pills=haveKey
+    ? `<button type="button" class="qm-pill all on" data-qmf="all"><i></i>All <span class="qm-pcnt">${sortedRows.length}</span></button>`
+      + `<button type="button" class="qm-pill ok" data-qmf="ok"><i></i>Correct <span class="qm-pcnt">${qmOk}</span></button>`
+      + `<button type="button" class="qm-pill bad" data-qmf="bad"><i></i>Wrong <span class="qm-pcnt">${qmBad}</span></button>`
+      + (qmNk>0?`<button type="button" class="qm-pill nokey" data-qmf="nokey"><i></i>No key <span class="qm-pcnt">${qmNk}</span></button>`:'')
+      + `<button type="button" class="qm-pill skip" data-qmf="skip"><i></i>Skipped <span class="qm-pcnt">${qmSkip}</span></button>`
+    : `<button type="button" class="qm-pill all on" data-qmf="all"><i></i>All <span class="qm-pcnt">${sortedRows.length}</span></button>`
+      + `<button type="button" class="qm-pill att" data-qmf="att"><i></i>Attempted <span class="qm-pcnt">${qmAtt}</span></button>`
+      + `<button type="button" class="qm-pill skip" data-qmf="skip"><i></i>Skipped <span class="qm-pcnt">${qmSkip}</span></button>`;
+  $('#rQmap').innerHTML=`<div class="qm-hd">
+    <div class="qm-hd-l"><h2 class="r-sec-h2">Question map</h2><span class="r-sec-cnt">${sortedRows.length} question${sortedRows.length===1?'':'s'}</span></div>
+    ${qmSkip>0?`<button type="button" class="qm-skip-btn" id="bRevSkip">${IC.skip}Review skipped (${qmSkip})</button>`:''}
+  </div>
+  <div class="qm-leg" role="group" aria-label="Filter question map by status">${pills}</div>
   <div class="r-qmap-grid">${qmapBtns}</div>
-  <div class="r-qmap-leg">${leg}</div>`;
+  <p class="qm-tip">Tap a status pill to highlight · Tap any number to inspect your answer &amp; time spent.</p>`;
   const rsBtn=$('#bRevSkip');if(rsBtn)rsBtn.onclick=jumpToSkipped;
+  const qmGrid=$('#rQmap .r-qmap-grid');
+  const qmPills=$$('#rQmap .qm-pill');
+  qmPills.forEach(p=>p.onclick=()=>{
+    const f=p.dataset.qmf;
+    const next=(f!=='all'&&p.classList.contains('on'))?'all':f;
+    if(qmGrid)qmGrid.classList.add('qm-filtered');
+    qmPills.forEach(x=>x.classList.toggle('on',x.dataset.qmf===next));
+    $$('#rQmap .r-qm').forEach(tile=>tile.classList.toggle('dim',next!=='all'&&tile.dataset.qst!==next));
+  });
 
   /* 9. Question Review */
   renderQuestionReviewOnly();
@@ -3184,7 +3480,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.9.0';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
