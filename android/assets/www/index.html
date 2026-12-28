@@ -125,57 +125,21 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
   </div>
   <div class="bd">
    <div class="hist hide" id="histS" style="max-width:none"></div>
-   <div class="fld"><b>Exam Mode</b>
-    <div class="row">
-     <div class="mode-toggle" role="group" aria-label="Exam Mode">
-      <button type="button" id="bModeJAM" class="on" aria-pressed="true">JAM Mode</button>
-      <button type="button" id="bModeNonJAM" aria-pressed="false">Non-JAM Mode</button>
-     </div>
-    </div>
-    <div class="mode-note" id="modeNote">Locked to actual <b>IIT JAM</b> pattern: <b>180 min</b> · Section A (MCQ, Q1–30), Section B (MSQ, Q31–40), Section C (NAT, Q41–60).</div>
-   </div>
    <div class="fld"><b>1. Question paper (PDF)</b>
     <div class="row"><label class="fbtn">Choose question paper PDF<input type="file" id="fPaper" accept="application/pdf,.pdf"></label><span class="msg" id="mPaper">No file chosen.</span></div>
    </div>
    <div class="fld"><b>2. Answer key (PDF or JSON) — optional, can be added after the test too</b>
     <div class="row"><label class="fbtn">Choose answer key (PDF / JSON)<input type="file" id="fKey" accept="application/pdf,.pdf,application/json,.json,.txt"></label><button class="sbtn" id="bPasteKey">Paste JSON instead</button><span class="msg" id="mKey">No key loaded.</span></div>
-    <div id="pasteBox" class="hide" style="display:grid;gap:8px"><textarea id="tKey" placeholder='{"exam":"IIT JAM","title":"JAM 2025 Mathematics (MA)","answers":{"1":"B","31":"A,C","41":"2.40 to 2.60","55":"True"}}'></textarea><div><button class="sbtn" id="bUseKey">Use this JSON key</button></div></div>
+    <div id="pasteBox" class="hide" style="display:grid;gap:8px"><textarea id="tKey" placeholder='{"duration":180,"answers":{"1":"B","31":"A,C","41":"2.40 to 2.60","55":"True"}}'></textarea><div><button class="sbtn" id="bUseKey">Use this JSON key</button></div></div>
    </div>
    <div class="grid3">
-    <label class="fld"><b>Which exam</b><input id="iExam" list="examList" value="IIT JAM" placeholder="e.g. IIT JAM, GATE, CSIR NET"><datalist id="examList"><option value="IIT JAM"></option><option value="GATE"></option><option value="CSIR NET"></option><option value="CUET PG"></option><option value="TIFR"></option><option value="NBHM"></option><option value="ISI"></option><option value="CMI"></option><option value="JEST"></option><option value="Mock Test"></option></datalist></label>
-    <label class="fld"><b>Exam name / Paper title</b><input id="iTitle" value="Mathematics Mock Exam"></label>
-    <label class="fld"><b>Candidate name</b><input id="iName" value="John Smith"></label>
+    <label class="fld"><b>Exam name / Paper title</b><input id="iTitle" placeholder="Auto-detected from PDF"></label>
     <label class="fld"><b>Paper layout</b><select id="iLayout"><option value="auto">Auto-detect</option><option value="page">One question per page</option><option value="flow">Several questions per page</option></select></label>
     <label class="fld"><b>Duration (minutes)</b><input id="iDur" type="number" min="1" max="600" value="180" inputmode="numeric"></label>
    </div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
-   <details><summary>Answer key JSON format</summary>
-    <p class="note">MCQ: one letter (A–D). MSQ: letters separated by commas (A,C). NAT: a number or a range "min to max". True/False: "True", "False", "T", or "F". "MTA" gives marks to all. In <b>Non-JAM Mode</b>, mixed questions are automatically grouped into exact order: <b>MCQ → MSQ → NAT → True/False</b> using their corresponding answer key — question text is never changed.</p>
-<pre id="sample">{
-  "exam": "IIT JAM",
-  "title": "JAM 2025 Mathematics (MA)",
-  "duration": 180,
-  "answers": {
-    "1": "B",
-    "2": "D",
-    "31": "A,C",
-    "32": "B,C,D",
-    "41": "2.40 to 2.60",
-    "42": 7
-  }
-}
-
-// Detailed form also works:
-{ "answers": [
-    { "q": 1,  "type": "MCQ", "key": "B",          "marks": 1 },
-    { "q": 31, "type": "MSQ", "key": ["A","C"],    "marks": 2 },
-    { "q": 41, "type": "NAT", "key": {"min": 2.4, "max": 2.6}, "marks": 1 }
-] }</pre>
-    <button class="sbtn" id="bCopySample">Copy sample</button>
-   </details>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="note">Works best with official-style JAM papers where questions start with "Q.1", "Q.2"… and options are "(A)", "(B)", "(C)", "(D)". Each question is drawn straight from the PDF at your screen's full resolution. Scanned PDFs (no selectable text) open in full-page mode. All your test results stay saved privately on this device forever (use Export JSON anytime for backup).</p>
-   <p class="home-ver" id="homeVer">Version 1.9.5</p>
+   <p class="home-ver" id="homeVer">Version 1.9.6</p>
   </div>
  </div>
 </main>
@@ -290,7 +254,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
  </div>
  <button id="tog" aria-label="Toggle question palette">›</button>
  <aside id="right">
-  <div class="prof"><svg viewBox="0 0 110 118" aria-hidden="true"><defs><linearGradient id="gq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd8e3"/><stop offset="1" stop-color="#6b7a8c"/></linearGradient></defs><path d="M8 118c2-26 18-38 47-38s45 12 47 38z" fill="url(#gq)" stroke="#55606e"/><path d="M47 82l8 22 8-22z" fill="#fff"/><path d="M53 86h4l2 22-4 6-4-6z" fill="#4b5664"/><ellipse cx="55" cy="44" rx="25" ry="31" fill="url(#gq)" stroke="#55606e"/><path d="M30 40c0-22 14-29 25-29s25 7 25 29c-6-9-14-12-25-12s-19 3-25 12z" fill="#5c6878"/><ellipse cx="45" cy="44" rx="9" ry="6" fill="#e8eef5" opacity=".8"/><ellipse cx="65" cy="44" rx="9" ry="6" fill="#e8eef5" opacity=".8"/></svg><b id="cname">John Smith</b></div>
+  <div class="prof"><svg viewBox="0 0 110 118" aria-hidden="true"><defs><linearGradient id="gq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd8e3"/><stop offset="1" stop-color="#6b7a8c"/></linearGradient></defs><path d="M8 118c2-26 18-38 47-38s45 12 47 38z" fill="url(#gq)" stroke="#55606e"/><path d="M47 82l8 22 8-22z" fill="#fff"/><path d="M53 86h4l2 22-4 6-4-6z" fill="#4b5664"/><ellipse cx="55" cy="44" rx="25" ry="31" fill="url(#gq)" stroke="#55606e"/><path d="M30 40c0-22 14-29 25-29s25 7 25 29c-6-9-14-12-25-12s-19 3-25 12z" fill="#5c6878"/><ellipse cx="45" cy="44" rx="9" ry="6" fill="#e8eef5" opacity=".8"/><ellipse cx="65" cy="44" rx="9" ry="6" fill="#e8eef5" opacity=".8"/></svg><b id="cname">Candidate</b></div>
   <div class="legend" id="legend"></div>
   <div class="secbar" id="secbarT">Section A</div>
   <div class="choose">Choose a Question</div>
@@ -493,8 +457,10 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .ap-score-num.compact{font-size:34px}
 .ap-score-num.neg{color:var(--res-error)}
 .ap-score-max{font-size:18px;font-weight:500;color:var(--res-text-2);font-variant-numeric:tabular-nums}
-.ap-acc{margin-top:4px;font-size:14px;font-weight:600;color:var(--res-text-2);font-variant-numeric:tabular-nums}
+.ap-acc{margin-top:3px;font-size:13px;font-weight:600;color:var(--res-text-2);font-variant-numeric:tabular-nums;line-height:1.35}
 .ap-acc b{color:var(--res-accent);font-weight:600}
+.ap-pct{margin-top:4px;font-size:13.5px;font-weight:600;color:var(--res-text);font-variant-numeric:tabular-nums;line-height:1.25}
+.ap-pct b{color:var(--res-accent);font-weight:700}
 .ap-key-edited{
   display:inline-flex;align-items:center;gap:5px;
   padding:4px 10px;border-radius:9999px;
@@ -515,15 +481,16 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .ap-tile b{font-size:24px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ap-tile span{font-size:12px;line-height:1.2;font-weight:500}
 
-/* 6. Summary strip */
+/* 6. Summary strip (Total | Attempted | Skipped | Time) */
 .ap-strip{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   padding-top:16px;border-top:1px solid var(--res-divider);
 }
-.ap-scol{display:grid;justify-items:center;gap:3px;padding:2px 6px;min-width:0}
+.ap-scol{display:grid;justify-items:center;gap:3px;padding:2px 4px;min-width:0}
 .ap-scol + .ap-scol{border-left:1px solid var(--res-divider)}
-.ap-scol-hd{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--res-text-2)}
-.ap-scol b{font-size:18px;line-height:1.2;font-weight:600;color:var(--res-text);font-variant-numeric:tabular-nums}
+.ap-scol-hd{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--res-text-2);white-space:nowrap}
+.ap-scol-hd svg{width:12px;height:12px;flex:none}
+.ap-scol b{font-size:16.5px;line-height:1.2;font-weight:600;color:var(--res-text);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* 7. Quiet "Edit answer key" link at bottom */
 .ap-link-row{display:flex;justify-content:center;padding-top:4px}
@@ -1228,7 +1195,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.5</footer>
+<footer>Version : 1.9.6</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1274,7 +1241,7 @@ const PDFJS=window.pdfjsLib;
 if(PDFJS) PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 const S={pdf:null,bytes:null,paperName:'',paperId:'',pages:[],all:[],rawQ:[],Q:[],secTypes:{},X1:0,X2:600,pageMode:false,key:{},keyMeta:{},examMode:'jam',
-  resp:{},st:{},sel:null,cur:0,timeLeft:10800,dur:180,tq:{},zoom:1,name:'John Smith',exam:'IIT JAM',title:'Mathematics Mock Exam',running:false,submitted:false,marks:{}};
+  resp:{},st:{},sel:null,cur:0,timeLeft:10800,dur:180,tq:{},zoom:1,name:'',exam:'',title:'',running:false,submitted:false,marks:{}};
 
 /* ---------------- storage ---------------- */
 const IDB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('jamsim',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
@@ -1585,16 +1552,34 @@ function inferTypeFromKey(k){
   if(Array.isArray(a.l)&&a.l.length===1)return 'MCQ';
   return k.type||null;
 }
+function computeDynamicMarksMap(items,getType){
+  const map={};
+  const byType={MCQ:[],MSQ:[],NAT:[],TF:[]};
+  for(const it of (items||[])){
+    const t=getType(it)||'MCQ';
+    if(!byType[t])byType[t]=[];
+    byType[t].push(it);
+  }
+  for(const t of Object.keys(byType))byType[t].sort((a,b)=>(+a.n||0)-(+b.n||0));
+  // MCQ: first 33.3% -> 1 mark (-1/3 neg), remaining 66.7% -> 2 marks (-2/3 neg)
+  const mcqs=byType.MCQ;
+  const mcq1=Math.round(mcqs.length/3);
+  mcqs.forEach((it,i)=>{map[it.n]=i<mcq1?1:2});
+  // MSQ: all 2 marks (no negative)
+  for(const it of byType.MSQ)map[it.n]=2;
+  // NAT: first 50% -> 1 mark (no negative), remaining 50% -> 2 marks (no negative)
+  const nats=byType.NAT;
+  const nat1=Math.round(nats.length/2);
+  nats.forEach((it,i)=>{map[it.n]=i<nat1?1:2});
+  // True/False: 2 marks (no negative)
+  for(const it of byType.TF)map[it.n]=2;
+  return map;
+}
 function applyExamModeGrouping(){
   const src=(S.rawQ&&S.rawQ.length)?S.rawQ:S.Q;
-  if(!src||!src.length){S.Q=[];S.secTypes={};return}
-  if(S.examMode==='jam'){
-    S.secTypes={A:'MCQ',B:'MSQ',C:'NAT'};
-    S.Q=src.map(q=>({...q,sec:defSec(q.n),autoType:undefined})).sort((a,b)=>a.n-b.n);
-    return;
-  }
-  // Non-JAM Mode: automatically categorize each question from its corresponding answer key
-  // Exact fixed section order: MCQ first -> MSQ second -> NAT third -> True/False very last
+  if(!src||!src.length){S.Q=[];S.secTypes={};S.marks={};return}
+  // Single flexible mode: auto-categorize from answer key (or paper section header fallback)
+  // Fixed order: MCQ -> MSQ -> NAT -> True/False; never lock counts or duration
   const ORDER=['MCQ','MSQ','NAT','TF'];
   const tagged=src.map(q=>{
     const k=S.key[q.n];
@@ -1608,42 +1593,23 @@ function applyExamModeGrouping(){
   tagged.forEach(q=>{q.sec=tpToSec[q.autoType]||'A'});
   tagged.sort((a,b)=>ORDER.indexOf(a.autoType)-ORDER.indexOf(b.autoType)||a.n-b.n);
   S.Q=tagged;
+  S.marks=computeDynamicMarksMap(S.Q,q=>q.autoType);
 }
-function setExamMode(mode){
-  S.examMode=mode==='nonjam'?'nonjam':'jam';
-  const isJAM=S.examMode==='jam';
-  const bj=$('#bModeJAM'),bn=$('#bModeNonJAM'),note=$('#modeNote'),ex=$('#iExam'),dur=$('#iDur');
-  if(bj){bj.classList.toggle('on',isJAM);bj.setAttribute('aria-pressed',String(isJAM))}
-  if(bn){bn.classList.toggle('on',!isJAM);bn.setAttribute('aria-pressed',String(!isJAM))}
-  if(isJAM){
-    if(ex){ex.value='IIT JAM';ex.disabled=true}
-    if(dur){dur.value=180;dur.disabled=true}
-    if(note)note.innerHTML='Locked to actual <b>IIT JAM</b> pattern: <b>180 min</b> · Section A (MCQ, Q1–30), Section B (MSQ, Q31–40), Section C (NAT, Q41–60).';
-  }else{
-    if(ex){
-      ex.disabled=false;
-      if(S.paperName&&(!ex.value.trim()||ex.value.trim()==='IIT JAM')){
-        ex.value=inferExam(titleFromPaperName(S.paperName),S.paperName,'nonjam');
-      }else if(!S.paperName&&ex.value.trim()==='IIT JAM'){
-        ex.value='Mock Test';
-      }
-    }
-    if(dur){dur.disabled=false}
-    if(note)note.innerHTML='<b>Non-JAM mixed mode:</b> auto-categorizes from answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b>. Marks: <b>MCQ +2 / −2/3</b> · <b>MSQ +2 / 0</b> · <b>NAT +2 / 0</b>. Questions stay 100% unchanged.';
-  }
+function setExamMode(){
+  S.examMode='unified';
+  const dur=$('#iDur');if(dur)dur.disabled=false;
   applyExamModeGrouping();
   if(S.pdf&&S.Q.length)setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
 }
 function qType(q){
-  if(S.examMode==='jam')return {A:'MCQ',B:'MSQ',C:'NAT'}[q.sec]||'MCQ';
   if(q.autoType)return q.autoType;
   const k=S.key[q.n];
   return inferTypeFromKey(k)||normType(k&&k.type)||S.secTypes[q.sec]||{A:'MCQ',B:'MSQ',C:'NAT',D:'TF'}[q.sec]||'MCQ';
 }
 function qMarks(q){
-  if(S.examMode==='jam')return S.marks[q.n]||defMarks(q.n);
-  // Non-JAM mixed mode: questions may be out of order; all MCQ/MSQ/NAT/TF carry 2 marks (MCQ -2/3, others 0)
-  return 2;
+  if(S.marks&&S.marks[q.n])return S.marks[q.n];
+  const map=computeDynamicMarksMap(S.Q,x=>qType(x));
+  return map[q.n]||2;
 }
 function negStr(q){if(qType(q)!=='MCQ')return '0';const m=qMarks(q);return m===1?'1/3':m===2?'2/3':(m/3).toFixed(2)}
 function negVal(q){return qType(q)==='MCQ'?qMarks(q)/3:0}
@@ -1677,8 +1643,7 @@ function paperSummary(){
   const by={};for(const q of S.Q)by[q.sec]=(by[q.sec]||0)+1;
   const parts=Object.keys(by).sort().map(s=>`${secTabLabel(s)}: ${by[s]}`).join(' · ');
   const wo=S.Q.filter(q=>q.opts).length;
-  const modeLbl=S.examMode==='jam'?'JAM Mode (locked 180 min)':'Non-JAM Mode (MCQ→MSQ→NAT→T/F)';
-  return `${S.paperName}: ${S.Q.length} questions [${modeLbl}] — ${parts}; options split for ${wo}.`;
+  return `${S.paperName}: ${S.Q.length} questions — ${parts}; options split for ${wo}.`;
 }
 
 /* ---------------- answer key ---------------- */
@@ -1746,9 +1711,8 @@ function setKey(k,meta){
   else if(S.pdf&&(S.rawQ.length||S.Q.length)){applyExamModeGrouping();cache.clear();setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok')}
   const n=Object.keys(k).length;
   setMsg('#mKey',n?`Answer key loaded: ${n} answers.`:'Could not read any answers from that key.',n?'ok':'err');
-  if(meta&&meta.duration&&S.examMode!=='jam')$('#iDur').value=meta.duration;
+  if(meta&&meta.duration)$('#iDur').value=meta.duration;
   if(meta&&meta.title&&!S.paperName)$('#iTitle').value=meta.title;
-  if(meta&&meta.exam&&S.examMode!=='jam')$('#iExam').value=meta.exam;
   $('#keyOut').classList.toggle('hide',!n);$('#tKeyOut').value=n?keyToJSON():'';
   IDB.put('key',JSON.stringify({key:k,meta:meta||{}}));
 }
@@ -1794,8 +1758,8 @@ async function renderRegion(reg,s){
 function curScale(){
   const aw=Math.max(200,$('#qarea').clientWidth-60);
   const fit=aw/Math.max(100,S.colW||(S.X2-S.X1));
-  const byFont=S.fontPt?29/S.fontPt:2.65;   /* question text ≈ 29px — slightly larger & easier to read */
-  return Math.max(0.4,Math.min(fit,byFont,3.25))*S.zoom;
+  const byFont=S.fontPt?25/S.fontPt:2.3;   /* original comfortable question text ≈ 25px */
+  return Math.max(0.4,Math.min(fit,byFont,3))*S.zoom;
 }
 async function qCanvases(q,s){
   const ck=q.n+'@'+s.toFixed(3)+'@'+qType(q);
@@ -1855,8 +1819,8 @@ async function drawQ(keep){
     const st=document.createElement('div');st.className='stem';if(r.stem)st.appendChild(r.stem);box.appendChild(st);
     const op=document.createElement('div');op.className='opts';
     'ABCD'.split('').forEach((l,k)=>{const d=document.createElement('div');d.className='opt';d.dataset.l=l;
-      d.innerHTML=`<span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"><span class="opt-ltr">${l}</span></span><div class="oc"></div>`;
-      if(r.opts[k])d.querySelector('.oc').appendChild(r.opts[k]);
+      d.innerHTML=`<span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"></span><div class="oc"></div>`;
+      if(r.opts[k])d.querySelector('.oc').appendChild(r.opts[k]);else d.querySelector('.oc').innerHTML=`<span class="ltr">(${l})</span>`;
       op.appendChild(d)});
     box.appendChild(op);
   }else{
@@ -1867,7 +1831,7 @@ async function drawQ(keep){
       tf.innerHTML=`<button type="button" class="tf-opt" data-l="TRUE" aria-label="True">True</button><button type="button" class="tf-opt" data-l="FALSE" aria-label="False">False</button>`;
       box.appendChild(tf);
     }else{const op=document.createElement('div');op.className='opts';
-      op.innerHTML='ABCD'.split('').map(l=>`<div class="opt" data-l="${l}"><span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"><span class="opt-ltr">${l}</span></span><div class="oc"></div></div>`).join('');
+      op.innerHTML='ABCD'.split('').map(l=>`<div class="opt" data-l="${l}"><span class="rb"><input type="${t==='MSQ'?'checkbox':'radio'}" tabindex="-1" aria-label="Option ${l}"></span><div class="oc"><span class="ltr">(${l})</span></div></div>`).join('');
       box.appendChild(op)}
   }
   syncSel();if(keep)qa.scrollTop=st0;
@@ -1944,8 +1908,8 @@ function notifyIOSExamActive(active){
 function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');$('#app').classList.toggle('ex',id==='exam');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}if(id!=='exam')exitFS()}
 function enterExam(){
   S.running=true;show('exam');goFS();fsBtn();
-  const hTitle=S.exam?`${S.exam} — ${S.title}`:S.title;
-  $('#ttl').textContent=hTitle;$('#etabT').textContent=S.title;$('#cname').textContent=S.name;
+  const tName=S.title||titleFromPaperName(S.paperName)||'Mock Exam';
+  $('#ttl').textContent=tName;$('#etabT').textContent=tName;$('#cname').textContent='Candidate';
   if(window.innerWidth<=1000)$('#exam').classList.add('col');
   $('#tog').textContent=$('#exam').classList.contains('col')?'‹':'›';
   lockBack();lockBack();startTimer();goTo(Math.min(S.cur,S.Q.length-1));
@@ -2145,11 +2109,19 @@ function buildR(){
 function rescoreR(R,keyObj){
   const K=keyObj||S.key||{};
   const haveKey=Object.keys(K).length>0;
-  const rows=(R.rows||[]).map(o=>{
+  const rawRows=(R.rows||[]).map(o=>{
     const k=K[o.n];
-    const isNonJam=(R.examMode||'jam')==='nonjam';
-    const t=isNonJam?(inferTypeFromKey(k)||normType(k&&k.type)||o.t):(normType(k&&k.type)||o.t);
-    const m=isNonJam?2:((k&&k.marks)||o.m);
+    const t=inferTypeFromKey(k)||normType(k&&k.type)||o.t||'MCQ';
+    return {o,k,t};
+  });
+  const dynMarks=computeDynamicMarksMap(rawRows.map(x=>({n:x.o.n,t:x.t})),x=>x.t);
+  const ORDER=['MCQ','MSQ','NAT','TF'];
+  const present=ORDER.filter(tp=>rawRows.some(x=>x.t===tp));
+  const letters='ABCD';const tpToSec={};
+  present.forEach((tp,i)=>{tpToSec[tp]=letters[i]||String(i+1)});
+  const rows=rawRows.map(({o,k,t})=>{
+    const m=dynMarks[o.n]||2;
+    const sec=tpToSec[t]||o.sec||'A';
     const sel=Array.isArray(o.sel)?o.sel:(o.r==null?[]:String(o.r).split(',').map(x=>x.trim()).filter(Boolean));
     let got=0,res='na';
     if(!k||!k.ans)res=o.r!=null?'nokey':'na';
@@ -2159,8 +2131,8 @@ function rescoreR(R,keyObj){
     else if(t==='MSQ'){if(sel.slice().sort().join()===(k.ans.l||[]).join()){got=m;res='ok'}else res='bad'}
     else if(t==='TF'){const sv=String(sel[0]??o.r).trim().toUpperCase();const nv=sv==='T'?'TRUE':sv==='F'?'FALSE':sv;if(k.ans.l&&k.ans.l.includes(nv)){got=m;res='ok'}else{got=0;res='bad'}}
     else{if(k.ans.l&&k.ans.l.includes(sel[0])){got=m;res='ok'}else{got=t==='MCQ'?-m/3:0;res='bad'}}
-    return {...o,t,m,sel,got,res,k:fmtAns(k&&k.ans),kl:k&&k.ans&&k.ans.l||[]};
-  });
+    return {...o,sec,t,m,sel,got,res,k:fmtAns(k&&k.ans),kl:k&&k.ans&&k.ans.l||[]};
+  }).sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||(+a.n||0)-(+b.n||0));
   const keySnapshot={};if(haveKey)for(const n of Object.keys(K))keySnapshot[n]=K[n];
   return normRec({...R,rows,haveKey,keySnapshot,summary:buildSummary(rows,haveKey)});
 }
@@ -2404,17 +2376,15 @@ function openHist(id){
   rFilter='all';histOpenR=false;renderResult(R);show('result');drawHist();$('#result').scrollTop=0;
 }
 function editName(){
-  const curExam=curR.exam||inferExam(curR.title,curR.paper);
-  openMod('Edit exam details',
+  openMod('Edit exam name',
     `<div style="display:grid;gap:12px">
-      <label class="fld"><b>Which exam</b><input id="exIn" list="examList" style="width:100%;height:44px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" maxlength="40" value="${esc(curExam)}"></label>
-      <label class="fld"><b>Exam name / Paper title</b><input id="nmIn" style="width:100%;height:44px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" maxlength="80" value="${esc(curR.title)}"></label>
+      <label class="fld"><b>Exam name</b><input id="nmIn" style="width:100%;height:44px;font-size:16px;padding:0 10px;border:1px solid #bbb;border-radius:4px" maxlength="80" value="${esc(curR.title)}"></label>
     </div>`,
    [['Cancel','',closeMod],['Save','pri',()=>{
-     const v=$('#nmIn').value.trim(),ex=$('#exIn').value.trim()||curExam;
+     const v=$('#nmIn').value.trim();
      if(v){
-       if(curR.id===S.resultId){S.title=v;S.exam=ex;save();$('#iTitle').value=v;$('#iExam').value=ex}
-       curR.title=v;curR.exam=ex;putHist(curR);renderResult(curR);
+       if(curR.id===S.resultId){S.title=v;save();const ti=$('#iTitle');if(ti)ti.value=v}
+       curR.title=v;putHist(curR);renderResult(curR);
      }
      closeMod();
    }]]);
@@ -2477,7 +2447,7 @@ async function doRetake(){
     }
   }
   if(!S.pdf){openMod('Load the paper first','<p style="font-size:16px">Open the start page with “New paper” and choose the question paper PDF.</p>',[['OK','pri',closeMod]]);return}
-  if(S.examMode==='jam'){S.exam='IIT JAM';S.dur=180}
+  S.dur=Math.max(1,+S.dur||180);
   applyExamModeGrouping();
   goFS();S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');rFilter='all';enterExam();
 }
@@ -2507,7 +2477,7 @@ let prevScoreSnap=null;
 let apAnimRaf=0;
 function animateAppleMetrics(fromTot,toTot,fromAcc,toAcc,fromPct,toPct,circ,max){
   cancelAnimationFrame(apAnimRaf);
-  const numEl=$('#rScoreNum'),accEl=$('#rAccNum'),ringEl=$('#rRingProg');
+  const numEl=$('#rScoreNum'),accEl=$('#rAccNum'),pctEl=$('#rPctNum'),ringEl=$('#rRingProg');
   const setVals=(sVal,aVal,pVal)=>{
     if(numEl){
       numEl.textContent=fmtNum(sVal);
@@ -2515,6 +2485,10 @@ function animateAppleMetrics(fromTot,toTot,fromAcc,toAcc,fromPct,toPct,circ,max)
       numEl.classList.toggle('compact',fmtNum(sVal).length>=7);
     }
     if(accEl)accEl.textContent=aVal==null?'—':`${Math.round(aVal)}%`;
+    if(pctEl){
+      const rawPct=max>0?(sVal/max*100):0;
+      pctEl.textContent=`${r2(rawPct)}%`;
+    }
     if(ringEl){
       const clamped=Math.max(0,Math.min(100,pVal));
       ringEl.setAttribute('stroke-dashoffset',String(circ*(1-clamped/100)));
@@ -2731,15 +2705,16 @@ function renderResult(R,opts){
   curR=R;const rows=R.rows||[],haveKey=!!R.haveKey;
   applyTheme(getTheme());
   const exam=String(R.exam||'').trim();
-  const title=String(R.title||'Untitled Exam').trim();
-  const user=String(R.name||'').trim();
+  const rawTitle=String(R.title||'').trim();
+  const pname=titleFromPaperName(R.paper);
+  const title=(!rawTitle||rawTitle==='Mathematics Mock Exam')?(pname||rawTitle||'Mock Exam'):rawTitle;
   const dateStr=R.at?fmtDate(R.at):'';
-  const pname=String(R.paper||'').replace(/\.pdf$/i,'').trim();
-  $('#ttl').textContent=`${exam?exam+' · ':''}${title} — Result`;
-  const {tot,max,ok,bad,unatt,neg}=sumR(R);const used=R.used||0;
+  $('#ttl').textContent=`${title} — Result`;
+  const {tot,max,ok,bad,att,unatt,neg}=sumR(R);const used=R.used||0;
   const gradedDenom=ok+bad;
   const accVal=gradedDenom>0?ok/gradedDenom*100:null;
   const accStr=accVal!=null?`${Math.round(accVal)}%`:'—';
+  const rawPct=max>0?r2(tot/max*100):0;
   const pct=max>0&&tot>0?Math.min(100,tot/max*100):0;
   const scoreTxt=fmtNum(tot);
   const isDark=getTheme()==='dark';
@@ -2788,6 +2763,7 @@ function renderResult(R,opts){
       <div class="ap-ring-center">
         ${haveKey
           ? `<div class="ap-score-row"><span class="ap-score-num${tot<0?' neg':''}${scoreTxt.length>=7?' compact':''}" id="rScoreNum">0</span><span class="ap-score-max">/ ${fmtNum(max)}</span></div>
+             <div class="ap-pct"><b id="rPctNum">${rawPct}%</b> marks</div>
              <div class="ap-acc">Accuracy <b id="rAccNum">${accStr}</b></div>`
           : `<div class="ap-score-row"><span class="ap-score-num compact" style="font-size:24px">Pending</span></div>
              <div class="ap-acc">Max ${fmtNum(max)} marks</div>`}
@@ -2802,18 +2778,18 @@ function renderResult(R,opts){
     <div class="ap-tile neg" style="--td:400ms"><span class="ap-tile-ic">${icMinus}</span><b>${haveKey?fmtNum(neg):'—'}</b><span>Negative marks</span></div>
   </div>`;
 
+  const icAtt=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.4 2.4 4.6-5.2"/></svg>`;
   const stripHtml=`<div class="ap-strip ap-stagger" style="--d:320ms">
     <div class="ap-scol"><span class="ap-scol-hd">${icList}Total</span><b>${fmtNum(rows.length)}</b></div>
+    <div class="ap-scol"><span class="ap-scol-hd">${icAtt}Attempted</span><b>${fmtNum(att)}</b></div>
     <div class="ap-scol"><span class="ap-scol-hd">${icSkip}Skipped</span><b>${fmtNum(unatt)}</b></div>
     <div class="ap-scol"><span class="ap-scol-hd">${icClock}Time</span><b>${fmtHMS(used)}</b></div>
   </div>`;
 
   heroEl.className=`ap-card${isNewCard&&!editingName?' ap-enter':''}`;
   heroEl.innerHTML=`<header class="ap-hdr ap-stagger" style="--d:0ms">
-      ${exam?`<span class="ap-pill">${esc(exam)}</span>`:''}
       ${titleBlock}
       ${metaHtml?`<div class="ap-meta">${metaHtml}</div>`:''}
-      ${pname?`<button type="button" class="ap-paper${paperExpanded?' expanded':''}" id="rPaperToggle" aria-expanded="${paperExpanded}">${esc(pname)}</button>`:''}
     </header>
     <div class="ap-body">
       ${ringCol}
@@ -2933,8 +2909,8 @@ function renderResult(R,opts){
     let pillIdx=0;
     const pill=(cls,txt)=>`<span class="sp-pill ${cls}" style="--pi:${pillIdx++}"><i></i>${txt}</span>`;
     const pills=haveKey
-      ? `${pill('ok',`${sOk} correct`)}${pill('bad',`${sBad} wrong`)}${sNk?pill('nokey',`${sNk} no key`):''}`
-      : `${pill('att',`${sAtt} attempted`)}${pill('skip',`${sSkip} skipped`)}`;
+      ? `${pill('ok',`${sOk} correct`)}${pill('bad',`${sBad} wrong`)}${sNk?pill('nokey',`${sNk} no key`):''}${pill('skip',`${sSkip} unattempted`)}`
+      : `${pill('att',`${sAtt} attempted`)}${pill('skip',`${sSkip} unattempted`)}`;
     const scoreTarget=haveKey?sNet:sAtt;
     const scoreHtml=haveKey
       ? `<b class="${sNet<0?'neg':''}" data-sp-val="${sNet}">${fmtNum(sNet)}</b><span class="sp-slash">/</span><span class="sp-max">${fmtNum(sMax)}</span>`
@@ -3290,13 +3266,14 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   hline(p1,M,W-M,112,line,1);
 
   let sy;
+  const pctMark=max>0?`${r2(tot/max*100)}%`:'-';
   if(haveKey){
-    sy=drawTable(p1,126,[0.15,0.12,0.10,0.10,0.11,0.12,0.12,0.18],
-      ['Score','Accuracy','Correct','Wrong','Skipped','Gained','Negative','Total time'],
-      [[`${r2(tot)} / ${max}`,acc,String(ok),String(bad),String(unatt),`+${r2(gain)}`,`-${r2(neg)}`,fmtDur(R.used||0)]]);
+    sy=drawTable(p1,126,[0.14,0.11,0.11,0.09,0.09,0.10,0.10,0.10,0.16],
+      ['Score','Percent','Accuracy','Correct','Wrong','Attempt','Skip','Neg','Time'],
+      [[`${r2(tot)}/${max}`,pctMark,acc,String(ok),String(bad),String(att),String(unatt),`-${r2(neg)}`,fmtDur(R.used||0)]]);
   }else{
     sy=drawTable(p1,126,[0.20,0.18,0.14,0.14,0.16,0.18],
-      ['Status','Max marks','Attempted','Skipped','Questions','Total time'],
+      ['Status','Max marks','Attempted','Unatt.','Questions','Total time'],
       [['Pending',String(max),String(att),String(unatt),String(rows.length),fmtDur(R.used||0)]]);
   }
   sy+=18;
@@ -3309,12 +3286,12 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   const secsR=[...new Set(rows.map(e=>e.sec))].sort();
   const sBody=secsR.map(s=>{
     const es=rows.filter(x=>x.sec===s);const sa=es.filter(x=>x.r!=null).length;
-    if(haveKey)return [`Sec ${s} | ${typeDisp(es[0].t)}`,`${sa} / ${es.length}`,String(es.filter(x=>x.res==='ok'||x.res==='mta').length),String(es.filter(x=>x.res==='bad').length),`${r2(es.reduce((a,x)=>a+x.got,0))} / ${es.reduce((a,x)=>a+x.m,0)}`];
-    return [`Sec ${s} | ${typeDisp(es[0].t)}`,String(es.length),String(sa),String(es.length-sa)];
+    if(haveKey)return [`${typeDisp(es[0].t)}`,`${sa}/${es.length}`,String(es.length-sa),String(es.filter(x=>x.res==='ok'||x.res==='mta').length),String(es.filter(x=>x.res==='bad').length),`${r2(es.reduce((a,x)=>a+x.got,0))}/${es.reduce((a,x)=>a+x.m,0)}`];
+    return [`${typeDisp(es[0].t)}`,String(es.length),String(sa),String(es.length-sa)];
   });
   sy=haveKey
-    ? drawTable(p1,sy+18,[0.30,0.17,0.16,0.16,0.21],['Section','Attempted','Correct','Wrong','Net marks'],sBody)
-    : drawTable(p1,sy+18,[0.40,0.20,0.20,0.20],['Section','Total','Attempted','Skipped'],sBody);
+    ? drawTable(p1,sy+18,[0.26,0.15,0.15,0.13,0.13,0.18],['Section','Attempted','Unatt.','Correct','Wrong','Net marks'],sBody)
+    : drawTable(p1,sy+18,[0.40,0.20,0.20,0.20],['Section','Total','Attempted','Unatt.'],sBody);
   sy+=22;
   rect(p1,M,sy,CW,46,surf,line,0.75);
   txt(p1,'Question-by-Question Review Booklet (Lossless Vector Quality)',M+14,sy+18,9.8,fBold,ink);
@@ -3366,7 +3343,7 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
     const qLabel=`Question ${e.n}`;
     txt(pg,qLabel,M+14,50,15,fBold,ink);
     const qLw=fBold.widthOfTextAtSize(A(qLabel),15);
-    const metaTxt=A(`Sec ${e.sec} | ${typeDisp(e.t)}`);
+    const metaTxt=A(typeDisp(e.t));
     const mw=fReg.widthOfTextAtSize(metaTxt,8.2)+14;
     rect(pg,M+22+qLw,37,mw,17,white,line,0.65);
     txt(pg,metaTxt,M+29+qLw,48.5,8.2,fReg,muted);
@@ -3414,7 +3391,7 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
           for(let i=0;i<4;i++)optSliceLists.push(await measureTightPdfSlices(ctx.pdf,srcDoc,q.opts[i]));
           const stemMaxW=Math.max(...stemSlices.map(sl=>sl.wPt),1);
           const optMaxW=Math.max(...optSliceLists.flatMap(ls=>ls.map(sl=>sl.wPt)),1);
-          const lblCol=28; // clean bold A / B / C / D column width
+          const lblCol=34; // clean bold (A) / (B) / (C) / (D) column width
           const stemWCap=CW-4;
           const optWCap=CW-lblCol-4;
           const sliceGap=3,stemToOptsGap=22,optRowGap=14;
@@ -3456,8 +3433,8 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
             }else{
               y+=rowH;
             }
-            // Place A, B, C, D at exact vertical midline of the option
-            txt(pg,l,M+4,rowStart+rowH/2+ltrSize*0.34,ltrSize,fBold,ink);
+            // Place (A), (B), (C), (D) at exact vertical midline of the option
+            txt(pg,`(${l})`,M+3,rowStart+rowH/2+ltrSize*0.34,ltrSize,fBold,ink);
             y+=optRowGap*Math.min(1.1,Math.max(0.65,sc));
           }
           drewSplit=true;
@@ -3556,9 +3533,10 @@ async function exportPDF(btn){
     doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),M,98);
     doc.setDrawColor(...line);doc.setLineWidth(1);doc.line(M,112,W-M,112);
 
-    const sumHead=haveKey?[['Score','Accuracy','Correct','Wrong','Skipped','Gained','Negative','Total time']]:[['Status','Maximum marks','Attempted','Skipped','Total questions','Total time']];
+    const pctMark=max>0?`${r2(tot/max*100)}%`:'-';
+    const sumHead=haveKey?[['Score','Percent','Accuracy','Correct','Wrong','Attempt','Skip','Neg','Time']]:[['Status','Max marks','Attempted','Unatt.','Questions','Total time']];
     const sumBody=haveKey
-      ? [[`${r2(tot)} / ${max}`,acc,String(ok),String(bad),String(unatt),`+${r2(gain)}`,`-${r2(neg)}`,fmtDur(R.used||0)]]
+      ? [[`${r2(tot)}/${max}`,pctMark,acc,String(ok),String(bad),String(att),String(unatt),`-${r2(neg)}`,fmtDur(R.used||0)]]
       : [['Score pending',String(max),String(att),String(unatt),String(rows.length),fmtDur(R.used||0)]];
     doc.autoTable({
       startY:126,theme:'plain',head:sumHead,body:sumBody,
@@ -3580,11 +3558,11 @@ async function exportPDF(btn){
     const secsR=[...new Set(rows.map(e=>e.sec))].sort();
     doc.autoTable({
       startY:sy+8,theme:'plain',
-      head:[haveKey?['Section','Attempted','Correct','Wrong','Net marks']:['Section','Total','Attempted','Skipped']],
+      head:[haveKey?['Section','Attempted','Unatt.','Correct','Wrong','Net marks']:['Section','Total','Attempted','Unatt.']],
       body:secsR.map(s=>{
         const e=rows.filter(x=>x.sec===s);const sa=e.filter(x=>x.r!=null).length;
-        if(haveKey)return [`Section ${s} | ${typeDisp(e[0].t)}`,`${sa} / ${e.length}`,String(e.filter(x=>x.res==='ok'||x.res==='mta').length),String(e.filter(x=>x.res==='bad').length),`${r2(e.reduce((a,x)=>a+x.got,0))} / ${e.reduce((a,x)=>a+x.m,0)}`];
-        return [`Section ${s} | ${typeDisp(e[0].t)}`,String(e.length),String(sa),String(e.length-sa)];
+        if(haveKey)return [`${typeDisp(e[0].t)}`,`${sa}/${e.length}`,String(e.length-sa),String(e.filter(x=>x.res==='ok'||x.res==='mta').length),String(e.filter(x=>x.res==='bad').length),`${r2(e.reduce((a,x)=>a+x.got,0))}/${e.reduce((a,x)=>a+x.m,0)}`];
+        return [`${typeDisp(e[0].t)}`,String(e.length),String(sa),String(e.length-sa)];
       }),
       styles:{fontSize:9.5,cellPadding:7,textColor:ink,lineColor:line,lineWidth:0.5},
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
@@ -3622,7 +3600,7 @@ async function exportPDF(btn){
       doc.text(qLabel,M+14,50);
       const qLw=doc.getTextWidth(qLabel);
 
-      const metaTxt=A(`Sec ${e.sec} | ${typeDisp(e.t)}`);
+      const metaTxt=A(typeDisp(e.t));
       doc.setFont('helvetica','normal');doc.setFontSize(8.2);
       const mw=doc.getTextWidth(metaTxt)+14;
       drawBox(M+22+qLw,37,mw,17,[255,255,255],line);
@@ -3674,7 +3652,7 @@ async function exportPDF(btn){
           if(stemImg&&stemImg.hPt>=6){
             const optImgs=[];
             for(let i=0;i<4;i++)optImgs.push(await renderRegionForExport(ctx.pdf,q.opts[i],CW-34));
-            const lblCol=28,stemToOptsGap=22,optRowGap=14;
+            const lblCol=34,stemToOptsGap=22,optRowGap=14;
             const stemNatW=stemImg.wPt,optMaxW=Math.max(...optImgs.map(im=>im?im.wPt:1),1);
             const fitW=Math.min((CW-4)/Math.max(1,stemNatW),(CW-lblCol-4)/optMaxW,1.25);
             const optNatHs=optImgs.map(im=>im?im.hPt:18);
@@ -3695,7 +3673,7 @@ async function exportPDF(btn){
               const oW=im?im.wPt*sc:0;
               const oH=im?im.hPt*sc:16;
               doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(ltrSize);
-              doc.text(l,M+4,y+oH/2+ltrSize*0.34);
+              doc.text(`(${l})`,M+3,y+oH/2+ltrSize*0.34);
               if(im)doc.addImage(im.data,'PNG',M+lblCol,y,oW,oH,undefined,'NONE');
               y+=oH+optRowGap*Math.min(1.1,Math.max(0.65,sc));
             }
@@ -3754,8 +3732,8 @@ function instructions(){
   <p>The question palette on the right shows the status of each question in the current section:</p>
   <div class="leg2"><div><span class="st">1</span>You have not visited the question yet.</div><div><span class="st na">2</span>You have not answered the question.</div><div><span class="st a">3</span>You have answered the question.</div><div><span class="st m">4</span>You have NOT answered the question, but have marked it for review.</div><div><span class="st am">5</span>Answered and marked for review — this will be evaluated.</div></div>
   <p><b>Save &amp; Next</b> saves your answer and moves on. <b>Mark for Review &amp; Next</b> saves the answer (if any), marks it, and moves on. Choosing an option and then jumping to another question from the palette <b>does not save</b> the answer — exactly like the real interface.</p>
-  <p>MCQ (Section A): one correct option; wrong answers carry 1/3 negative of the marks. MSQ (Section B): one or more correct options, full marks only if you pick all correct ones and no wrong one; no negative marks. NAT (Section C): type the number with the on-screen keypad; no negative marks. True/False (Non-JAM Mode only): pick True or False; no negative marks.</p>
-  <p><b>Exam Mode:</b> <b>JAM Mode</b> locks the paper to the actual IIT JAM pattern (180 min · Section A MCQ, Section B MSQ, Section C NAT). <b>Non-JAM Mode</b> auto-categorizes mixed papers using your answer key in exact order: <b>MCQ → MSQ → NAT → True/False</b> (all MCQ: <b>2 marks, −2/3 negative</b>; all MSQ &amp; NAT: <b>2 marks, no negative</b>) while keeping every PDF question untouched.</p>
+  <p>Questions are grouped automatically from your answer key in order: <b>MCQ → MSQ → NAT → True/False</b> (never modifying any PDF question). Duration is always editable.</p>
+  <p><b>Marking scheme:</b> <b>MCQ</b> — first 33.3% carry 1 mark (−1/3 negative) and remaining 66.7% carry 2 marks (−2/3 negative). <b>MSQ</b> — all 2 marks, no negative (full marks only if you pick all correct options and no wrong one). <b>NAT</b> — first 50% carry 1 mark and remaining 50% carry 2 marks, no negative. <b>True/False</b> — 2 marks, no negative.</p>
   <p><b>Do not go back or leave this screen.</b> The test runs in full screen. Pressing Back, leaving full screen, or switching to another tab or app gives a warning (the test is not submitted). On iPad, Home Screen apps always keep Apple&rsquo;s top time/date bar (an iPadOS restriction); to hide that bar, open the site in the <b>Safari browser</b> and tap <b>Full screen</b> at the top right.</p>
   <p>Pinch with two fingers on the question (or Ctrl + mouse wheel) to change its size. Scroll questions and the palette with your finger. The › tab hides or shows the palette.</p></div>`);
 }
@@ -3848,11 +3826,7 @@ $('#fPaper').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     const autoTitle=titleFromPaperName(f.name)||'Mathematics Mock Exam';
     S.title=autoTitle;
     const ti=$('#iTitle');if(ti)ti.value=autoTitle;
-    if(S.examMode!=='jam'){
-      const autoExam=inferExam(autoTitle,f.name,'nonjam');
-      S.exam=autoExam;
-      const ei=$('#iExam');if(ei)ei.value=autoExam;
-    }
+    S.exam=inferExam(autoTitle,f.name,'unified');
     await loadPaper(b,f.name);
     setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
     $('#bStart').disabled=false;
@@ -3871,23 +3845,20 @@ $('#fKey2').onchange=e=>{
 $('#bPasteKey').onclick=()=>$('#pasteBox').classList.toggle('hide');
 $('#bUseKey').onclick=()=>{try{const {key,meta}=keyFromJSON(JSON.parse($('#tKey').value));setKey(key,meta)}catch(e){setMsg('#mKey','That is not valid JSON: '+e.message,'err')}};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){openMod('Copy this',`<textarea style="min-height:300px">${esc(t)}</textarea>`)}}
-$('#bCopySample').onclick=e=>copyText($('#sample').textContent,e.target);
 $('#bCopyKey').onclick=e=>copyText($('#tKeyOut').value,e.target);
-$('#bModeJAM').onclick=()=>setExamMode('jam');
-$('#bModeNonJAM').onclick=()=>setExamMode('nonjam');
-setExamMode('jam');
+setExamMode();
 $('#bStart').onclick=()=>{goFS();
-  S.name=$('#iName').value.trim()||'Candidate';
-  if(S.examMode==='jam'){S.exam='IIT JAM';S.dur=180}
-  else{S.exam=$('#iExam').value.trim()||inferExam(S.paperName,S.paperName,'nonjam');S.dur=Math.max(1,+$('#iDur').value||180)}
-  S.title=$('#iTitle').value.trim()||titleFromPaperName(S.paperName)||'Mathematics Mock Exam';
+  S.name='Candidate';
+  S.dur=Math.max(1,+$('#iDur').value||180);
+  S.title=$('#iTitle').value.trim()||titleFromPaperName(S.paperName)||'Mock Exam';
+  S.exam=inferExam(S.title,S.paperName,'unified');
   applyExamModeGrouping();
   S.timeLeft=S.dur*60;S.resp={};S.st={};S.tq={};S.cur=0;S.viol=0;S.resultId=0;S.resultAt=0;S.submitted=false;LS.del('jamsim_state');enterExam();
 };
-$('#bResume').onclick=()=>{const st=LS.get('jamsim_state');if(!st)return;Object.assign(S,{name:st.name,exam:st.exam||inferExam(st.title,st.paperName),title:st.title,dur:st.dur,timeLeft:st.timeLeft,resp:st.resp||{},st:st.st||{},cur:st.cur||0,tq:st.tq||{},zoom:st.zoom||1,viol:st.viol||0,submitted:!!st.submitted,resultId:st.resultId||0,resultAt:st.resultAt||st.resultId||0});
-  setExamMode(st.examMode||'jam');
+$('#bResume').onclick=()=>{const st=LS.get('jamsim_state');if(!st)return;Object.assign(S,{name:'Candidate',exam:st.exam||inferExam(st.title,st.paperName,'unified'),title:st.title||titleFromPaperName(st.paperName)||'Mock Exam',dur:st.dur||180,timeLeft:st.timeLeft,resp:st.resp||{},st:st.st||{},cur:st.cur||0,tq:st.tq||{},zoom:st.zoom||1,viol:st.viol||0,submitted:!!st.submitted,resultId:st.resultId||0,resultAt:st.resultAt||st.resultId||0});
+  setExamMode();
   if(st.secTypes&&typeof st.secTypes==='object'&&Object.keys(st.secTypes).length)S.secTypes=st.secTypes;
-  $('#iExam').value=S.exam;$('#iTitle').value=S.title;$('#iName').value=S.name;$('#iDur').value=S.dur;
+  const ti=$('#iTitle');if(ti)ti.value=S.title;const di=$('#iDur');if(di)di.value=S.dur;
   if(S.submitted){$('#ttl').textContent=S.title;renderResult();show('result')}else{goFS();enterExam()}};
 for(const id of ['#histR','#histS']){
   const el=$(id);
@@ -3943,7 +3914,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.5';
+const APP_VERSION='1.9.6';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
@@ -4136,6 +4107,32 @@ function openSettings(){
       </div>
       <p class="set-sub">Current Results screen theme: <b>${th==='dark'?'Dark':'Light'}</b>. Saved automatically on this device.</p>
     </div>
+    <div class="set-card">
+      <details style="border:0;background:transparent;padding:0">
+        <summary style="font-size:14.5px;font-weight:700;color:#0f172a">Answer key JSON format</summary>
+        <p class="set-sub" style="margin:8px 0">MCQ: one letter (A–D). MSQ: comma-separated letters (A,C). NAT: a number or range "min to max". True/False: "True", "False", "T", or "F". "MTA" gives marks to all. Questions are automatically ordered <b>MCQ → MSQ → NAT → True/False</b>.</p>
+        <pre id="setSample" style="margin:0 0 10px;max-height:200px;font-size:12px">{
+  "duration": 180,
+  "answers": {
+    "1": "B",
+    "2": "D",
+    "31": "A,C",
+    "32": "B,C,D",
+    "41": "2.40 to 2.60",
+    "42": 7,
+    "55": "True"
+  }
+}
+
+// Detailed form also works:
+{ "answers": [
+    { "q": 1,  "type": "MCQ", "key": "B" },
+    { "q": 31, "type": "MSQ", "key": ["A","C"] },
+    { "q": 41, "type": "NAT", "key": {"min": 2.4, "max": 2.6} }
+] }</pre>
+        <button type="button" class="set-btn alt" id="bSetCopySample">Copy sample JSON</button>
+      </details>
+    </div>
   </div>`,[['Done','pri',closeMod]]);
   setTimeout(()=>{
     const cb=$('#bCheckUpdate'),st=$('#setUpdStatus'),act=$('#setUpdAct'),pill=$('#setUpdPill');
@@ -4154,6 +4151,7 @@ function openSettings(){
       if(curR&&!$('#result').classList.contains('hide'))renderResult(curR,{skipEnter:true});
       openSettings();
     };
+    const cs=$('#bSetCopySample');if(cs)cs.onclick=e=>{const pre=$('#setSample');if(pre)copyText(pre.textContent,e.currentTarget)};
   },10);
 }
 const bSetBtn=$('#bSettings');if(bSetBtn)bSetBtn.onclick=openSettings;
@@ -4225,7 +4223,7 @@ const bSetBtn=$('#bSettings');if(bSetBtn)bSetBtn.onclick=openSettings;
     const b=await IDB.get('paper');const nm=await IDB.get('paperName');
     if(b&&b.length){await loadPaper(b,nm||'saved paper.pdf');
       const restoredTitle=titleFromPaperName(nm);
-      if(restoredTitle&&($('#iTitle').value==='Mathematics Mock Exam'||!$('#iTitle').value.trim())){S.title=restoredTitle;$('#iTitle').value=restoredTitle}
+      if(restoredTitle&&(!$('#iTitle').value.trim()||$('#iTitle').value==='Mathematics Mock Exam')){S.title=restoredTitle;$('#iTitle').value=restoredTitle}
       setMsg('#mPaper','Last paper restored — '+paperSummary(),'ok');$('#bStart').disabled=false;
       const st=LS.get('jamsim_state');if(st&&st.paperName===S.paperName){const b2=$('#bResume');b2.classList.remove('hide');b2.textContent=st.submitted?'View last result':`Resume saved test (${fmtT(st.timeLeft)} left)`}}
   }catch(e){}
