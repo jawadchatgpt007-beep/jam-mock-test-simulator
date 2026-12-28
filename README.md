@@ -7,12 +7,12 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 [![Security Policy](https://img.shields.io/badge/Security-Policy-0071E3)](SECURITY.md)
 [![Privacy Policy](https://img.shields.io/badge/Privacy-Local--Only-6E6E73)](PRIVACY.md)
 
-## Download App (`v1.9.7`)
+## Download App (`v1.9.8`)
 
 | Platform | Download / Install | Fullscreen & Protection |
 | --- | --- | --- |
-| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.9.7.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.7.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, persistent signing key for in-place updates, 100% offline |
-| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.9.7.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.7.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
+| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.9.8.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.8.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, persistent signing key for in-place updates, 100% offline |
+| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.9.8.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.8.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
 | **Web / PWA (Any Device)** | [**Open Live App**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Offline PWA via Safari/Chrome with in-app **Settings → Check for updates** (*browser apps cannot hide iPadOS status bar or block iOS screenshots*) |
 | **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | `.apk`, `.ipa`, and offline `-web.zip` built automatically from source in GitHub Actions |
 
@@ -22,7 +22,7 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 Because Apple does not allow direct signed `.ipa` downloads from GitHub without a paid Apple Developer account, this release provides an **unsigned native Swift `.ipa`** that you sign onto your own iPad or iPhone in ~2 minutes using a free Apple ID:
 
-1. Download [**JAM-Mock-Test-Simulator-v1.9.7.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.7.ipa).
+1. Download [**JAM-Mock-Test-Simulator-v1.9.8.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.8.ipa).
 2. Install it using any standard iOS sideloading tool:
    - **Sideloadly** (Windows / macOS): Connect iPad/iPhone via USB → drag in the `.ipa` → enter your Apple ID → click **Start**.
    - **AltStore / SideStore** (Windows / macOS / on-device refresh): Open the `.ipa` inside AltStore/SideStore to install and auto-refresh.
@@ -33,9 +33,9 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 
 ### Install Android App (`.apk`)
 
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.9.7.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.7.apk).
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.9.8.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.9.8.apk).
 2. Open the `.apk` file (allow **Install unknown apps** for your browser if prompted).
-   - **In-place updates (no uninstall, no data loss):** Starting with `v1.8.0`, all releases use the exact same persistent signing key stored in GitHub Actions Secrets, so tapping **Settings → Check for updates** installs new versions straight over the old app with zero data loss. *(If upgrading once from an older pre-v1.8.0 build signed with a temporary key, export JSON backup first, uninstall the old app, then install `v1.9.7`.)*
+   - **In-place updates (no uninstall, no data loss):** Starting with `v1.8.0`, all releases use the exact same persistent signing key stored in GitHub Actions Secrets, so tapping **Settings → Check for updates** installs new versions straight over the old app with zero data loss. *(If upgrading once from an older pre-v1.8.0 build signed with a temporary key, export JSON backup first, uninstall the old app, then install `v1.9.8`.)*
 3. Launch **JAM Mock** — runs in sticky immersive fullscreen with OS-level `FLAG_SECURE` screenshot/screen-recording blocking.
 
 ### Web / PWA Quick Install
@@ -92,14 +92,14 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
 ```bash
 ./android/build.sh
-# Output: android/build/JAM-Mock-Test-Simulator-v1.9.7.apk
+# Output: android/build/JAM-Mock-Test-Simulator-v1.9.8.apk
 ```
 
 ### Native iOS / iPadOS IPA (`macOS` with Xcode)
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
 ```bash
 ./ios/build_ipa.sh
-# Output: ios/build/JAM-Mock-Test-Simulator-v1.9.7.ipa
+# Output: ios/build/JAM-Mock-Test-Simulator-v1.9.8.ipa
 ```
 
 To sign and run directly on your own connected iPad/iPhone via Xcode:
@@ -118,6 +118,7 @@ python3 -m http.server 8000
 
 ## Recent Release History
 
+- **`v1.9.8`**: Restored compact **JAM Mode / Non-JAM Mode** toggle on Home (while keeping duration editable in both modes, and keeping `Which exam`, `Candidate name`, and bottom paragraph removed). **JAM Mode (60 Qs):** locks strictly in order — Q1–10 MCQ (1 mark, −1/3), Q11–30 MCQ (2 marks, −2/3), Q31–40 MSQ (2 marks, 0), Q41–50 NAT (1 mark, 0), Q51–60 NAT (2 marks, 0; total 100 marks). **JAM Mode (other counts):** auto-groups `MCQ → MSQ → NAT → True/False` with MCQ 33.33% 1m (−1/3) / 66.67% 2m (−2/3), MSQ 2m (0), NAT 50% 1m / 50% 2m (0), TF 2m (0). **Non-JAM Mode (any count):** auto-groups `MCQ → MSQ → NAT → True/False` with **all questions carrying 2 marks** (MCQ −2/3, MSQ/NAT/TF 0). Also persists & restores `examMode` in saved state, history, and `rescoreR`.
 - **`v1.9.7`**: Fixed the **"59 of 60 questions loaded"** bug (`buildPerPage()` now keeps real 2nd questions on shared pages instead of dropping them, `classify()` no longer drops questions near top/bottom margins or with alternate prefixes, `buildQuestions()` adds a targeted gap-fill recovery pass, `buildAll()` compares both layouts in auto mode, and `keyFromLines()` parses compact MSQ like `AC`, en-dash NAT ranges like `1.20 – 1.40`, optional marks, and `Q>100`); added a **pre-exam integrity check** banner + warning modal before **Start test** listing any missing question or unmatched key; fixed proportional Times Roman clipping in `xAt`/`xEnd`/`qTextX`; added extra vertical margin between questions & options during the exam and in downloadable PDFs; and hid `True/False` from the Result key editor when a test has no True/False questions.
 - **`v1.9.6`**: Streamlined to **one single flexible mode** (removed mode toggle, `Which exam`, `Candidate name`, bottom paragraph, and moved **Answer key JSON format** into **Settings**); Duration and question counts are unlocked; added **dynamic marking scheme** (`MCQ`: 33.3% 1 mark/−1/3, 66.7% 2 marks/−2/3; `MSQ`: all 2 marks/0; `NAT`: 50% 1 mark/0, 50% 2 marks/0; `True/False`: 2 marks/0); **Results** header now shows only the auto-detected exam name + date & time, adds **Percentage marks** and **Attempted** count, and shows **unattempted** in **Section performance**; reverted enlarged exam text and extra `A–D` column during the exam while keeping **`(A)` `(B)` `(C)` `(D)`** parenthesized labels and **`MCQ`/`MSQ`/`NAT`**-only badges in the lossless vector PDF.
 - **`v1.9.5`**: Fixed screenshot protection so screenshots are **disallowed only during an active exam** (allowed before and after exam on Android & iOS); removed the wasted bottom **Version** bar and hid the **Useful Data / Instructions / Question Paper** bar on Home & Results while making it sleek and single-row during the exam (+84 px more reading height on phone!); **auto-detects Exam name / Paper title** from the uploaded question paper filename (without `.pdf`) and preserves it over answer-key metadata; fixed `rescoreR` type re-inference & canvas cache clearing in Non-JAM Mode, fixed `getReviewContext` mode/key snapshot restoration, fixed `Marks` spacing on mobile, and upgraded vector PDF export to embed each source page once with native PDF clipping + CropBox support + auto-fitted titles/footers (200× smaller than raster PDFs, 100% sharp at any zoom).

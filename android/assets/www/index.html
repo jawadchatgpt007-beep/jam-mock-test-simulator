@@ -129,6 +129,15 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
   </div>
   <div class="bd">
    <div class="hist hide" id="histS" style="max-width:none"></div>
+   <div class="fld"><b>Exam Mode</b>
+    <div class="row">
+     <div class="mode-toggle" role="group" aria-label="Exam Mode">
+      <button type="button" id="bModeJAM" class="on" aria-pressed="true">JAM Mode</button>
+      <button type="button" id="bModeNonJAM" aria-pressed="false">Non-JAM Mode</button>
+     </div>
+    </div>
+    <div class="mode-note" id="modeNote"><b>60 Qs:</b> Q1–10 MCQ (1m, −1/3) · Q11–30 MCQ (2m, −2/3) · Q31–40 MSQ (2m) · Q41–50 NAT (1m) · Q51–60 NAT (2m). <b>Other counts:</b> MCQ 33.3% 1m / 66.7% 2m · MSQ 2m · NAT 50% 1m / 50% 2m.</div>
+   </div>
    <div class="fld"><b>1. Question paper (PDF)</b>
     <div class="row"><label class="fbtn">Choose question paper PDF<input type="file" id="fPaper" accept="application/pdf,.pdf"></label><span class="msg" id="mPaper">No file chosen.</span></div>
    </div>
@@ -144,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.9.7</p>
+   <p class="home-ver" id="homeVer">Version 1.9.8</p>
   </div>
  </div>
 </main>
@@ -1200,7 +1209,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.9.7</footer>
+<footer>Version : 1.9.8</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -1645,16 +1654,31 @@ function inferTypeFromKey(k){
   if(Array.isArray(a.l)&&a.l.length===1)return 'MCQ';
   return k.type||null;
 }
-function computeDynamicMarksMap(items,getType){
+function computeDynamicMarksMap(items,getType,mode){
+  const list=[...(items||[])];
   const map={};
+  const m=mode==='nonjam'?'nonjam':'jam';
+  // Non-JAM Mode: ALL questions are 2 marks (MCQ -2/3, MSQ/NAT/TF 0)
+  if(m==='nonjam'){
+    for(const it of list)map[it.n]=2;
+    return map;
+  }
+  // JAM Mode with exactly 60 questions: locked official pattern in order
+  // Q1-10 MCQ (1m, -1/3), Q11-30 MCQ (2m, -2/3), Q31-40 MSQ (2m), Q41-50 NAT (1m), Q51-60 NAT (2m)
+  if(list.length===60){
+    list.sort((a,b)=>(+a.n||0)-(+b.n||0));
+    list.forEach((it,i)=>{map[it.n]=i<10?1:i<30?2:i<40?2:i<50?1:2});
+    return map;
+  }
+  // JAM Mode with != 60 questions: exact ratio rules
   const byType={MCQ:[],MSQ:[],NAT:[],TF:[]};
-  for(const it of (items||[])){
+  for(const it of list){
     const t=getType(it)||'MCQ';
     if(!byType[t])byType[t]=[];
     byType[t].push(it);
   }
   for(const t of Object.keys(byType))byType[t].sort((a,b)=>(+a.n||0)-(+b.n||0));
-  // MCQ: first 33.3% -> 1 mark (-1/3 neg), remaining 66.7% -> 2 marks (-2/3 neg)
+  // MCQ: first 33.33333333% -> 1 mark (-1/3 neg), remaining 66.66666667% -> 2 marks (-2/3 neg)
   const mcqs=byType.MCQ;
   const mcq1=Math.round(mcqs.length/3);
   mcqs.forEach((it,i)=>{map[it.n]=i<mcq1?1:2});
@@ -1671,8 +1695,16 @@ function computeDynamicMarksMap(items,getType){
 function applyExamModeGrouping(){
   const src=(S.rawQ&&S.rawQ.length)?S.rawQ:S.Q;
   if(!src||!src.length){S.Q=[];S.secTypes={};S.marks={};return}
-  // Single flexible mode: auto-categorize from answer key (or paper section header fallback)
-  // Fixed order: MCQ -> MSQ -> NAT -> True/False; never lock counts or duration
+  const mode=S.examMode==='nonjam'?'nonjam':'jam';
+  // JAM Mode + exactly 60 questions: lock exact order & pattern (Q1-30 MCQ, Q31-40 MSQ, Q41-60 NAT)
+  if(mode==='jam'&&src.length===60){
+    const ordered=[...src].sort((a,b)=>(+a.n||0)-(+b.n||0));
+    S.secTypes={A:'MCQ',B:'MSQ',C:'NAT'};
+    S.Q=ordered.map((q,i)=>({...q,sec:i<30?'A':i<40?'B':'C',autoType:i<30?'MCQ':i<40?'MSQ':'NAT'}));
+    S.marks=computeDynamicMarksMap(S.Q,q=>q.autoType,'jam');
+    return;
+  }
+  // JAM Mode (!= 60 Qs) or Non-JAM Mode (any count): categorize from answer key in order MCQ -> MSQ -> NAT -> TF
   const ORDER=['MCQ','MSQ','NAT','TF'];
   const tagged=src.map(q=>{
     const k=S.key[q.n];
@@ -1684,14 +1716,24 @@ function applyExamModeGrouping(){
   const tpToSec={};S.secTypes={};
   present.forEach((tp,i)=>{const L=letters[i]||String(i+1);tpToSec[tp]=L;S.secTypes[L]=tp});
   tagged.forEach(q=>{q.sec=tpToSec[q.autoType]||'A'});
-  tagged.sort((a,b)=>ORDER.indexOf(a.autoType)-ORDER.indexOf(b.autoType)||a.n-b.n);
+  tagged.sort((a,b)=>ORDER.indexOf(a.autoType)-ORDER.indexOf(b.autoType)||(+a.n||0)-(+b.n||0));
   S.Q=tagged;
-  S.marks=computeDynamicMarksMap(S.Q,q=>q.autoType);
+  S.marks=computeDynamicMarksMap(S.Q,q=>q.autoType,mode);
 }
-function setExamMode(){
-  S.examMode='unified';
-  const dur=$('#iDur');if(dur)dur.disabled=false;
+function setExamMode(mode){
+  S.examMode=mode==='nonjam'?'nonjam':'jam';
+  const isJAM=S.examMode==='jam';
+  const bj=$('#bModeJAM'),bn=$('#bModeNonJAM'),note=$('#modeNote'),dur=$('#iDur');
+  if(bj){bj.classList.toggle('on',isJAM);bj.setAttribute('aria-pressed',String(isJAM))}
+  if(bn){bn.classList.toggle('on',!isJAM);bn.setAttribute('aria-pressed',String(!isJAM))}
+  if(dur)dur.disabled=false; // duration always editable
+  if(note){
+    note.innerHTML=isJAM
+      ? '<b>60 Qs:</b> Q1–10 MCQ (1m, −1/3) · Q11–30 MCQ (2m, −2/3) · Q31–40 MSQ (2m) · Q41–50 NAT (1m) · Q51–60 NAT (2m). <b>Other counts:</b> MCQ 33.3% 1m / 66.7% 2m · MSQ 2m · NAT 50% 1m / 50% 2m.'
+      : '<b>Non-JAM Mode:</b> all questions carry <b>2 marks</b> — MCQ (−2/3), MSQ (0), NAT (0), True/False (0). Auto-grouped MCQ → MSQ → NAT → True/False.';
+  }
   applyExamModeGrouping();
+  cache.clear();
   if(S.pdf&&S.Q.length)setMsg('#mPaper',paperSummary(),S.pageMode?'err':'ok');
 }
 function qType(q){
@@ -1701,7 +1743,7 @@ function qType(q){
 }
 function qMarks(q){
   if(S.marks&&S.marks[q.n])return S.marks[q.n];
-  const map=computeDynamicMarksMap(S.Q,x=>qType(x));
+  const map=computeDynamicMarksMap(S.Q,x=>qType(x),S.examMode);
   return map[q.n]||2;
 }
 function negStr(q){if(qType(q)!=='MCQ')return '0';const m=qMarks(q);return m===1?'1/3':m===2?'2/3':(m/3).toFixed(2)}
@@ -2251,19 +2293,22 @@ function buildR(){
 function rescoreR(R,keyObj){
   const K=keyObj||S.key||{};
   const haveKey=Object.keys(K).length>0;
-  const rawRows=(R.rows||[]).map(o=>{
+  const mode=R.examMode==='nonjam'?'nonjam':'jam';
+  const sortedOrig=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
+  const isJam60=mode==='jam'&&sortedOrig.length===60;
+  const rawRows=sortedOrig.map((o,i)=>{
     const k=K[o.n];
-    const t=inferTypeFromKey(k)||normType(k&&k.type)||o.t||'MCQ';
-    return {o,k,t};
+    const t=isJam60?(i<30?'MCQ':i<40?'MSQ':'NAT'):(inferTypeFromKey(k)||normType(k&&k.type)||o.t||'MCQ');
+    return {o,k,t,i};
   });
-  const dynMarks=computeDynamicMarksMap(rawRows.map(x=>({n:x.o.n,t:x.t})),x=>x.t);
+  const dynMarks=computeDynamicMarksMap(rawRows.map(x=>({n:x.o.n,t:x.t})),x=>x.t,mode);
   const ORDER=['MCQ','MSQ','NAT','TF'];
   const present=ORDER.filter(tp=>rawRows.some(x=>x.t===tp));
   const letters='ABCD';const tpToSec={};
   present.forEach((tp,i)=>{tpToSec[tp]=letters[i]||String(i+1)});
-  const rows=rawRows.map(({o,k,t})=>{
+  const rows=rawRows.map(({o,k,t,i})=>{
     const m=dynMarks[o.n]||2;
-    const sec=tpToSec[t]||o.sec||'A';
+    const sec=isJam60?(i<30?'A':i<40?'B':'C'):(tpToSec[t]||o.sec||'A');
     const sel=Array.isArray(o.sel)?o.sel:(o.r==null?[]:String(o.r).split(',').map(x=>x.trim()).filter(Boolean));
     let got=0,res='na';
     if(!k||!k.ans)res=o.r!=null?'nokey':'na';
@@ -3875,7 +3920,8 @@ function instructions(){
   <div class="leg2"><div><span class="st">1</span>You have not visited the question yet.</div><div><span class="st na">2</span>You have not answered the question.</div><div><span class="st a">3</span>You have answered the question.</div><div><span class="st m">4</span>You have NOT answered the question, but have marked it for review.</div><div><span class="st am">5</span>Answered and marked for review — this will be evaluated.</div></div>
   <p><b>Save &amp; Next</b> saves your answer and moves on. <b>Mark for Review &amp; Next</b> saves the answer (if any), marks it, and moves on. Choosing an option and then jumping to another question from the palette <b>does not save</b> the answer — exactly like the real interface.</p>
   <p>Questions are grouped automatically from your answer key in order: <b>MCQ → MSQ → NAT → True/False</b> (never modifying any PDF question). Duration is always editable.</p>
-  <p><b>Marking scheme:</b> <b>MCQ</b> — first 33.3% carry 1 mark (−1/3 negative) and remaining 66.7% carry 2 marks (−2/3 negative). <b>MSQ</b> — all 2 marks, no negative (full marks only if you pick all correct options and no wrong one). <b>NAT</b> — first 50% carry 1 mark and remaining 50% carry 2 marks, no negative. <b>True/False</b> — 2 marks, no negative.</p>
+  <p><b>JAM Mode:</b> For <b>60 questions</b>, locked strictly in order — Q1–10 MCQ (1m, −1/3), Q11–30 MCQ (2m, −2/3), Q31–40 MSQ (2m, no neg), Q41–50 NAT (1m, no neg), Q51–60 NAT (2m, no neg). For <b>any other count</b>, MCQ uses 33.33% 1m (−1/3) / 66.67% 2m (−2/3), MSQ are all 2m (no neg), and NAT uses 50% 1m / 50% 2m (no neg).</p>
+  <p><b>Non-JAM Mode:</b> All questions carry <b>2 marks</b> — MCQ (−2/3 negative), MSQ (no neg), NAT (no neg), True/False (no neg). Duration is always editable in both modes.</p>
   <p><b>Do not go back or leave this screen.</b> The test runs in full screen. Pressing Back, leaving full screen, or switching to another tab or app gives a warning (the test is not submitted). On iPad, Home Screen apps always keep Apple&rsquo;s top time/date bar (an iPadOS restriction); to hide that bar, open the site in the <b>Safari browser</b> and tap <b>Full screen</b> at the top right.</p>
   <p>Pinch with two fingers on the question (or Ctrl + mouse wheel) to change its size. Scroll questions and the palette with your finger. The › tab hides or shows the palette.</p></div>`);
 }
@@ -3988,7 +4034,9 @@ $('#bPasteKey').onclick=()=>$('#pasteBox').classList.toggle('hide');
 $('#bUseKey').onclick=()=>{try{const {key,meta}=keyFromJSON(JSON.parse($('#tKey').value));setKey(key,meta)}catch(e){setMsg('#mKey','That is not valid JSON: '+e.message,'err')}};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){openMod('Copy this',`<textarea style="min-height:300px">${esc(t)}</textarea>`)}}
 $('#bCopyKey').onclick=e=>copyText($('#tKeyOut').value,e.target);
-setExamMode();
+$('#bModeJAM').onclick=()=>setExamMode('jam');
+$('#bModeNonJAM').onclick=()=>setExamMode('nonjam');
+setExamMode('jam');
 function launchExamNow(){
   goFS();
   S.name='Candidate';
@@ -4019,7 +4067,7 @@ $('#bStart').onclick=()=>{
   launchExamNow();
 };
 $('#bResume').onclick=()=>{const st=LS.get('jamsim_state');if(!st)return;Object.assign(S,{name:'Candidate',exam:st.exam||inferExam(st.title,st.paperName,'unified'),title:st.title||titleFromPaperName(st.paperName)||'Mock Exam',dur:st.dur||180,timeLeft:st.timeLeft,resp:st.resp||{},st:st.st||{},cur:st.cur||0,tq:st.tq||{},zoom:st.zoom||1,viol:st.viol||0,submitted:!!st.submitted,resultId:st.resultId||0,resultAt:st.resultAt||st.resultId||0});
-  setExamMode();
+  setExamMode(st.examMode==='nonjam'?'nonjam':'jam');
   if(st.secTypes&&typeof st.secTypes==='object'&&Object.keys(st.secTypes).length)S.secTypes=st.secTypes;
   const ti=$('#iTitle');if(ti)ti.value=S.title;const di=$('#iDur');if(di)di.value=S.dur;
   if(S.submitted){$('#ttl').textContent=S.title;renderResult();show('result')}else{goFS();enterExam()}};
@@ -4077,7 +4125,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.7';
+const APP_VERSION='1.9.8';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
