@@ -153,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.10.2</p>
+   <p class="home-ver" id="homeVer">Version 1.10.3</p>
   </div>
  </div>
 </main>
@@ -1336,7 +1336,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.10.2</footer>
+<footer>Version : 1.10.3</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -3714,13 +3714,12 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
     return out.trimEnd()+'...';
   };
   const p1=outDoc.addPage([W,H]);
-  rect(p1,M,36,38,4,accent,null);
-  txt(p1,exLabel.toUpperCase(),M,58,9.5,fBold,accent);
+  txt(p1,exLabel.toUpperCase(),M,50,9,fBold,accent);
   let titleSz=20;const tClean=A(R.title);
   while(titleSz>12&&fBold.widthOfTextAtSize(tClean,titleSz)>CW)titleSz-=1;
-  txt(p1,fitText(fBold,titleSz,tClean,CW),M,80,titleSz,fBold,ink);
-  txt(p1,fitText(fReg,9.5,`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`,CW),M,98,9.5,fReg,muted);
-  hline(p1,M,W-M,112,line,1);
+  txt(p1,fitText(fBold,titleSz,tClean,CW),M,74,titleSz,fBold,ink);
+  txt(p1,fitText(fReg,9.5,`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`,CW),M,92,9.5,fReg,muted);
+  hline(p1,M,W-M,106,line,0.85);
 
   let sy;
   const pctMark=max>0?`${r2(tot/max*100)}%`:'-';
@@ -3749,63 +3748,76 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
   sy=haveKey
     ? drawTable(p1,sy+18,[0.26,0.15,0.15,0.13,0.13,0.18],['Section','Attempted','Unatt.','Correct','Wrong','Net marks'],sBody)
     : drawTable(p1,sy+18,[0.40,0.20,0.20,0.20],['Section','Total','Attempted','Unatt.'],sBody);
-  sy+=22;
-  rect(p1,M,sy,CW,42,surf,line,0.75);
-  txt(p1,'Question-by-Question Review Booklet (Lossless Vector Quality)',M+14,sy+16,9.6,fBold,ink);
-  txt(p1,`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one per page, embedded directly from your original PDF.`,M+14,sy+31,8.3,fReg,muted);
-  sy+=56;
+  sy+=20;
 
-  /* ---- Hyperlinked Question Map (square tiles on Page 1) ---- */
+  /* ---- Hyperlinked Minimalist Question Map (MCQ / MSQ / NAT, crisp contrast) ---- */
   const qMapCells=[];
-  const qMapOkBg=C(220,245,228),qMapOkBd=C(74,189,114),qMapOkTx=C(20,83,45);
-  const qMapBadBg=C(253,228,228),qMapBadBd=C(239,108,108),qMapBadTx=C(127,29,29);
-  const qMapSkipBg=C(241,245,249),qMapSkipBd=C(185,198,214),qMapSkipTx=C(51,65,85);
-  const qMapNkBg=C(254,243,209),qMapNkBd=C(240,180,60),qMapNkTx=C(146,64,14);
+  const qMapOkBg=C(187,240,204),qMapOkBd=C(22,163,74),qMapOkTx=C(15,72,36);
+  const qMapBadBg=C(254,205,205),qMapBadBd=C(220,38,38),qMapBadTx=C(127,29,29);
+  const qMapSkipBg=C(238,242,246),qMapSkipBd=C(160,174,192),qMapSkipTx=C(51,65,85);
+  const qMapNkBg=C(254,232,170),qMapNkBd=C(217,119,6),qMapNkTx=C(120,53,15);
   if(rows.length){
-    txt(p1,'Question map',M,sy+8,11.5,fBold,ink);
-    // Right-aligned compact legend
+    txt(p1,'Question map',M,sy+9,11,fBold,ink);
     const legItems=haveKey
-      ? [{c:qMapOkBd,bg:qMapOkBg,t:'Correct'},{c:qMapBadBd,bg:qMapBadBg,t:'Wrong'},{c:qMapSkipBd,bg:qMapSkipBg,t:'Unattempted'}]
-      : [{c:qMapNkBd,bg:qMapNkBg,t:'Attempted'},{c:qMapSkipBd,bg:qMapSkipBg,t:'Unattempted'}];
+      ? [{c:qMapOkBd,bg:qMapOkBg,t:'Correct'},{c:qMapBadBd,bg:qMapBadBg,t:'Wrong'},{c:qMapSkipBd,bg:qMapSkipBg,t:'Skipped'}]
+      : [{c:qMapNkBd,bg:qMapNkBg,t:'Attempted'},{c:qMapSkipBd,bg:qMapSkipBg,t:'Skipped'}];
     if(haveKey&&rows.some(e=>e.r!=null&&e.res==='nokey'))legItems.push({c:qMapNkBd,bg:qMapNkBg,t:'No key'});
     let lx=W-M;
     for(let li=legItems.length-1;li>=0;li--){
       const it=legItems[li];
       const tw=fReg.widthOfTextAtSize(it.t,7.8);
       lx-=tw;
-      txt(p1,it.t,lx,sy+7,7.8,fReg,muted);
+      txt(p1,it.t,lx,sy+8.5,7.8,fReg,muted);
       lx-=11;
-      rect(p1,lx,sy-0.5,8,8,it.bg,it.c,0.75);
-      lx-=11;
+      rect(p1,lx,sy+0.8,8.5,8.5,it.bg,it.c,0.9);
+      lx-=12;
     }
-    txt(p1,'Click any question square below to jump directly to its page.',M,sy+21,8.2,fReg,muted);
-    sy+=30;
+    sy+=22;
 
-    const cols=rows.length>100?15:rows.length>70?12:10;
-    const gapQ=rows.length>70?4:6;
-    const availMapH=Math.max(120,H-sy-44);
-    const numRows=Math.ceil(rows.length/cols);
+    const TYPE_ORDER=['MCQ','MSQ','NAT','TF'];
+    const mapGroups=TYPE_ORDER
+      .map(tp=>({tp,items:rows.map((e,qi)=>({e,qi})).filter(o=>o.e.t===tp)}))
+      .filter(g=>g.items.length>0);
+    // Include any unexpected type fallback
+    const known=new Set(TYPE_ORDER);
+    const extra=rows.map((e,qi)=>({e,qi})).filter(o=>!known.has(o.e.t));
+    if(extra.length)mapGroups.push({tp:'Other',items:extra});
+
+    const cols=rows.length>100?14:rows.length>75?12:10;
+    const gapQ=rows.length>75?4.5:6;
+    const grpHdrH=15,grpGap=11;
+    const totalRowsNeeded=mapGroups.reduce((a,g)=>a+Math.ceil(g.items.length/cols),0);
+    const availMapH=Math.max(140,H-sy-44-mapGroups.length*grpHdrH-Math.max(0,mapGroups.length-1)*grpGap);
     const cwRaw=(CW-gapQ*(cols-1))/cols;
-    const sqMaxH=(availMapH-gapQ*(numRows-1))/Math.max(1,numRows);
+    const sqMaxH=(availMapH-gapQ*Math.max(0,totalRowsNeeded-mapGroups.length))/Math.max(1,totalRowsNeeded);
     const sqSize=Math.max(16,Math.min(cwRaw,sqMaxH,38));
     const totalRowW=cols*sqSize+(cols-1)*gapQ;
     const startX=M+(CW-totalRowW)/2;
     const fzQ=sqSize>=30?10:sqSize>=22?8.5:7.2;
 
-    for(let qi=0;qi<rows.length;qi++){
-      const e=rows[qi];
-      const col=qi%cols,rowI=Math.floor(qi/cols);
-      const qx=startX+col*(sqSize+gapQ);
-      const qy=sy+rowI*(sqSize+gapQ);
-      if(qy+sqSize>H-34)break;
-      let bg=qMapSkipBg,bd=qMapSkipBd,fg=qMapSkipTx;
-      if(!haveKey){if(e.r!=null){bg=qMapNkBg;bd=qMapNkBd;fg=qMapNkTx}}
-      else if(e.res==='ok'||e.res==='mta'){bg=qMapOkBg;bd=qMapOkBd;fg=qMapOkTx}
-      else if(e.res==='bad'){bg=qMapBadBg;bd=qMapBadBd;fg=qMapBadTx}
-      else if(e.r!=null&&e.res==='nokey'){bg=qMapNkBg;bd=qMapNkBd;fg=qMapNkTx}
-      rect(p1,qx,qy,sqSize,sqSize,bg,bd,0.85);
-      txt(p1,String(e.n),qx+sqSize/2,qy+sqSize/2+fzQ*0.33,fzQ,fBold,fg,{align:'center'});
-      qMapCells.push({x:qx,y:qy,w:sqSize,h:sqSize,qi});
+    for(const g of mapGroups){
+      if(sy+grpHdrH+sqSize>H-34)break;
+      const gLabel=typeDisp(g.tp);
+      txt(p1,gLabel,startX,sy+9,9,fBold,muted);
+      txt(p1,`${g.items.length}`,startX+totalRowW,sy+9,8,fReg,muted,{align:'right'});
+      sy+=grpHdrH;
+      const gRows=Math.ceil(g.items.length/cols);
+      for(let idx=0;idx<g.items.length;idx++){
+        const {e,qi}=g.items[idx];
+        const col=idx%cols,rowI=Math.floor(idx/cols);
+        const qx=startX+col*(sqSize+gapQ);
+        const qy=sy+rowI*(sqSize+gapQ);
+        if(qy+sqSize>H-34)break;
+        let bg=qMapSkipBg,bd=qMapSkipBd,fg=qMapSkipTx;
+        if(!haveKey){if(e.r!=null){bg=qMapNkBg;bd=qMapNkBd;fg=qMapNkTx}}
+        else if(e.res==='ok'||e.res==='mta'){bg=qMapOkBg;bd=qMapOkBd;fg=qMapOkTx}
+        else if(e.res==='bad'){bg=qMapBadBg;bd=qMapBadBd;fg=qMapBadTx}
+        else if(e.r!=null&&e.res==='nokey'){bg=qMapNkBg;bd=qMapNkBd;fg=qMapNkTx}
+        rect(p1,qx,qy,sqSize,sqSize,bg,bd,1.0);
+        txt(p1,String(e.n),qx+sqSize/2,qy+sqSize/2+fzQ*0.33,fzQ,fBold,fg,{align:'center'});
+        qMapCells.push({x:qx,y:qy,w:sqSize,h:sqSize,qi});
+      }
+      sy+=gRows*sqSize+Math.max(0,gRows-1)*gapQ+grpGap;
     }
   }
 
@@ -3841,55 +3853,52 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
     const pg=outDoc.addPage([W,H]);
     qPages.push(pg);
 
-    let stTxt='SKIPPED',stFg=skipC,stBg=skipBg,stBd=skipBd;
+    // Minimalist header: Line 1 = Q# · Type · Status · Marks  |  Time spent (right)
+    //                    Line 2 = Your answer: X  |  Correct: Y  (single bottom hairline, no boxes)
+    let stTxt='SKIPPED',stFg=skipC;
     if(e.r!=null){
-      if(!haveKey){stTxt='ATTEMPTED';stFg=attC;stBg=attBg;stBd=attBd}
-      else if(e.res==='ok'){stTxt='CORRECT';stFg=okC;stBg=okBg;stBd=okBd}
-      else if(e.res==='mta'){stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd}
-      else if(e.res==='bad'){stTxt='WRONG';stFg=badC;stBg=badBg;stBd=badBd}
-      else{stTxt='NO KEY';stFg=warnC;stBg=warnBg;stBd=warnBd}
+      if(!haveKey){stTxt='ATTEMPTED';stFg=attC}
+      else if(e.res==='ok'){stTxt='CORRECT';stFg=okC}
+      else if(e.res==='mta'){stTxt='MTA';stFg=okC}
+      else if(e.res==='bad'){stTxt='WRONG';stFg=badC}
+      else{stTxt='NO KEY';stFg=warnC}
     }else if(haveKey&&e.res==='mta'){
-      stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd;
+      stTxt='MTA';stFg=okC;
     }
 
-    // Header bar: Left = Q#, Sec|Type, Status + marks | Right ONLY = Time spent
-    rect(pg,M,28,CW,52,C(248,250,252),line,0.8);
-    const qLabel=`Question ${e.n}`;
-    txt(pg,qLabel,M+14,50,15,fBold,ink);
-    const qLw=fBold.widthOfTextAtSize(A(qLabel),15);
+    const qLabel=`Q${e.n}`;
+    txt(pg,qLabel,M,44,15,fBold,ink);
+    let hx=M+fBold.widthOfTextAtSize(qLabel,15)+10;
     const metaTxt=A(typeDisp(e.t));
-    const mw=fReg.widthOfTextAtSize(metaTxt,8.2)+14;
-    rect(pg,M+22+qLw,37,mw,17,white,line,0.65);
-    txt(pg,metaTxt,M+29+qLw,48.5,8.2,fReg,muted);
-
-    const sw=fBold.widthOfTextAtSize(stTxt,8)+16;
-    rect(pg,M+14,58,sw,15,stBg,stBd,0.7);
-    txt(pg,stTxt,M+22,68.5,8,fBold,stFg);
-    const mkLine=(haveKey&&e.res!=='nokey')?`${f2(e.got)} / ${e.m} mark${e.m===1?'':'s'}`:`Max ${e.m} mark${e.m===1?'':'s'}`;
-    txt(pg,mkLine,M+24+sw,68.5,8.5,fReg,muted);
+    txt(pg,metaTxt,hx,43,9,fReg,muted);
+    hx+=fReg.widthOfTextAtSize(metaTxt,9)+10;
+    txt(pg,'|',hx,43,9,fReg,line);hx+=10;
+    txt(pg,stTxt,hx,43,8.5,fBold,stFg);
+    hx+=fBold.widthOfTextAtSize(stTxt,8.5)+9;
+    const mkLine=(haveKey&&e.res!=='nokey')?`${f2(e.got)} / ${e.m}`:`${e.m}m`;
+    txt(pg,mkLine,hx,43,8.5,fReg,muted);
 
     // RIGHT SIDE ONLY: Time spent
-    txt(pg,'TIME SPENT',W-M-14,45,7.8,fReg,muted,{align:'right'});
-    txt(pg,fmtDur(e.time||0),W-M-14,63,13,fBold,ink,{align:'right'});
+    txt(pg,fmtDur(e.time||0),W-M,43.5,11,fBold,ink,{align:'right'});
 
-    // Answer comparison row
-    const gap=12,bw=(CW-gap)/2,by=92,bh=46;
+    // Line 2: Compact inline answer comparison (no giant colored boxes)
     const pickTxt=A(e.r==null?'Skipped':e.r);
-    const corTxt=A(haveKey?(e.k||'-'):'No key loaded');
-    const pickBg=(e.res==='ok'||e.res==='mta')?okBg:e.res==='bad'?badBg:skipBg;
-    const pickBd=(e.res==='ok'||e.res==='mta')?okBd:e.res==='bad'?badBd:skipBd;
-    const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:skipC;
+    const corTxt=A(haveKey?(e.k||'-'):'-');
+    const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:muted;
+    let ax=M;
+    txt(pg,'Your answer',ax,65,8.6,fReg,muted);
+    ax+=fReg.widthOfTextAtSize('Your answer',8.6)+6;
+    txt(pg,pickTxt,ax,65,9.5,fBold,pickFg);
+    ax+=fBold.widthOfTextAtSize(pickTxt,9.5)+14;
+    txt(pg,'|',ax,65,8.6,fReg,line);ax+=14;
+    txt(pg,'Correct',ax,65,8.6,fReg,muted);
+    ax+=fReg.widthOfTextAtSize('Correct',8.6)+6;
+    txt(pg,corTxt,ax,65,9.5,fBold,haveKey?okC:muted);
 
-    rect(pg,M,by,bw,bh,pickBg,pickBd,0.8);
-    txt(pg,'OPTION YOU PICKED',M+12,by+15,7.8,fReg,muted);
-    txt(pg,pickTxt,M+12,by+34,12.5,fBold,pickFg);
-
-    rect(pg,M+bw+gap,by,bw,bh,haveKey?okBg:surf,haveKey?okBd:line,0.8);
-    txt(pg,'CORRECT OPTION',M+bw+gap+12,by+15,7.8,fReg,muted);
-    txt(pg,corTxt,M+bw+gap+12,by+34,12.5,fBold,haveKey?okC:muted);
+    hline(pg,M,W-M,78,line,0.75);
 
     // Question content area: CLEAN WHITE, NO OPTION BOXES, NO RED/GREEN ON OPTIONS, ALWAYS A B C D
-    let y=by+bh+22;
+    let y=96;
     const maxY=H-42;
     const availH=Math.max(120,maxY-y);
     const q=ctx.Q?ctx.Q.find(x=>x.n===e.n):null;
@@ -4064,17 +4073,16 @@ async function exportPDF(btn,opts){
     const acc=att?Math.round(ok/att*100)+'%':'-';
     const f2=x=>{const v=r2(x);return v>0?'+'+v:String(v)};
 
-    doc.setFillColor(...accent);doc.rect(M,36,38,4,'F');
-    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
-    doc.text(A(exLabel.toUpperCase()),M,58);
+    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9);
+    doc.text(A(exLabel.toUpperCase()),M,50);
     doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(20);
     let jTitleSz=20;const jTC=A(R.title);
     doc.setFontSize(jTitleSz);
     while(jTitleSz>12&&doc.getTextWidth(jTC)>CW){jTitleSz-=1;doc.setFontSize(jTitleSz)}
-    doc.text(jTC,M,80,{maxWidth:CW});
+    doc.text(jTC,M,74,{maxWidth:CW});
     doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(9.5);
-    doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),M,98);
-    doc.setDrawColor(...line);doc.setLineWidth(1);doc.line(M,112,W-M,112);
+    doc.text(A(`${fmtDate(R.at)}${R.paper?'  |  '+R.paper.replace(/\.pdf$/i,''):''}`),M,92);
+    doc.setDrawColor(...line);doc.setLineWidth(0.85);doc.line(M,106,W-M,106);
 
     const pctMark=max>0?`${r2(tot/max*100)}%`:'-';
     const sumHead=haveKey?[['Score','Percent','Accuracy','Correct','Wrong','Attempt','Skip','Neg','Time']]:[['Status','Max marks','Attempted','Unatt.','Questions','Total time']];
@@ -4082,7 +4090,7 @@ async function exportPDF(btn,opts){
       ? [[`${r2(tot)}/${max}`,pctMark,acc,String(ok),String(bad),String(att),String(unatt),`-${r2(neg)}`,fmtDur(R.used||0)]]
       : [['Score pending',String(max),String(att),String(unatt),String(rows.length),fmtDur(R.used||0)]];
     doc.autoTable({
-      startY:126,theme:'plain',head:sumHead,body:sumBody,
+      startY:122,theme:'plain',head:sumHead,body:sumBody,
       styles:{fontSize:9.5,cellPadding:{top:7,bottom:7,left:5,right:5},halign:'center',textColor:ink,lineColor:line,lineWidth:0.75},
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.2},
       bodyStyles:{fontStyle:'bold',fontSize:10.5,fillColor:[255,255,255]},
@@ -4111,27 +4119,20 @@ async function exportPDF(btn,opts){
       headStyles:{fillColor:surf,textColor:muted,fontStyle:'normal',fontSize:8.5},
       margin:{left:M,right:M}
     });
-    sy=doc.lastAutoTable.finalY+22;
-    doc.setFillColor(...surf);doc.setDrawColor(...line);
-    doc.roundedRect(M,sy,CW,40,6,6,'FD');
-    doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
-    doc.text('Question-by-Question Review Booklet',M+14,sy+16);
-    doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.4);
-    doc.text(`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one question per page, with status, time spent, and answers.`,M+14,sy+30);
-    sy+=54;
+    sy=doc.lastAutoTable.finalY+20;
 
-    /* ---- Hyperlinked Question Map (square tiles on Page 1) ---- */
+    /* ---- Hyperlinked Minimalist Question Map (MCQ / MSQ / NAT, crisp contrast) ---- */
     const jMapCells=[];
-    const jOkBg=[220,245,228],jOkBd=[74,189,114],jOkTx=[20,83,45];
-    const jBadBg=[253,228,228],jBadBd=[239,108,108],jBadTx=[127,29,29];
-    const jSkipBg=[241,245,249],jSkipBd=[185,198,214],jSkipTx=[51,65,85];
-    const jNkBg=[254,243,209],jNkBd=[240,180,60],jNkTx=[146,64,14];
+    const jOkBg=[187,240,204],jOkBd=[22,163,74],jOkTx=[15,72,36];
+    const jBadBg=[254,205,205],jBadBd=[220,38,38],jBadTx=[127,29,29];
+    const jSkipBg=[238,242,246],jSkipBd=[160,174,192],jSkipTx=[51,65,85];
+    const jNkBg=[254,232,170],jNkBd=[217,119,6],jNkTx=[120,53,15];
     if(rows.length){
-      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(11.5);
-      doc.text('Question map',M,sy+8);
+      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(11);
+      doc.text('Question map',M,sy+9);
       const legItems=haveKey
-        ? [{c:jOkBd,bg:jOkBg,t:'Correct'},{c:jBadBd,bg:jBadBg,t:'Wrong'},{c:jSkipBd,bg:jSkipBg,t:'Unattempted'}]
-        : [{c:jNkBd,bg:jNkBg,t:'Attempted'},{c:jSkipBd,bg:jSkipBg,t:'Unattempted'}];
+        ? [{c:jOkBd,bg:jOkBg,t:'Correct'},{c:jBadBd,bg:jBadBg,t:'Wrong'},{c:jSkipBd,bg:jSkipBg,t:'Skipped'}]
+        : [{c:jNkBd,bg:jNkBg,t:'Attempted'},{c:jSkipBd,bg:jSkipBg,t:'Skipped'}];
       if(haveKey&&rows.some(e=>e.r!=null&&e.res==='nokey'))legItems.push({c:jNkBd,bg:jNkBg,t:'No key'});
       doc.setFont('helvetica','normal');doc.setFontSize(7.8);
       let lx=W-M;
@@ -4139,43 +4140,60 @@ async function exportPDF(btn,opts){
         const it=legItems[li];
         const tw=doc.getTextWidth(it.t);
         lx-=tw;
-        doc.setTextColor(...muted);doc.text(it.t,lx,sy+7);
+        doc.setTextColor(...muted);doc.text(it.t,lx,sy+8.5);
         lx-=11;
-        doc.setFillColor(...it.bg);doc.setDrawColor(...it.c);doc.setLineWidth(0.75);
-        doc.roundedRect(lx,sy-0.5,8,8,1.5,1.5,'FD');
-        lx-=11;
+        doc.setFillColor(...it.bg);doc.setDrawColor(...it.c);doc.setLineWidth(0.9);
+        doc.roundedRect(lx,sy+0.8,8.5,8.5,1.5,1.5,'FD');
+        lx-=12;
       }
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.2);
-      doc.text('Click any question square below to jump directly to its page.',M,sy+21);
-      sy+=30;
+      sy+=22;
 
-      const cols=rows.length>100?15:rows.length>70?12:10;
-      const gapQ=rows.length>70?4:6;
-      const availMapH=Math.max(120,H-sy-44);
-      const numRows=Math.ceil(rows.length/cols);
+      const TYPE_ORDER=['MCQ','MSQ','NAT','TF'];
+      const mapGroups=TYPE_ORDER
+        .map(tp=>({tp,items:rows.map((e,qi)=>({e,qi})).filter(o=>o.e.t===tp)}))
+        .filter(g=>g.items.length>0);
+      const known=new Set(TYPE_ORDER);
+      const extra=rows.map((e,qi)=>({e,qi})).filter(o=>!known.has(o.e.t));
+      if(extra.length)mapGroups.push({tp:'Other',items:extra});
+
+      const cols=rows.length>100?14:rows.length>75?12:10;
+      const gapQ=rows.length>75?4.5:6;
+      const grpHdrH=15,grpGap=11;
+      const totalRowsNeeded=mapGroups.reduce((a,g)=>a+Math.ceil(g.items.length/cols),0);
+      const availMapH=Math.max(140,H-sy-44-mapGroups.length*grpHdrH-Math.max(0,mapGroups.length-1)*grpGap);
       const cwRaw=(CW-gapQ*(cols-1))/cols;
-      const sqMaxH=(availMapH-gapQ*(numRows-1))/Math.max(1,numRows);
+      const sqMaxH=(availMapH-gapQ*Math.max(0,totalRowsNeeded-mapGroups.length))/Math.max(1,totalRowsNeeded);
       const sqSize=Math.max(16,Math.min(cwRaw,sqMaxH,38));
       const totalRowW=cols*sqSize+(cols-1)*gapQ;
       const startX=M+(CW-totalRowW)/2;
       const fzQ=sqSize>=30?10:sqSize>=22?8.5:7.2;
 
-      for(let qi=0;qi<rows.length;qi++){
-        const e=rows[qi];
-        const col=qi%cols,rowI=Math.floor(qi/cols);
-        const qx=startX+col*(sqSize+gapQ);
-        const qy=sy+rowI*(sqSize+gapQ);
-        if(qy+sqSize>H-34)break;
-        let bg=jSkipBg,bd=jSkipBd,fg=jSkipTx;
-        if(!haveKey){if(e.r!=null){bg=jNkBg;bd=jNkBd;fg=jNkTx}}
-        else if(e.res==='ok'||e.res==='mta'){bg=jOkBg;bd=jOkBd;fg=jOkTx}
-        else if(e.res==='bad'){bg=jBadBg;bd=jBadBd;fg=jBadTx}
-        else if(e.r!=null&&e.res==='nokey'){bg=jNkBg;bd=jNkBd;fg=jNkTx}
-        doc.setFillColor(...bg);doc.setDrawColor(...bd);doc.setLineWidth(0.85);
-        doc.roundedRect(qx,qy,sqSize,sqSize,3,3,'FD');
-        doc.setTextColor(...fg);doc.setFont('helvetica','bold');doc.setFontSize(fzQ);
-        doc.text(String(e.n),qx+sqSize/2,qy+sqSize/2+fzQ*0.34,{align:'center'});
-        jMapCells.push({x:qx,y:qy,w:sqSize,h:sqSize,pageNumber:qi+2});
+      for(const g of mapGroups){
+        if(sy+grpHdrH+sqSize>H-34)break;
+        doc.setTextColor(...muted);doc.setFont('helvetica','bold');doc.setFontSize(9);
+        doc.text(A(typeDisp(g.tp)),startX,sy+9);
+        doc.setFont('helvetica','normal');doc.setFontSize(8);
+        doc.text(`${g.items.length}`,startX+totalRowW,sy+9,{align:'right'});
+        sy+=grpHdrH;
+        const gRows=Math.ceil(g.items.length/cols);
+        for(let idx=0;idx<g.items.length;idx++){
+          const {e,qi}=g.items[idx];
+          const col=idx%cols,rowI=Math.floor(idx/cols);
+          const qx=startX+col*(sqSize+gapQ);
+          const qy=sy+rowI*(sqSize+gapQ);
+          if(qy+sqSize>H-34)break;
+          let bg=jSkipBg,bd=jSkipBd,fg=jSkipTx;
+          if(!haveKey){if(e.r!=null){bg=jNkBg;bd=jNkBd;fg=jNkTx}}
+          else if(e.res==='ok'||e.res==='mta'){bg=jOkBg;bd=jOkBd;fg=jOkTx}
+          else if(e.res==='bad'){bg=jBadBg;bd=jBadBd;fg=jBadTx}
+          else if(e.r!=null&&e.res==='nokey'){bg=jNkBg;bd=jNkBd;fg=jNkTx}
+          doc.setFillColor(...bg);doc.setDrawColor(...bd);doc.setLineWidth(1.0);
+          doc.roundedRect(qx,qy,sqSize,sqSize,3,3,'FD');
+          doc.setTextColor(...fg);doc.setFont('helvetica','bold');doc.setFontSize(fzQ);
+          doc.text(String(e.n),qx+sqSize/2,qy+sqSize/2+fzQ*0.34,{align:'center'});
+          jMapCells.push({x:qx,y:qy,w:sqSize,h:sqSize,pageNumber:qi+2});
+        }
+        sy+=gRows*sqSize+Math.max(0,gRows-1)*gapQ+grpGap;
       }
     }
 
@@ -4186,62 +4204,58 @@ async function exportPDF(btn,opts){
       setStatus(`Generating PDF (${qi+1}/${rows.length})…`);
       doc.addPage();
 
-      let stTxt='SKIPPED',stFg=skipC,stBg=skipBg,stBd=skipBd;
+      // Minimalist header: Line 1 = Q# · Type | Status · Marks | Time (right)
+      //                    Line 2 = Your answer X | Correct Y  (single hairline, no boxes)
+      let stTxt='SKIPPED',stFg=skipC;
       if(e.r!=null){
-        if(!haveKey){stTxt='ATTEMPTED';stFg=attC;stBg=attBg;stBd=attBd}
-        else if(e.res==='ok'){stTxt='CORRECT';stFg=okC;stBg=okBg;stBd=okBd}
-        else if(e.res==='mta'){stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd}
-        else if(e.res==='bad'){stTxt='WRONG';stFg=badC;stBg=badBg;stBd=badBd}
-        else{stTxt='NO KEY';stFg=warnC;stBg=warnBg;stBd=warnBd}
+        if(!haveKey){stTxt='ATTEMPTED';stFg=attC}
+        else if(e.res==='ok'){stTxt='CORRECT';stFg=okC}
+        else if(e.res==='mta'){stTxt='MTA';stFg=okC}
+        else if(e.res==='bad'){stTxt='WRONG';stFg=badC}
+        else{stTxt='NO KEY';stFg=warnC}
       }else if(haveKey&&e.res==='mta'){
-        stTxt='MARKS TO ALL';stFg=okC;stBg=okBg;stBd=okBd;
+        stTxt='MTA';stFg=okC;
       }
 
-      drawBox(M,28,CW,52,[248,250,252],line);
+      const qLabel=`Q${e.n}`;
       doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(15);
-      const qLabel=`Question ${e.n}`;
-      doc.text(qLabel,M+14,50);
-      const qLw=doc.getTextWidth(qLabel);
+      doc.text(qLabel,M,44);
+      let hx=M+doc.getTextWidth(qLabel)+10;
 
       const metaTxt=A(typeDisp(e.t));
-      doc.setFont('helvetica','normal');doc.setFontSize(8.2);
-      const mw=doc.getTextWidth(metaTxt)+14;
-      drawBox(M+22+qLw,37,mw,17,[255,255,255],line);
-      doc.setTextColor(...muted);doc.text(metaTxt,M+29+qLw,48.5);
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);
+      doc.text(metaTxt,hx,43);
+      hx+=doc.getTextWidth(metaTxt)+10;
+      doc.setTextColor(...line);doc.text('|',hx,43);hx+=10;
+      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...stFg);
+      doc.text(stTxt,hx,43);
+      hx+=doc.getTextWidth(stTxt)+9;
+      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...muted);
+      doc.text(A(haveKey&&e.res!=='nokey'?`${f2(e.got)} / ${e.m}`:`${e.m}m`),hx,43);
 
-      doc.setFont('helvetica','bold');doc.setFontSize(8.2);
-      const sw=doc.getTextWidth(stTxt)+16;
-      doc.setFillColor(...stBg);doc.setDrawColor(...stBd);doc.setLineWidth(0.75);
-      doc.roundedRect(M+14,59,sw,15,4,4,'FD');
-      doc.setTextColor(...stFg);doc.text(stTxt,M+22,69.5);
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-      doc.text(A(haveKey&&e.res!=='nokey'?`${f2(e.got)} / ${e.m} mark${e.m===1?'':'s'}`:`Max ${e.m} mark${e.m===1?'':'s'}`),M+24+sw,69.5);
+      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(11);
+      doc.text(A(fmtDur(e.time||0)),W-M,43.5,{align:'right'});
 
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
-      doc.text('TIME SPENT',W-M-14,45,{align:'right'});
-      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(13);
-      doc.text(A(fmtDur(e.time||0)),W-M-14,62,{align:'right'});
-
-      const gap=12,bw=(CW-gap)/2,by=92,bh=46;
       const pickTxt=A(e.r==null?'Skipped':e.r);
-      const corTxt=A(haveKey?(e.k||'-'):'No key loaded');
-      const pickBg=(e.res==='ok'||e.res==='mta')?okBg:e.res==='bad'?badBg:skipBg;
-      const pickBd=(e.res==='ok'||e.res==='mta')?okBd:e.res==='bad'?badBd:skipBd;
-      const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:skipC;
+      const corTxt=A(haveKey?(e.k||'-'):'-');
+      const pickFg=(e.res==='ok'||e.res==='mta')?okC:e.res==='bad'?badC:muted;
+      let ax=M;
+      doc.setFont('helvetica','normal');doc.setFontSize(8.6);doc.setTextColor(...muted);
+      doc.text('Your answer',ax,65);
+      ax+=doc.getTextWidth('Your answer')+6;
+      doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...pickFg);
+      doc.text(pickTxt,ax,65);
+      ax+=doc.getTextWidth(pickTxt)+14;
+      doc.setFont('helvetica','normal');doc.setFontSize(8.6);doc.setTextColor(...line);
+      doc.text('|',ax,65);ax+=14;
+      doc.setTextColor(...muted);doc.text('Correct',ax,65);
+      ax+=doc.getTextWidth('Correct')+6;
+      doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...(haveKey?okC:muted));
+      doc.text(corTxt,ax,65);
 
-      drawBox(M,by,bw,bh,pickBg,pickBd);
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
-      doc.text('OPTION YOU PICKED',M+12,by+15);
-      doc.setTextColor(...pickFg);doc.setFont('helvetica','bold');doc.setFontSize(12.5);
-      doc.text(pickTxt,M+12,by+34,{maxWidth:bw-24});
+      doc.setDrawColor(...line);doc.setLineWidth(0.75);doc.line(M,78,W-M,78);
 
-      drawBox(M+bw+gap,by,bw,bh,haveKey?okBg:surf,haveKey?okBd:line);
-      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7.8);
-      doc.text('CORRECT OPTION',M+bw+gap+12,by+15);
-      doc.setTextColor(...(haveKey?okC:muted));doc.setFont('helvetica','bold');doc.setFontSize(12.5);
-      doc.text(corTxt,M+bw+gap+12,by+34,{maxWidth:bw-24});
-
-      let y=by+bh+22;
+      let y=96;
       const maxY=H-42;
       const availH=Math.max(120,maxY-y);
       const q=ctx&&ctx.Q?ctx.Q.find(x=>x.n===e.n):null;
@@ -4676,7 +4690,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.10.2';
+const APP_VERSION='1.10.3';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
