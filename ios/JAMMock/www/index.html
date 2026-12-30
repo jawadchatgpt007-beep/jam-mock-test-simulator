@@ -153,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.10.1</p>
+   <p class="home-ver" id="homeVer">Version 1.10.2</p>
   </div>
  </div>
 </main>
@@ -483,17 +483,56 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 }
 [data-theme="dark"] .ap-key-edited{color:var(--res-accent)}
 
-/* 5. Three result tiles */
-.ap-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* 5. Three result metric cards (clean minimal executive style) */
+.ap-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ap-tile{
-  border-radius:18px;padding:16px 8px;
-  display:grid;justify-items:center;gap:6px;text-align:center;min-width:0;
+  position:relative;overflow:hidden;
+  border-radius:14px;padding:12px 9px 11px;
+  background:var(--res-surface);
+  border:1px solid var(--res-divider);
+  box-shadow:0 1px 3px rgba(15,23,42,.04);
+  display:grid;gap:6px;text-align:left;min-width:0;
+  transition:transform 160ms var(--res-ease),box-shadow 160ms var(--res-ease),border-color 160ms var(--res-ease);
 }
-.ap-tile.ok{background:var(--res-success-soft);color:var(--res-success)}
-.ap-tile.bad,.ap-tile.neg{background:var(--res-error-soft);color:var(--res-error)}
-.ap-tile-ic{width:20px;height:20px;display:grid;place-items:center}
-.ap-tile b{font-size:24px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.ap-tile span{font-size:12px;line-height:1.2;font-weight:500}
+.ap-tile::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+}
+.ap-tile.ok::before{background:#16A34A}
+.ap-tile.bad::before{background:#DC2626}
+.ap-tile.neg::before{background:#E11D48}
+.ap-tile.ok{border-color:rgba(22,163,74,.24);background:linear-gradient(180deg,rgba(22,163,74,.055) 0%,var(--res-surface) 58%)}
+.ap-tile.bad{border-color:rgba(220,38,38,.22);background:linear-gradient(180deg,rgba(220,38,38,.05) 0%,var(--res-surface) 58%)}
+.ap-tile.neg{border-color:rgba(225,29,72,.20);background:linear-gradient(180deg,rgba(225,29,72,.045) 0%,var(--res-surface) 58%)}
+[data-theme="dark"] .ap-tile{background:var(--res-surface-2);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+[data-theme="dark"] .ap-tile.ok{border-color:rgba(74,222,128,.26);background:linear-gradient(180deg,rgba(74,222,128,.08) 0%,var(--res-surface-2) 60%)}
+[data-theme="dark"] .ap-tile.bad{border-color:rgba(248,113,113,.25);background:linear-gradient(180deg,rgba(248,113,113,.075) 0%,var(--res-surface-2) 60%)}
+[data-theme="dark"] .ap-tile.neg{border-color:rgba(251,113,133,.24);background:linear-gradient(180deg,rgba(251,113,133,.07) 0%,var(--res-surface-2) 60%)}
+[data-theme="dark"] .ap-tile.ok::before{background:#4ADE80}
+[data-theme="dark"] .ap-tile.bad::before{background:#F87171}
+[data-theme="dark"] .ap-tile.neg::before{background:#FB7185}
+.ap-tile-hd{display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0}
+.ap-tile span.ap-tile-lbl{font-size:10.5px;line-height:1.15;font-weight:600;letter-spacing:.005em;color:var(--res-text-2);white-space:nowrap}
+.ap-tile-ic{width:13px;height:13px;display:grid;place-items:center;flex:none;opacity:.92}
+.ap-tile-ic svg{width:13px;height:13px}
+.ap-tile.ok .ap-tile-ic{color:#15803D}
+.ap-tile.bad .ap-tile-ic{color:#DC2626}
+.ap-tile.neg .ap-tile-ic{color:#BE123C}
+[data-theme="dark"] .ap-tile.ok .ap-tile-ic{color:#4ADE80}
+[data-theme="dark"] .ap-tile.bad .ap-tile-ic{color:#F87171}
+[data-theme="dark"] .ap-tile.neg .ap-tile-ic{color:#FB7185}
+.ap-tile b{font-size:22px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:var(--res-text)}
+@media (max-width:400px){
+  .ap-tile{padding:11px 7px 10px}
+  .ap-tile span.ap-tile-lbl{font-size:9.8px}
+  .ap-tile-ic,.ap-tile-ic svg{width:12px;height:12px}
+  .ap-tile b{font-size:19.5px}
+}
+.ap-tile.ok b{color:#14532D}
+.ap-tile.bad b{color:#991B1B}
+.ap-tile.neg b{color:#9F1239}
+[data-theme="dark"] .ap-tile.ok b{color:#86EFAC}
+[data-theme="dark"] .ap-tile.bad b{color:#FCA5A5}
+[data-theme="dark"] .ap-tile.neg b{color:#FDA4AF}
 
 /* 6. Summary strip (Total | Attempted | Skipped | Time) */
 .ap-strip{
@@ -537,10 +576,10 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
   .ap-ring-wrap,.ap-ring-svg{width:236px;height:236px}
   .ap-score-num{font-size:50px}
   .ap-score-max{font-size:20px}
-  .ap-tiles{gap:14px}
-  .ap-tile{padding:20px 12px}
+  .ap-tiles{gap:12px}
+  .ap-tile{padding:16px 16px 15px;border-radius:16px;gap:10px}
   .ap-tile b{font-size:28px}
-  .ap-tile span{font-size:13px}
+  .ap-tile span.ap-tile-lbl{font-size:12.5px}
   .ap-scol b{font-size:21px}
   .ap-scol-hd{font-size:13px}
 }
@@ -555,7 +594,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
   .ap-ring-wrap,.ap-ring-svg{width:264px;height:264px}
   .ap-score-num{font-size:56px}
   .ap-details-col{gap:24px}
-  .ap-tile{padding:26px 14px}
+  .ap-tile{padding:18px 20px 17px}
   .ap-tile b{font-size:32px}
   .ap-strip{padding-top:20px}
 }
@@ -1201,28 +1240,43 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .ss-grp-hd.ok i{background:#16A34A}.ss-grp-hd.bad i{background:#DC2626}.ss-grp-hd.skip i{background:#94A3B8}.ss-grp-hd.nokey i{background:#D97706}
 [data-theme="dark"] .ss-grp-hd.ok i{background:#4ADE80}[data-theme="dark"] .ss-grp-hd.bad i{background:#F87171}[data-theme="dark"] .ss-grp-hd.nokey i{background:#FBBF24}
 .ss-grp-hd em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--res-text-2);font-variant-numeric:tabular-nums}
-.ss-qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-@media (max-width:420px){.ss-qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ss-qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+@media (max-width:420px){.ss-qgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}}
 .ss-q{
-  display:grid;gap:3px;text-align:left;padding:10px 11px;border-radius:12px;
-  border:1px solid var(--res-divider);background:var(--res-surface-2);color:var(--res-text);
+  display:grid;gap:4px;text-align:left;padding:10px 10px 9px;border-radius:12px;min-height:54px;
+  border:1px solid #CBD5E1;background:#F1F5F9;color:var(--res-text);
   font-variant-numeric:tabular-nums;cursor:pointer;
   transition:transform 140ms var(--res-ease),border-color 140ms var(--res-ease),box-shadow 140ms var(--res-ease);
 }
-.ss-q:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+[data-theme="dark"] .ss-q{border-color:#334155;background:#1B2434}
+.ss-q:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.10)}
 .ss-q:active{transform:scale(.97)}
-.ss-q.ok{border-color:rgba(22,163,74,.28);background:rgba(22,163,74,.06)}
-.ss-q.bad{border-color:rgba(220,38,38,.28);background:rgba(220,38,38,.06)}
-.ss-q.nokey{border-color:rgba(217,119,6,.3);background:rgba(217,119,6,.07)}
-[data-theme="dark"] .ss-q.ok{border-color:rgba(74,222,128,.28);background:rgba(74,222,128,.08)}
-[data-theme="dark"] .ss-q.bad{border-color:rgba(248,113,113,.28);background:rgba(248,113,113,.08)}
-[data-theme="dark"] .ss-q.nokey{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)}
-.ss-q-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ss-q.ok{border-color:rgba(22,163,74,.48);background:rgba(22,163,74,.13)}
+.ss-q.bad{border-color:rgba(220,38,38,.48);background:rgba(220,38,38,.12)}
+.ss-q.nokey{border-color:rgba(217,119,6,.48);background:rgba(217,119,6,.13)}
+[data-theme="dark"] .ss-q.ok{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.15)}
+[data-theme="dark"] .ss-q.bad{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.15)}
+[data-theme="dark"] .ss-q.nokey{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.15)}
+.ss-q-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .ss-q-top b{font-size:13.5px;font-weight:700;color:var(--res-text)}
+.ss-q.ok .ss-q-top b{color:#14532D}
+.ss-q.bad .ss-q-top b{color:#7F1D1D}
+.ss-q.nokey .ss-q-top b{color:#78350F}
+[data-theme="dark"] .ss-q.ok .ss-q-top b{color:#BBF7D0}
+[data-theme="dark"] .ss-q.bad .ss-q-top b{color:#FECACA}
+[data-theme="dark"] .ss-q.nokey .ss-q-top b{color:#FDE68A}
 .ss-q-mk{font-size:11.5px;font-weight:700}
-.ss-q.ok .ss-q-mk{color:#15803D}.ss-q.bad .ss-q-mk{color:#DC2626}.ss-q.nokey .ss-q-mk{color:#B45309}.ss-q.skip .ss-q-mk{color:var(--res-text-2)}
-[data-theme="dark"] .ss-q.ok .ss-q-mk{color:#4ADE80}[data-theme="dark"] .ss-q.bad .ss-q-mk{color:#F87171}[data-theme="dark"] .ss-q.nokey .ss-q-mk{color:#FBBF24}
-.ss-q-sub{font-size:11.5px;color:var(--res-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-q.ok .ss-q-mk{color:#15803D}.ss-q.bad .ss-q-mk{color:#B91C1C}.ss-q.nokey .ss-q-mk{color:#B45309}.ss-q.skip .ss-q-mk{color:#475569}
+[data-theme="dark"] .ss-q.ok .ss-q-mk{color:#4ADE80}[data-theme="dark"] .ss-q.bad .ss-q-mk{color:#F87171}[data-theme="dark"] .ss-q.nokey .ss-q-mk{color:#FBBF24}[data-theme="dark"] .ss-q.skip .ss-q-mk{color:#94A3B8}
+.ss-q-sub{font-size:11px;font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-q-sub i{width:6px;height:6px;border-radius:50%;flex:none;background:#94A3B8}
+.ss-q.ok .ss-q-sub{color:#166534}.ss-q.ok .ss-q-sub i{background:#16A34A}
+.ss-q.bad .ss-q-sub{color:#991B1B}.ss-q.bad .ss-q-sub i{background:#DC2626}
+.ss-q.nokey .ss-q-sub{color:#92400E}.ss-q.nokey .ss-q-sub i{background:#D97706}
+[data-theme="dark"] .ss-q-sub{color:#94A3B8}
+[data-theme="dark"] .ss-q.ok .ss-q-sub{color:#86EFAC}[data-theme="dark"] .ss-q.ok .ss-q-sub i{background:#4ADE80}
+[data-theme="dark"] .ss-q.bad .ss-q-sub{color:#FCA5A5}[data-theme="dark"] .ss-q.bad .ss-q-sub i{background:#F87171}
+[data-theme="dark"] .ss-q.nokey .ss-q-sub{color:#FCD34D}[data-theme="dark"] .ss-q.nokey .ss-q-sub i{background:#FBBF24}
 .ss-empty{font-size:13px;color:var(--res-text-2);text-align:center;padding:18px 8px}
 
 @media (prefers-reduced-motion:reduce){
@@ -1282,7 +1336,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.10.1</footer>
+<footer>Version : 1.10.2</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -3078,9 +3132,9 @@ function renderResult(R,opts){
   </div>`;
 
   const tilesHtml=`<div class="ap-tiles">
-    <div class="ap-tile ok" style="--td:240ms"><span class="ap-tile-ic">${icCheck}</span><b>${haveKey?fmtNum(ok):'—'}</b><span>Correct</span></div>
-    <div class="ap-tile bad" style="--td:320ms"><span class="ap-tile-ic">${icCross}</span><b>${haveKey?fmtNum(bad):'—'}</b><span>Incorrect</span></div>
-    <div class="ap-tile neg" style="--td:400ms"><span class="ap-tile-ic">${icMinus}</span><b>${haveKey?fmtNum(neg):'—'}</b><span>Negative marks</span></div>
+    <div class="ap-tile ok" style="--td:240ms"><div class="ap-tile-hd"><span class="ap-tile-lbl">Correct</span><span class="ap-tile-ic">${icCheck}</span></div><b>${haveKey?fmtNum(ok):'—'}</b></div>
+    <div class="ap-tile bad" style="--td:320ms"><div class="ap-tile-hd"><span class="ap-tile-lbl">Incorrect</span><span class="ap-tile-ic">${icCross}</span></div><b>${haveKey?fmtNum(bad):'—'}</b></div>
+    <div class="ap-tile neg" style="--td:400ms"><div class="ap-tile-hd"><span class="ap-tile-lbl">Negative</span><span class="ap-tile-ic">${icMinus}</span></div><b>${haveKey?(neg>0?'−'+fmtNum(neg):fmtNum(neg)):'—'}</b></div>
   </div>`;
 
   const icAtt=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.4 2.4 4.6-5.2"/></svg>`;
@@ -3237,7 +3291,7 @@ function renderResult(R,opts){
         <div class="sp-ticks"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="sp-pills">${pills}</div>
-      <div class="sp-hint"><span>${haveKey?'View correct, wrong &amp; unattempted':'View attempted &amp; unattempted'}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div>
+      <div class="sp-hint"><span>View question breakdown</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div>
     </article>`;
   }).join('');
   $('#secList').innerHTML=`<div class="sp-hd"><h2 class="sp-hd-t">Section performance</h2><span class="sp-hd-pill"><i></i>${secsR.length} section${secsR.length===1?'':'s'}</span></div><div class="sp-grid">${spCards}</div>`;
@@ -3314,40 +3368,34 @@ function renderSectionSheet(){
     ? `Score: <b>${fmtNum(sNet)} / ${fmtNum(sMax)}</b> · ${okList.length} correct · ${badList.length} incorrect · ${skipList.length} unattempted${nkList.length?` · ${nkList.length} no key`:''}`
     : `${attList.length} attempted · ${skipList.length} unattempted out of ${es.length} questions`;
 
-  const qCard=(x,cls)=>{
-    const gotTxt=cls==='ok'?(x.res==='mta'?`+${fmtNum(x.got)} MTA`:`+${fmtNum(x.got)}`):cls==='bad'?(x.got<0?fmtNum(x.got):'0'):cls==='nokey'?'No key':'0';
-    const sub=cls==='skip'
-      ? (haveKey&&x.k&&x.k!=='—'?`Skipped · Key: ${x.k}`:`Unattempted${x.time?' · '+fmtDur(x.time):''}`)
-      : (cls==='bad'
-          ? `You: ${x.r==null?'—':x.r} · Key: ${x.k||'—'}`
-          : cls==='ok'
-            ? `Ans: ${x.r==null?'—':x.r}${x.time?' · '+fmtDur(x.time):''}`
-            : `You: ${x.r==null?'—':x.r}`);
-    return `<button type="button" class="ss-q ${cls}" data-ssq="${x.n}">
+  const rowCls=x=>{
+    if(!haveKey)return x.r!=null?'nokey':'skip';
+    if(x.res==='ok'||x.res==='mta')return 'ok';
+    if(x.res==='bad')return 'bad';
+    if(x.r!=null&&x.res==='nokey')return 'nokey';
+    return 'skip';
+  };
+  const filtered=es.filter(x=>{
+    if(f==='all')return true;
+    const c=rowCls(x);
+    if(f==='att')return x.r!=null;
+    return c===f;
+  });
+
+  const qCard=x=>{
+    const cls=rowCls(x);
+    const gotTxt=cls==='ok'?(x.res==='mta'?`+${fmtNum(x.got)}`:`+${fmtNum(x.got)}`):cls==='bad'?(x.got<0?fmtNum(x.got):'0'):cls==='nokey'?'—':'0';
+    const lbl=cls==='ok'?(x.res==='mta'?'MTA':'Correct'):cls==='bad'?'Wrong':cls==='nokey'?(haveKey?'No key':'Attempted'):'Skipped';
+    return `<button type="button" class="ss-q ${cls}" data-ssq="${x.n}" aria-label="Question ${x.n}, ${lbl}, marks ${gotTxt}">
       <span class="ss-q-top"><b>Q${x.n}</b><span class="ss-q-mk">${esc(gotTxt)}</span></span>
-      <span class="ss-q-sub">${esc(sub)}</span>
+      <span class="ss-q-sub"><i></i>${lbl}</span>
     </button>`;
   };
-  const groupHtml=(cls,title,list)=>{
-    if(!list.length)return '';
-    return `<div class="ss-grp">
-      <div class="ss-grp-hd ${cls}"><span><i></i>${title}</span><em>${list.length} question${list.length===1?'':'s'}</em></div>
-      <div class="ss-qgrid">${list.map(x=>qCard(x,cls)).join('')}</div>
-    </div>`;
-  };
-  let bodyGroups='';
-  if(haveKey){
-    if(f==='all'||f==='ok')bodyGroups+=groupHtml('ok','Correct',okList);
-    if(f==='all'||f==='bad')bodyGroups+=groupHtml('bad','Incorrect',badList);
-    if((f==='all'||f==='nokey')&&nkList.length)bodyGroups+=groupHtml('nokey','No answer key',nkList);
-    if(f==='all'||f==='skip')bodyGroups+=groupHtml('skip','Unattempted',skipList);
-  }else{
-    if(f==='all'||f==='att')bodyGroups+=groupHtml('nokey','Attempted (awaiting key)',attList);
-    if(f==='all'||f==='skip')bodyGroups+=groupHtml('skip','Unattempted',skipList);
-  }
-  if(!bodyGroups)bodyGroups=`<div class="ss-empty">No questions in this category.</div>`;
+  const gridHtml=filtered.length
+    ? `<div class="ss-qgrid">${filtered.map(qCard).join('')}</div>`
+    : `<div class="ss-empty">No questions in this filter.</div>`;
 
-  $('#ssBody').innerHTML=`<div class="ss-meta">${meta}</div><div class="ss-filters">${filters}</div><div class="ss-groups">${bodyGroups}</div>`;
+  $('#ssBody').innerHTML=`<div class="ss-meta">${meta}</div><div class="ss-filters">${filters}</div>${gridHtml}`;
   $$('#ssBody [data-ssf]').forEach(b=>{
     b.onclick=()=>{ssState.filter=b.dataset.ssf;renderSectionSheet()};
   });
@@ -3702,9 +3750,64 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
     ? drawTable(p1,sy+18,[0.26,0.15,0.15,0.13,0.13,0.18],['Section','Attempted','Unatt.','Correct','Wrong','Net marks'],sBody)
     : drawTable(p1,sy+18,[0.40,0.20,0.20,0.20],['Section','Total','Attempted','Unatt.'],sBody);
   sy+=22;
-  rect(p1,M,sy,CW,46,surf,line,0.75);
-  txt(p1,'Question-by-Question Review Booklet (Lossless Vector Quality)',M+14,sy+18,9.8,fBold,ink);
-  txt(p1,`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one per page, embedded directly from your original PDF for 100% clarity at any zoom.`,M+14,sy+33,8.5,fReg,muted);
+  rect(p1,M,sy,CW,42,surf,line,0.75);
+  txt(p1,'Question-by-Question Review Booklet (Lossless Vector Quality)',M+14,sy+16,9.6,fBold,ink);
+  txt(p1,`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one per page, embedded directly from your original PDF.`,M+14,sy+31,8.3,fReg,muted);
+  sy+=56;
+
+  /* ---- Hyperlinked Question Map (square tiles on Page 1) ---- */
+  const qMapCells=[];
+  const qMapOkBg=C(220,245,228),qMapOkBd=C(74,189,114),qMapOkTx=C(20,83,45);
+  const qMapBadBg=C(253,228,228),qMapBadBd=C(239,108,108),qMapBadTx=C(127,29,29);
+  const qMapSkipBg=C(241,245,249),qMapSkipBd=C(185,198,214),qMapSkipTx=C(51,65,85);
+  const qMapNkBg=C(254,243,209),qMapNkBd=C(240,180,60),qMapNkTx=C(146,64,14);
+  if(rows.length){
+    txt(p1,'Question map',M,sy+8,11.5,fBold,ink);
+    // Right-aligned compact legend
+    const legItems=haveKey
+      ? [{c:qMapOkBd,bg:qMapOkBg,t:'Correct'},{c:qMapBadBd,bg:qMapBadBg,t:'Wrong'},{c:qMapSkipBd,bg:qMapSkipBg,t:'Unattempted'}]
+      : [{c:qMapNkBd,bg:qMapNkBg,t:'Attempted'},{c:qMapSkipBd,bg:qMapSkipBg,t:'Unattempted'}];
+    if(haveKey&&rows.some(e=>e.r!=null&&e.res==='nokey'))legItems.push({c:qMapNkBd,bg:qMapNkBg,t:'No key'});
+    let lx=W-M;
+    for(let li=legItems.length-1;li>=0;li--){
+      const it=legItems[li];
+      const tw=fReg.widthOfTextAtSize(it.t,7.8);
+      lx-=tw;
+      txt(p1,it.t,lx,sy+7,7.8,fReg,muted);
+      lx-=11;
+      rect(p1,lx,sy-0.5,8,8,it.bg,it.c,0.75);
+      lx-=11;
+    }
+    txt(p1,'Click any question square below to jump directly to its page.',M,sy+21,8.2,fReg,muted);
+    sy+=30;
+
+    const cols=rows.length>100?15:rows.length>70?12:10;
+    const gapQ=rows.length>70?4:6;
+    const availMapH=Math.max(120,H-sy-44);
+    const numRows=Math.ceil(rows.length/cols);
+    const cwRaw=(CW-gapQ*(cols-1))/cols;
+    const sqMaxH=(availMapH-gapQ*(numRows-1))/Math.max(1,numRows);
+    const sqSize=Math.max(16,Math.min(cwRaw,sqMaxH,38));
+    const totalRowW=cols*sqSize+(cols-1)*gapQ;
+    const startX=M+(CW-totalRowW)/2;
+    const fzQ=sqSize>=30?10:sqSize>=22?8.5:7.2;
+
+    for(let qi=0;qi<rows.length;qi++){
+      const e=rows[qi];
+      const col=qi%cols,rowI=Math.floor(qi/cols);
+      const qx=startX+col*(sqSize+gapQ);
+      const qy=sy+rowI*(sqSize+gapQ);
+      if(qy+sqSize>H-34)break;
+      let bg=qMapSkipBg,bd=qMapSkipBd,fg=qMapSkipTx;
+      if(!haveKey){if(e.r!=null){bg=qMapNkBg;bd=qMapNkBd;fg=qMapNkTx}}
+      else if(e.res==='ok'||e.res==='mta'){bg=qMapOkBg;bd=qMapOkBd;fg=qMapOkTx}
+      else if(e.res==='bad'){bg=qMapBadBg;bd=qMapBadBd;fg=qMapBadTx}
+      else if(e.r!=null&&e.res==='nokey'){bg=qMapNkBg;bd=qMapNkBd;fg=qMapNkTx}
+      rect(p1,qx,qy,sqSize,sqSize,bg,bd,0.85);
+      txt(p1,String(e.n),qx+sqSize/2,qy+sqSize/2+fzQ*0.33,fzQ,fBold,fg,{align:'center'});
+      qMapCells.push({x:qx,y:qy,w:sqSize,h:sqSize,qi});
+    }
+  }
 
   // Embed each source PDF page ONCE and clip tightly per slice — zero bloat, 100% vector clarity at any zoom!
   const embedPageCache=new Map();
@@ -3731,10 +3834,12 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
   };
 
   /* ---- Pages 2..N: STRICTLY ONE QUESTION PER PAGE, 100% ORIGINAL VECTOR CLARITY ---- */
+  const qPages=[];
   for(let qi=0;qi<rows.length;qi++){
     const e=rows[qi];
     setStatus(`Building crisp PDF (${qi+1}/${rows.length})…`);
     const pg=outDoc.addPage([W,H]);
+    qPages.push(pg);
 
     let stTxt='SKIPPED',stFg=skipC,stBg=skipBg,stBd=skipBd;
     if(e.r!=null){
@@ -3869,13 +3974,39 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
     }
   }
 
+  // Attach real internal PDF hyperlinks: Page 1 Question Map squares -> exact question page
+  const {PDFName}=window.PDFLib;
+  const addPdfLink=(srcPg,x,topY,w,h,destPg)=>{
+    const y1=H-(topY+h),y2=H-topY;
+    const annot=outDoc.context.register(outDoc.context.obj({
+      Type:'Annot',
+      Subtype:'Link',
+      Rect:[x,y1,x+w,y2],
+      Border:[0,0,0],
+      Dest:[destPg.ref,PDFName.of('Fit')]
+    }));
+    let annots=srcPg.node.lookup(PDFName.of('Annots'));
+    if(!annots){annots=outDoc.context.obj([]);srcPg.node.set(PDFName.of('Annots'),annots)}
+    annots.push(annot);
+  };
+  for(const cell of qMapCells){
+    const dest=qPages[cell.qi];
+    if(dest)addPdfLink(p1,cell.x,cell.y,cell.w,cell.h,dest);
+  }
+
   // Footer on every page
   const allPages=outDoc.getPages();
   const n=allPages.length;
   for(let i=0;i<n;i++){
     const pg=allPages[i];
     hline(pg,M,W-M,H-28,line,0.5);
-    txt(pg,fitText(fReg,8,`${exLabel} | ${R.title}`,CW-90),M,H-15,8,fReg,muted);
+    txt(pg,fitText(fReg,8,`${exLabel} | ${R.title}`,i>0?CW/2-52:CW-90),M,H-15,8,fReg,muted);
+    if(i>0){
+      const bl='Back to Map';
+      const blw=fBold.widthOfTextAtSize(bl,7.8);
+      txt(pg,bl,W/2,H-15,7.8,fBold,accent,{align:'center'});
+      addPdfLink(pg,W/2-blw/2-6,H-25,blw+12,16,p1);
+    }
     txt(pg,`Page ${i+1} of ${n}`,W-M,H-15,8,fReg,muted,{align:'right'});
   }
 
@@ -3982,11 +4113,71 @@ async function exportPDF(btn,opts){
     });
     sy=doc.lastAutoTable.finalY+22;
     doc.setFillColor(...surf);doc.setDrawColor(...line);
-    doc.roundedRect(M,sy,CW,42,6,6,'FD');
+    doc.roundedRect(M,sy,CW,40,6,6,'FD');
     doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
-    doc.text('Question-by-Question Review Booklet',M+14,sy+17);
-    doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.8);
-    doc.text(`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one question per page, with status, time spent (top right), your pick, and correct option.`,M+14,sy+31);
+    doc.text('Question-by-Question Review Booklet',M+14,sy+16);
+    doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.4);
+    doc.text(`Pages 2 to ${rows.length+1} contain ${rows.length} question${rows.length===1?'':'s'} - strictly one question per page, with status, time spent, and answers.`,M+14,sy+30);
+    sy+=54;
+
+    /* ---- Hyperlinked Question Map (square tiles on Page 1) ---- */
+    const jMapCells=[];
+    const jOkBg=[220,245,228],jOkBd=[74,189,114],jOkTx=[20,83,45];
+    const jBadBg=[253,228,228],jBadBd=[239,108,108],jBadTx=[127,29,29];
+    const jSkipBg=[241,245,249],jSkipBd=[185,198,214],jSkipTx=[51,65,85];
+    const jNkBg=[254,243,209],jNkBd=[240,180,60],jNkTx=[146,64,14];
+    if(rows.length){
+      doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(11.5);
+      doc.text('Question map',M,sy+8);
+      const legItems=haveKey
+        ? [{c:jOkBd,bg:jOkBg,t:'Correct'},{c:jBadBd,bg:jBadBg,t:'Wrong'},{c:jSkipBd,bg:jSkipBg,t:'Unattempted'}]
+        : [{c:jNkBd,bg:jNkBg,t:'Attempted'},{c:jSkipBd,bg:jSkipBg,t:'Unattempted'}];
+      if(haveKey&&rows.some(e=>e.r!=null&&e.res==='nokey'))legItems.push({c:jNkBd,bg:jNkBg,t:'No key'});
+      doc.setFont('helvetica','normal');doc.setFontSize(7.8);
+      let lx=W-M;
+      for(let li=legItems.length-1;li>=0;li--){
+        const it=legItems[li];
+        const tw=doc.getTextWidth(it.t);
+        lx-=tw;
+        doc.setTextColor(...muted);doc.text(it.t,lx,sy+7);
+        lx-=11;
+        doc.setFillColor(...it.bg);doc.setDrawColor(...it.c);doc.setLineWidth(0.75);
+        doc.roundedRect(lx,sy-0.5,8,8,1.5,1.5,'FD');
+        lx-=11;
+      }
+      doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(8.2);
+      doc.text('Click any question square below to jump directly to its page.',M,sy+21);
+      sy+=30;
+
+      const cols=rows.length>100?15:rows.length>70?12:10;
+      const gapQ=rows.length>70?4:6;
+      const availMapH=Math.max(120,H-sy-44);
+      const numRows=Math.ceil(rows.length/cols);
+      const cwRaw=(CW-gapQ*(cols-1))/cols;
+      const sqMaxH=(availMapH-gapQ*(numRows-1))/Math.max(1,numRows);
+      const sqSize=Math.max(16,Math.min(cwRaw,sqMaxH,38));
+      const totalRowW=cols*sqSize+(cols-1)*gapQ;
+      const startX=M+(CW-totalRowW)/2;
+      const fzQ=sqSize>=30?10:sqSize>=22?8.5:7.2;
+
+      for(let qi=0;qi<rows.length;qi++){
+        const e=rows[qi];
+        const col=qi%cols,rowI=Math.floor(qi/cols);
+        const qx=startX+col*(sqSize+gapQ);
+        const qy=sy+rowI*(sqSize+gapQ);
+        if(qy+sqSize>H-34)break;
+        let bg=jSkipBg,bd=jSkipBd,fg=jSkipTx;
+        if(!haveKey){if(e.r!=null){bg=jNkBg;bd=jNkBd;fg=jNkTx}}
+        else if(e.res==='ok'||e.res==='mta'){bg=jOkBg;bd=jOkBd;fg=jOkTx}
+        else if(e.res==='bad'){bg=jBadBg;bd=jBadBd;fg=jBadTx}
+        else if(e.r!=null&&e.res==='nokey'){bg=jNkBg;bd=jNkBd;fg=jNkTx}
+        doc.setFillColor(...bg);doc.setDrawColor(...bd);doc.setLineWidth(0.85);
+        doc.roundedRect(qx,qy,sqSize,sqSize,3,3,'FD');
+        doc.setTextColor(...fg);doc.setFont('helvetica','bold');doc.setFontSize(fzQ);
+        doc.text(String(e.n),qx+sqSize/2,qy+sqSize/2+fzQ*0.34,{align:'center'});
+        jMapCells.push({x:qx,y:qy,w:sqSize,h:sqSize,pageNumber:qi+2});
+      }
+    }
 
     const drawBox=(x,y,w,h,bg,bd)=>{doc.setFillColor(...bg);doc.setDrawColor(...bd);doc.setLineWidth(0.9);doc.roundedRect(x,y,w,h,6,6,'FD')};
 
@@ -4114,12 +4305,26 @@ async function exportPDF(btn,opts){
       }
     }
 
+    // Attach real internal hyperlinks on Page 1 Question Map squares
+    doc.setPage(1);
+    for(const cell of jMapCells){
+      doc.link(cell.x,cell.y,cell.w,cell.h,{pageNumber:cell.pageNumber});
+    }
+
     const n=doc.internal.getNumberOfPages();
     for(let i=1;i<=n;i++){
       doc.setPage(i);
       doc.setDrawColor(...line);doc.setLineWidth(0.5);doc.line(M,H-28,W-M,H-28);
       doc.setFontSize(8);doc.setTextColor(...muted);doc.setFont('helvetica','normal');
-      doc.text(A(`${exLabel} | ${R.title}`),M,H-15,{maxWidth:CW-90});
+      doc.text(A(`${exLabel} | ${R.title}`),M,H-15,{maxWidth:i>1?CW/2-52:CW-90});
+      if(i>1){
+        doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.setTextColor(...accent);
+        const bl='Back to Map';
+        const blw=doc.getTextWidth(bl);
+        doc.text(bl,W/2,H-15,{align:'center'});
+        doc.link(W/2-blw/2-6,H-25,blw+12,16,{pageNumber:1});
+      }
+      doc.setFontSize(8);doc.setTextColor(...muted);doc.setFont('helvetica','normal');
       doc.text(`Page ${i} of ${n}`,W-M,H-15,{align:'right'});
     }
     const d=new Date(R.at),pad=x=>String(x).padStart(2,'0');
@@ -4471,7 +4676,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.10.1';
+const APP_VERSION='1.10.2';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
