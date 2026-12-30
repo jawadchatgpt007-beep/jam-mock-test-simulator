@@ -153,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.10.0</p>
+   <p class="home-ver" id="homeVer">Version 1.10.1</p>
   </div>
  </div>
 </main>
@@ -1225,42 +1225,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 .ss-q-sub{font-size:11.5px;color:var(--res-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ss-empty{font-size:13px;color:var(--res-text-2);text-align:center;padding:18px 8px}
 
-/* ---- 3000-line Scroll-Reactive Code Stream Backdrop & HUD ---- */
-.cs-canvas{
-  position:fixed;inset:0;width:100vw;height:100vh;
-  pointer-events:none;z-index:0;opacity:1;
-  transition:opacity 240ms ease;
-}
-.cs-canvas.hide{display:none!important}
-#setup,#result{position:relative;z-index:1;background:transparent!important}
-#app.setup-bg{background:#eef5fb}
-#app.res{background:var(--res-bg,#F5F5F7)}
-#app.res[data-theme="dark"]{background:#0B0F17}
-#setup .card,#result .rcard,#result .sp-card,#result .ap-card,#result .r-banner,#result .r-hdr,#result .sp-hd,#result .ap-utils .ap-util-btn{position:relative;z-index:1}
-#result .sp-hd-t{text-shadow:0 1px 10px var(--res-bg)}
-.cs-hud{
-  position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
-  z-index:25;pointer-events:none;
-  display:flex;align-items:center;gap:8px;
-  padding:6px 11px;border-radius:9999px;
-  background:rgba(15,23,42,.78);color:#E2E8F0;
-  border:1px solid rgba(148,163,184,.25);
-  box-shadow:0 6px 20px rgba(15,23,42,.18);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,monospace;
-  font-size:11px;font-weight:600;letter-spacing:.03em;font-variant-numeric:tabular-nums;
-  opacity:.38;transform:translateY(0);
-  transition:opacity 280ms ease,transform 220ms ease;
-}
-.cs-hud.active{opacity:.95;transform:translateY(-2px)}
-.cs-hud.hide{display:none!important}
-.cs-hud[data-theme="dark"]{background:rgba(19,25,38,.86);border-color:rgba(129,140,248,.35);color:#C7D2FE}
-.cs-hud-dot{width:6px;height:6px;border-radius:50%;background:#38BDF8;flex:none}
-.cs-hud.active .cs-hud-dot{background:#4ADE80;box-shadow:0 0 8px rgba(74,222,128,.75)}
-.cs-hud-bar{width:38px;height:3px;border-radius:9999px;background:rgba(255,255,255,.18);overflow:hidden;flex:none}
-.cs-hud-bar i{display:block;height:100%;width:0;border-radius:9999px;background:#60A5FA;transition:width 80ms linear}
 @media (prefers-reduced-motion:reduce){
-  .cs-hud,.sp-card,.sp-hint svg,.ss-q{transition:none!important}
+  .sp-card,.sp-hint svg,.ss-q{transition:none!important}
 }
 </style>
 
@@ -1315,10 +1281,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
  </div>
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
-<canvas id="codeStreamCv" class="cs-canvas" aria-hidden="true"></canvas>
-<div id="codeStreamHud" class="cs-hud" data-theme="light" aria-hidden="true"><span class="cs-hud-dot"></span><span id="csHudTxt">LN 0001 / 3000</span><span class="cs-hud-bar"><i id="csHudFill"></i></span></div>
 
-<footer>Version : 1.10.0</footer>
+<footer>Version : 1.10.1</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -2243,7 +2207,7 @@ function save(){
 function notifyIOSExamActive(active){
   try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge)window.webkit.messageHandlers.iOSBridge.postMessage({action:'setExamActive',active:!!active})}catch(e){}
 }
-function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);const app=$('#app');app.classList.toggle('res',id==='result');app.classList.toggle('ex',id==='exam');app.classList.toggle('setup-bg',id==='setup');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide');if(typeof closeSectionSheet==='function')closeSectionSheet()}if(id!=='exam')exitFS();if(typeof window.__csSyncView==='function')window.__csSyncView(id)}
+function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);const app=$('#app');app.classList.toggle('res',id==='result');app.classList.toggle('ex',id==='exam');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide');if(typeof closeSectionSheet==='function')closeSectionSheet()}if(id!=='exam')exitFS()}
 function enterExam(){
   S.running=true;show('exam');goFS();fsBtn();
   const tName=S.title||titleFromPaperName(S.paperName)||'Mock Exam';
@@ -2394,10 +2358,9 @@ function getTheme(){
 }
 function applyTheme(t){
   const th=t==='dark'?'dark':'light';
-  for(const id of ['#app','#result','#secSheetBg','#qsheetBg','#ekBg','#rtoast','#codeStreamHud']){const el=$(id);if(el)el.dataset.theme=th}
+  for(const id of ['#app','#result','#secSheetBg','#qsheetBg','#ekBg','#rtoast']){const el=$(id);if(el)el.dataset.theme=th}
   const btn=$('#rThemeBtn');
   if(btn){btn.innerHTML=th==='dark'?IC.sun:IC.moon;btn.setAttribute('aria-label',th==='dark'?'Switch to light theme':'Switch to dark theme')}
-  if(typeof window.__csRedraw==='function')window.__csRedraw();
 }
 function renderMath(el){
   if(!el||typeof window.renderMathInElement!=='function')return;
@@ -4508,7 +4471,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.10.0';
+const APP_VERSION='1.10.1';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
@@ -4821,196 +4784,6 @@ const bSetBtn=$('#bSettings');if(bSetBtn)bSetBtn.onclick=openSettings;
       setMsg('#mPaper','Last paper restored — '+paperSummary(),'ok');$('#bStart').disabled=false;
       const st=LS.get('jamsim_state');if(st&&st.paperName===S.paperName){const b2=$('#bResume');b2.classList.remove('hide');b2.textContent=st.submitted?'View last result':`Resume saved test (${fmtT(st.timeLeft)} left)`}}
   }catch(e){}
-})();
-/* ---------------- 3000-Line Scroll-Reactive Code Stream ---------------- */
-(()=>{
-  const cv=document.getElementById('codeStreamCv');
-  const hud=document.getElementById('codeStreamHud');
-  const hudTxt=document.getElementById('csHudTxt');
-  const hudFill=document.getElementById('csHudFill');
-  if(!cv||!cv.getContext)return;
-  const ctx=cv.getContext('2d');
-  const TOTAL=3000;
-  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Deterministic generator producing 3000 crisp math & exam-engine code lines
-  const TOPICS=[
-    'Real Analysis','Linear Algebra','Group Theory','Calculus','Differential Eq',
-    'Integral Calc','Vector Calc','Matrix Theory','Convergence','Metric Spaces',
-    'Scoring Engine','Key Parser','PDF Vector Clip','Section Analytics','Time Telemetry'
-  ];
-  const TEMPLATES=[
-    (i,t)=>[['kw','export function '],['fn',`solve${t.replace(/\s+/g,'')}_${i}`],['tx','(x: number, eps = 1e-9): Result {']],
-    (i)=>[['kw','  const '],['id',`alpha_${i%97}`],['tx',' = Math.abs('],['fn','eigenVal'],['tx',`(M, ${i%7}) - lambda);`]],
-    (i)=>[['kw','  if '],['tx','(key.type === '],['str',i%3===0?"'MSQ'":i%3===1?"'MCQ'":"'NAT'"],['tx',') { '],['id','score'],['tx',` += weight(${(i%2)+1}); }`]],
-    (i)=>[['kw','  return '],['tx','{ q: '],['num',String((i%60)+1)],['tx',', delta: '],['num',(i%3===0?'+2.00':i%3===1?'-0.67':'+1.00')],['tx',', ok: '],['kw',i%4?'true':'false'],['tx',' };']],
-    (i)=>[['cm',`  // converge |f_n(x) - f(x)| < ${(1/(1+(i%12))).toFixed(4)} on [0, ${1+(i%5)}]`]],
-    (i)=>[['kw','  for '],['tx','(let k = '],['num','0'],['tx','; k < '],['num',String(8+(i%24))],['tx','; k++) sum += det(A[k]) / fact(k);']],
-    (i)=>[['kw','  const '],['id','norm'],['tx',' = Math.sqrt(vec.reduce((a, v) => a + v * v, 0));']],
-    (i)=>[['kw','  const '],['id','neg'],['tx',' = type === '],['str',"'MCQ'"],['tx',' ? -marks / '],['num','3'],['tx',' : '],['num','0'],['tx',';']],
-    (i)=>[['fn','  clipVectorPage'],['tx',`(doc, page[${(i%12)+1}], rect(${24+(i%16)}, ${48+(i%40)}, 547, 720));`]],
-    (i)=>[['kw','  const '],['id','acc'],['tx',' = attempted > '],['num','0'],['tx',' ? (correct / attempted) * '],['num','100'],['tx',' : '],['num','0'],['tx',';']],
-    (i)=>[['kw','  assert'],['tx','(Math.abs(trace(A) - sumEigen(A)) < '],['num','1e-9'],['tx',', '],['str',"'trace invariant'"],['tx',');']],
-    (i)=>[['cm',`  /* rank(T) + nullity(T) === dim(V) = ${2+(i%9)} */`]]
-  ];
-  const LINES=new Array(TOTAL);
-  for(let i=0;i<TOTAL;i++){
-    if(i%25===0){
-      const t=TOPICS[(i/25)%TOPICS.length|0];
-      LINES[i]=[['cm',`// ─── ${t} · Block ${String(((i/25)|0)+1).padStart(3,'0')} ────────────────`]];
-    }else{
-      LINES[i]=TEMPLATES[i%TEMPLATES.length](i+1,TOPICS[(i/25)%TOPICS.length|0]);
-    }
-  }
-
-  let activeView='setup',targetLine=0,curLine=0,vel=0,rafId=0,idleTimer=0,w=0,h=0,dpr=1;
-  const lineH=()=>window.innerWidth<640?17:19;
-  const activeEl=()=>activeView==='result'?document.getElementById('result'):document.getElementById('setup');
-
-  function palette(){
-    const dark=(document.getElementById('app')||{}).dataset?.theme==='dark'&&activeView==='result';
-    return dark?{
-      ln:'rgba(148,163,184,0.22)',lnHi:'rgba(129,140,248,0.58)',
-      kw:'rgba(129,140,248,0.26)',fn:'rgba(56,189,248,0.24)',
-      str:'rgba(74,222,128,0.23)',num:'rgba(251,191,36,0.24)',
-      id:'rgba(226,232,240,0.20)',cm:'rgba(148,163,184,0.16)',
-      tx:'rgba(203,213,225,0.15)',band:'rgba(129,140,248,0.065)'
-    }:{
-      ln:'rgba(71,85,105,0.18)',lnHi:'rgba(79,70,229,0.50)',
-      kw:'rgba(79,70,229,0.20)',fn:'rgba(3,105,161,0.19)',
-      str:'rgba(21,128,61,0.18)',num:'rgba(180,83,9,0.19)',
-      id:'rgba(15,23,42,0.16)',cm:'rgba(100,116,139,0.15)',
-      tx:'rgba(30,41,59,0.13)',band:'rgba(79,70,229,0.045)'
-    };
-  }
-
-  function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);
-    w=window.innerWidth;h=window.innerHeight;
-    cv.width=Math.max(1,Math.floor(w*dpr));
-    cv.height=Math.max(1,Math.floor(h*dpr));
-    cv.style.width=w+'px';
-    cv.style.height=h+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    draw();
-  }
-
-  function updateTargetFromScroll(bump){
-    const el=activeEl();
-    if(!el||activeView==='exam')return;
-    const maxS=Math.max(0,el.scrollHeight-el.clientHeight);
-    const vis=Math.max(1,Math.ceil(h/lineH()));
-    const maxL=Math.max(0,TOTAL-vis);
-    const ratio=maxS>0?Math.min(1,Math.max(0,el.scrollTop/maxS)):0;
-    const next=ratio*maxL;
-    vel=next-targetLine;
-    targetLine=next;
-    if(hud&&bump){
-      hud.classList.add('active');
-      clearTimeout(idleTimer);
-      idleTimer=setTimeout(()=>hud.classList.remove('active'),850);
-    }
-    if(reduced){curLine=targetLine;draw();return}
-    if(!rafId)rafId=requestAnimationFrame(tick);
-  }
-
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    if(activeView==='exam')return;
-    const p=palette();
-    const lh=lineH();
-    const fz=w<640?10.5:11.5;
-    const font=`500 ${fz}px ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,monospace`;
-    ctx.font=font;
-    ctx.textBaseline='middle';
-    const vis=Math.ceil(h/lh)+2;
-    const startIdx=Math.max(0,Math.floor(curLine));
-    const offsetY=-(curLine-startIdx)*lh;
-    const centerRow=Math.floor(vis/2);
-    const speed=Math.min(1,Math.abs(targetLine-curLine)/18);
-
-    // Subtle highlighted center scanline reacting to scroll velocity
-    const bandY=Math.round(h*0.48-lh*0.5);
-    ctx.fillStyle=p.band;
-    ctx.fillRect(0,bandY,w,lh+2);
-
-    // On wide screens render left & right columns framing the centered card; on narrow phones render full width
-    const wide=w>=960;
-    const drawColumn=(x0,colStart,isRight)=>{
-      for(let r=0;r<vis;r++){
-        const idx=(colStart+r)%TOTAL;
-        const y=offsetY+r*lh+lh*0.5;
-        if(y<-lh||y>h+lh)continue;
-        const isHi=r===centerRow;
-        ctx.fillStyle=isHi?p.lnHi:p.ln;
-        const num=String(idx+1).padStart(4,'0');
-        ctx.fillText(num,x0,y);
-        let x=x0+(w<640?36:40);
-        const toks=LINES[idx];
-        const maxX=isRight?w-8:(wide?Math.min(w*0.26,280):w-8);
-        for(let t=0;t<toks.length;t++){
-          const seg=toks[t];
-          ctx.fillStyle=p[seg[0]]||p.tx;
-          const str=seg[1];
-          ctx.fillText(str,x,y);
-          x+=ctx.measureText(str).width;
-          if(x>maxX)break;
-        }
-        if(speed>0.08&&r%3===0){
-          ctx.fillStyle=p.lnHi;
-          ctx.fillRect(x0-6,y-1,2,2);
-        }
-      }
-    };
-    if(wide){
-      drawColumn(14,startIdx,false);
-      drawColumn(w-Math.min(340,Math.floor(w*0.28)),(startIdx+1500)%TOTAL,true);
-    }else{
-      drawColumn(10,startIdx,false);
-    }
-
-    // Update corner HUD line counter (1 .. 3000)
-    const shown=Math.min(TOTAL,Math.max(1,Math.round(curLine)+1));
-    if(hudTxt)hudTxt.textContent=`LN ${String(shown).padStart(4,'0')} / ${TOTAL}`;
-    if(hudFill)hudFill.style.width=`${(shown/TOTAL*100).toFixed(1)}%`;
-  }
-
-  function tick(){
-    rafId=0;
-    const diff=targetLine-curLine;
-    if(Math.abs(diff)<0.04){
-      curLine=targetLine;
-      vel=0;
-      draw();
-      return;
-    }
-    curLine+=diff*0.16;
-    draw();
-    rafId=requestAnimationFrame(tick);
-  }
-
-  // Bind scroll listeners to both Home (#setup) and Results (#result)
-  for(const id of ['setup','result']){
-    const el=document.getElementById(id);
-    if(el)el.addEventListener('scroll',()=>{if(activeView===id)updateTargetFromScroll(true)},{passive:true});
-  }
-  window.addEventListener('resize',resize,{passive:true});
-  window.__csSyncView=view=>{
-    activeView=view;
-    const hide=view==='exam';
-    cv.classList.toggle('hide',hide);
-    if(hud)hud.classList.toggle('hide',hide);
-    if(!hide){
-      const el=activeEl();
-      const maxS=el?Math.max(0,el.scrollHeight-el.clientHeight):0;
-      if(maxS===0){targetLine=0;curLine=0}
-      updateTargetFromScroll(false);
-      draw();
-    }
-  };
-  window.__csRedraw=()=>draw();
-  window.__csSyncView($('#result')&&!$('#result').classList.contains('hide')?'result':($('#exam')&&!$('#exam').classList.contains('hide')?'exam':'setup'));
-  resize();
 })();
 }
 </script>

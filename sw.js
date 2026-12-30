@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jam-mock-sim-v22';
+const CACHE_NAME = 'jam-mock-sim-v23';
 const CORE_ASSETS = [
   './',
   './index.html',
