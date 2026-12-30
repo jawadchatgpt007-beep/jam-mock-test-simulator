@@ -153,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.9.9</p>
+   <p class="home-ver" id="homeVer">Version 1.10.0</p>
   </div>
  </div>
 </main>
@@ -1162,6 +1162,106 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
   .r-tile{padding:10px}
   .r-tile-val{font-size:18px}
 }
+
+/* ---- Interactive Section Performance Card & Breakdown Sheet ---- */
+.sp-card{cursor:pointer;text-align:left;position:relative;-webkit-tap-highlight-color:transparent}
+.sp-card:active{transform:scale(.988)}
+.sp-card:focus-visible{outline:2px solid var(--res-accent);outline-offset:2px}
+.sp-hint{
+  margin-top:14px;padding-top:11px;border-top:1px solid var(--res-divider);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;font-weight:600;color:var(--res-accent);letter-spacing:.005em;
+}
+.sp-hint svg{transition:transform 180ms var(--res-ease)}
+.sp-card:hover .sp-hint svg{transform:translateX(3px)}
+.ss-meta{font-size:12.5px;color:var(--res-text-2);font-variant-numeric:tabular-nums;margin-bottom:10px}
+.ss-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ss-chip{
+  min-height:36px;padding:0 12px;border-radius:9999px;
+  border:1px solid var(--res-divider);background:var(--res-surface-2);
+  color:var(--res-text-2);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  transition:background 150ms var(--res-ease),border-color 150ms var(--res-ease),color 150ms var(--res-ease);
+}
+.ss-chip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.ss-chip.ok i{background:#16A34A}.ss-chip.bad i{background:#DC2626}.ss-chip.skip i{background:#94A3B8}.ss-chip.nokey i{background:#D97706}
+[data-theme="dark"] .ss-chip.ok i{background:#4ADE80}[data-theme="dark"] .ss-chip.bad i{background:#F87171}[data-theme="dark"] .ss-chip.nokey i{background:#FBBF24}
+.ss-chip.on{background:var(--res-text);color:var(--res-surface);border-color:var(--res-text)}
+.ss-chip.on.ok{background:#16A34A;color:#fff;border-color:#16A34A}
+.ss-chip.on.bad{background:#DC2626;color:#fff;border-color:#DC2626}
+.ss-chip.on.nokey{background:#D97706;color:#fff;border-color:#D97706}
+.ss-groups{display:grid;gap:14px}
+.ss-grp{display:grid;gap:8px}
+.ss-grp-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;font-weight:700;color:var(--res-text);letter-spacing:.01em;
+}
+.ss-grp-hd span{display:inline-flex;align-items:center;gap:7px}
+.ss-grp-hd i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ss-grp-hd.ok i{background:#16A34A}.ss-grp-hd.bad i{background:#DC2626}.ss-grp-hd.skip i{background:#94A3B8}.ss-grp-hd.nokey i{background:#D97706}
+[data-theme="dark"] .ss-grp-hd.ok i{background:#4ADE80}[data-theme="dark"] .ss-grp-hd.bad i{background:#F87171}[data-theme="dark"] .ss-grp-hd.nokey i{background:#FBBF24}
+.ss-grp-hd em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--res-text-2);font-variant-numeric:tabular-nums}
+.ss-qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+@media (max-width:420px){.ss-qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ss-q{
+  display:grid;gap:3px;text-align:left;padding:10px 11px;border-radius:12px;
+  border:1px solid var(--res-divider);background:var(--res-surface-2);color:var(--res-text);
+  font-variant-numeric:tabular-nums;cursor:pointer;
+  transition:transform 140ms var(--res-ease),border-color 140ms var(--res-ease),box-shadow 140ms var(--res-ease);
+}
+.ss-q:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.ss-q:active{transform:scale(.97)}
+.ss-q.ok{border-color:rgba(22,163,74,.28);background:rgba(22,163,74,.06)}
+.ss-q.bad{border-color:rgba(220,38,38,.28);background:rgba(220,38,38,.06)}
+.ss-q.nokey{border-color:rgba(217,119,6,.3);background:rgba(217,119,6,.07)}
+[data-theme="dark"] .ss-q.ok{border-color:rgba(74,222,128,.28);background:rgba(74,222,128,.08)}
+[data-theme="dark"] .ss-q.bad{border-color:rgba(248,113,113,.28);background:rgba(248,113,113,.08)}
+[data-theme="dark"] .ss-q.nokey{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)}
+.ss-q-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ss-q-top b{font-size:13.5px;font-weight:700;color:var(--res-text)}
+.ss-q-mk{font-size:11.5px;font-weight:700}
+.ss-q.ok .ss-q-mk{color:#15803D}.ss-q.bad .ss-q-mk{color:#DC2626}.ss-q.nokey .ss-q-mk{color:#B45309}.ss-q.skip .ss-q-mk{color:var(--res-text-2)}
+[data-theme="dark"] .ss-q.ok .ss-q-mk{color:#4ADE80}[data-theme="dark"] .ss-q.bad .ss-q-mk{color:#F87171}[data-theme="dark"] .ss-q.nokey .ss-q-mk{color:#FBBF24}
+.ss-q-sub{font-size:11.5px;color:var(--res-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-empty{font-size:13px;color:var(--res-text-2);text-align:center;padding:18px 8px}
+
+/* ---- 3000-line Scroll-Reactive Code Stream Backdrop & HUD ---- */
+.cs-canvas{
+  position:fixed;inset:0;width:100vw;height:100vh;
+  pointer-events:none;z-index:0;opacity:1;
+  transition:opacity 240ms ease;
+}
+.cs-canvas.hide{display:none!important}
+#setup,#result{position:relative;z-index:1;background:transparent!important}
+#app.setup-bg{background:#eef5fb}
+#app.res{background:var(--res-bg,#F5F5F7)}
+#app.res[data-theme="dark"]{background:#0B0F17}
+#setup .card,#result .rcard,#result .sp-card,#result .ap-card,#result .r-banner,#result .r-hdr,#result .sp-hd,#result .ap-utils .ap-util-btn{position:relative;z-index:1}
+#result .sp-hd-t{text-shadow:0 1px 10px var(--res-bg)}
+.cs-hud{
+  position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+  z-index:25;pointer-events:none;
+  display:flex;align-items:center;gap:8px;
+  padding:6px 11px;border-radius:9999px;
+  background:rgba(15,23,42,.78);color:#E2E8F0;
+  border:1px solid rgba(148,163,184,.25);
+  box-shadow:0 6px 20px rgba(15,23,42,.18);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,monospace;
+  font-size:11px;font-weight:600;letter-spacing:.03em;font-variant-numeric:tabular-nums;
+  opacity:.38;transform:translateY(0);
+  transition:opacity 280ms ease,transform 220ms ease;
+}
+.cs-hud.active{opacity:.95;transform:translateY(-2px)}
+.cs-hud.hide{display:none!important}
+.cs-hud[data-theme="dark"]{background:rgba(19,25,38,.86);border-color:rgba(129,140,248,.35);color:#C7D2FE}
+.cs-hud-dot{width:6px;height:6px;border-radius:50%;background:#38BDF8;flex:none}
+.cs-hud.active .cs-hud-dot{background:#4ADE80;box-shadow:0 0 8px rgba(74,222,128,.75)}
+.cs-hud-bar{width:38px;height:3px;border-radius:9999px;background:rgba(255,255,255,.18);overflow:hidden;flex:none}
+.cs-hud-bar i{display:block;height:100%;width:0;border-radius:9999px;background:#60A5FA;transition:width 80ms linear}
+@media (prefers-reduced-motion:reduce){
+  .cs-hud,.sp-card,.sp-hint svg,.ss-q{transition:none!important}
+}
 </style>
 
 <section id="result" class="hide" data-theme="light" aria-label="Exam Results">
@@ -1180,6 +1280,13 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
  </div>
 </section>
 
+<div id="secSheetBg" class="r-sheet-bg hide" data-theme="light" role="dialog" aria-modal="true" aria-labelledby="ssTitle">
+ <div class="r-sheet" id="secSheet">
+  <div class="r-sheet-grip" aria-hidden="true"></div>
+  <div class="r-sheet-hd"><h3 id="ssTitle">Section breakdown</h3><button type="button" class="r-icon-btn" id="ssClose" aria-label="Close section breakdown"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="r-sheet-bd" id="ssBody"></div>
+ </div>
+</div>
 <div id="qsheetBg" class="r-sheet-bg hide" data-theme="light" role="dialog" aria-modal="true" aria-labelledby="qsTitle">
  <div class="r-sheet" id="qsheet">
   <div class="r-sheet-grip" aria-hidden="true"></div>
@@ -1208,8 +1315,10 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
  </div>
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
+<canvas id="codeStreamCv" class="cs-canvas" aria-hidden="true"></canvas>
+<div id="codeStreamHud" class="cs-hud" data-theme="light" aria-hidden="true"><span class="cs-hud-dot"></span><span id="csHudTxt">LN 0001 / 3000</span><span class="cs-hud-bar"><i id="csHudFill"></i></span></div>
 
-<footer>Version : 1.9.9</footer>
+<footer>Version : 1.10.0</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -2134,7 +2243,7 @@ function save(){
 function notifyIOSExamActive(active){
   try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge)window.webkit.messageHandlers.iOSBridge.postMessage({action:'setExamActive',active:!!active})}catch(e){}
 }
-function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);$('#app').classList.toggle('res',id==='result');$('#app').classList.toggle('ex',id==='exam');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide')}if(id!=='exam')exitFS()}
+function show(id){for(const s of ['setup','exam','result'])$('#'+s).classList.toggle('hide',s!==id);const app=$('#app');app.classList.toggle('res',id==='result');app.classList.toggle('ex',id==='exam');app.classList.toggle('setup-bg',id==='setup');if(id!=='result'){const rt=$('#rtoast');if(rt)rt.classList.add('hide');if(typeof closeSectionSheet==='function')closeSectionSheet()}if(id!=='exam')exitFS();if(typeof window.__csSyncView==='function')window.__csSyncView(id)}
 function enterExam(){
   S.running=true;show('exam');goFS();fsBtn();
   const tName=S.title||titleFromPaperName(S.paperName)||'Mock Exam';
@@ -2285,9 +2394,10 @@ function getTheme(){
 }
 function applyTheme(t){
   const th=t==='dark'?'dark':'light';
-  for(const id of ['#result','#qsheetBg','#ekBg','#rtoast']){const el=$(id);if(el)el.dataset.theme=th}
+  for(const id of ['#app','#result','#secSheetBg','#qsheetBg','#ekBg','#rtoast','#codeStreamHud']){const el=$(id);if(el)el.dataset.theme=th}
   const btn=$('#rThemeBtn');
   if(btn){btn.innerHTML=th==='dark'?IC.sun:IC.moon;btn.setAttribute('aria-label',th==='dark'?'Switch to light theme':'Switch to dark theme')}
+  if(typeof window.__csRedraw==='function')window.__csRedraw();
 }
 function renderMath(el){
   if(!el||typeof window.renderMathInElement!=='function')return;
@@ -3080,8 +3190,10 @@ function renderResult(R,opts){
   };
   $('#bEditKeyLink').onclick=openKeyEditor;
 
-  /* Quiet utility navigation row below card (Home, Download PDF, Retake, New paper, Theme/More) */
-  const menuItems=`<button type="button" role="menuitem" id="rmEditDet">${IC.pencil}Edit exam details</button>
+  /* Quiet utility navigation row below card (Home, Download PDF, Share, Retake, New paper, History, More) */
+  const icShare=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>`;
+  const menuItems=`<button type="button" role="menuitem" id="rmShare">${icShare}Share result &amp; PDF</button>
+    <button type="button" role="menuitem" id="rmEditDet">${IC.pencil}Edit exam details</button>
     <button type="button" role="menuitem" id="rmImportKey">${IC.key}Upload / paste JSON key</button>
     ${unatt>0?`<button type="button" role="menuitem" id="rmSkip">${IC.skip}Review skipped (${unatt})</button>`:''}
     <button type="button" role="menuitem" id="rmTheme">${isDark?IC.sun:IC.moon}${isDark?'Light theme':'Dark theme'}</button>
@@ -3089,6 +3201,7 @@ function renderResult(R,opts){
   $('#rActions').innerHTML=`<div class="ap-utils">
     <button type="button" class="ap-util-btn" id="bGoHome">${icHome}Home</button>
     <button type="button" class="ap-util-btn" id="bPDF">${IC.download}Download PDF</button>
+    <button type="button" class="ap-util-btn" id="bShare">${icShare}Share</button>
     <button type="button" class="ap-util-btn" id="bRetake">${IC.retake}Retake</button>
     <button type="button" class="ap-util-btn" id="bNew">${IC.file}New paper</button>
     <button type="button" class="ap-util-btn" id="bHistR" aria-expanded="false" aria-controls="histR"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>History<span class="hist-cnt-pill hide" id="histCntR"></span></button>
@@ -3097,8 +3210,9 @@ function renderResult(R,opts){
       <div class="r-menu hide" id="resMenu" role="menu">${menuItems}</div>
     </span>
   </div>`;
-  $('#bGoHome').onclick=()=>{closeQSheet();closeKeyEditor();show('setup');drawHist();$('#setup').scrollTop=0};
+  $('#bGoHome').onclick=()=>{closeSectionSheet();closeQSheet();closeKeyEditor();show('setup');drawHist();$('#setup').scrollTop=0};
   const pdfBtn=$('#bPDF');if(pdfBtn)pdfBtn.onclick=e=>exportPDF(e.currentTarget);
+  const shareBtn=$('#bShare');if(shareBtn)shareBtn.onclick=e=>shareResult(e.currentTarget);
   $('#bRetake').onclick=confirmRetake;
   $('#bNew').onclick=confirmNewPaper;
   const hrb=$('#bHistR');if(hrb)hrb.onclick=()=>{histOpenR=!histOpenR;drawHist();if(histOpenR){const el=$('#histR');if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}};
@@ -3110,13 +3224,14 @@ function renderResult(R,opts){
       moreBtn.setAttribute('aria-expanded',String(resMenuOpen));
     };
   }
+  const mShare=$('#rmShare');if(mShare)mShare.onclick=()=>{closeResMenu();shareResult($('#bShare'))};
   const mDet=$('#rmEditDet');if(mDet)mDet.onclick=()=>{closeResMenu();editName()};
   const mImp=$('#rmImportKey');if(mImp)mImp.onclick=()=>{closeResMenu();openEditKeyModal()};
   const mSkip=$('#rmSkip');if(mSkip)mSkip.onclick=()=>{closeResMenu();jumpToSkipped()};
   const mSet=$('#rmSettings');if(mSet)mSet.onclick=()=>{closeResMenu();openSettings()};
   const mTheme=$('#rmTheme');if(mTheme)mTheme.onclick=()=>{closeResMenu();const next=getTheme()==='dark'?'light':'dark';LS.set(THEME_KEY,next);renderResult(curR,{skipEnter:true})};
 
-  /* 8. Section Performance (clean minimal, reference-matched with animations) */
+  /* 8. Section Performance (clean minimal, reference-matched with animations + tap for breakdown) */
   const secsR=[...new Set(rows.map(e=>e.sec))].sort();
   const fmtQRange=es=>{
     const ns=es.map(x=>+x.n||0).filter(n=>n>0).sort((a,b)=>a-b);
@@ -3147,7 +3262,7 @@ function renderResult(R,opts){
     const scoreHtml=haveKey
       ? `<b class="${sNet<0?'neg':''}" data-sp-val="${sNet}">${fmtNum(sNet)}</b><span class="sp-slash">/</span><span class="sp-max">${fmtNum(sMax)}</span>`
       : `<b data-sp-val="${scoreTarget}">${fmtNum(scoreTarget)}</b><span class="sp-slash">/</span><span class="sp-max">${sTotal} attempted</span>`;
-    return `<article class="sp-card" style="--si:${si}">
+    return `<article class="sp-card" style="--si:${si}" role="button" tabindex="0" data-sec="${esc(s)}" aria-label="Section ${esc(s)} ${esc(typeDisp(tp))}: tap to view correct, incorrect, and unattempted questions">
       <div class="sp-top">
         <span class="sp-title">Section ${esc(s)} · ${esc(typeDisp(tp))}</span>
         ${qRange?`<span class="sp-range">${esc(qRange)}</span>`:''}
@@ -3159,9 +3274,15 @@ function renderResult(R,opts){
         <div class="sp-ticks"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="sp-pills">${pills}</div>
+      <div class="sp-hint"><span>${haveKey?'View correct, wrong &amp; unattempted':'View attempted &amp; unattempted'}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div>
     </article>`;
   }).join('');
   $('#secList').innerHTML=`<div class="sp-hd"><h2 class="sp-hd-t">Section performance</h2><span class="sp-hd-pill"><i></i>${secsR.length} section${secsR.length===1?'':'s'}</span></div><div class="sp-grid">${spCards}</div>`;
+  $$('#secList .sp-card').forEach(card=>{
+    const sec=card.dataset.sec;
+    card.onclick=()=>openSectionSheet(sec);
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSectionSheet(sec)}};
+  });
 
   // Smooth count-up animation for each section score (respecting reduced motion)
   const spReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3184,7 +3305,100 @@ function renderResult(R,opts){
   /* 9. Question Review */
   renderQuestionReviewOnly();
   drawHist();
+  if(ssState.sec)renderSectionSheet();
 }
+/* ---- Section Breakdown Sheet (click any Section Performance card) ---- */
+let ssState={sec:null,filter:'all'};
+function closeSectionSheet(){
+  const bg=$('#secSheetBg');if(bg)bg.classList.add('hide');
+  ssState.sec=null;
+}
+function openSectionSheet(sec){
+  if(!curR)return;
+  ssState={sec,filter:'all'};
+  const bg=$('#secSheetBg');
+  if(!bg)return;
+  bg.dataset.theme=getTheme()==='dark'?'dark':'light';
+  renderSectionSheet();
+  bg.classList.remove('hide');
+  const bd=$('#ssBody');if(bd)bd.scrollTop=0;
+  const cl=$('#ssClose');if(cl)cl.onclick=closeSectionSheet;
+  bg.onclick=e=>{if(e.target===bg)closeSectionSheet()};
+}
+function renderSectionSheet(){
+  if(!curR||!ssState.sec)return;
+  const sec=ssState.sec;
+  const haveKey=!!curR.haveKey;
+  const es=(curR.rows||[]).filter(x=>x.sec===sec).sort((a,b)=>(+a.n||0)-(+b.n||0));
+  if(!es.length)return;
+  const tp=es[0].t||'';
+  const okList=es.filter(x=>x.res==='ok'||x.res==='mta');
+  const badList=es.filter(x=>x.res==='bad');
+  const nkList=es.filter(x=>x.r!=null&&x.res==='nokey');
+  const skipList=es.filter(x=>x.r==null);
+  const attList=es.filter(x=>x.r!=null);
+  const ns=es.map(x=>+x.n||0).filter(n=>n>0);
+  const qRange=ns.length?(ns[0]===ns[ns.length-1]?`Q${ns[0]}`:`Q${ns[0]}–${ns[ns.length-1]}`):'';
+  const sNet=r2(es.reduce((a,x)=>a+x.got,0)),sMax=es.reduce((a,x)=>a+x.m,0);
+  $('#ssTitle').textContent=`Section ${sec} · ${typeDisp(tp)}${qRange?' ('+qRange+')':''}`;
+
+  const f=ssState.filter;
+  const chip=(id,cls,label,cnt)=>`<button type="button" class="ss-chip ${cls}${f===id?' on':''}" data-ssf="${id}">${cls?'<i></i>':''}${label} (${cnt})</button>`;
+  const filters=haveKey
+    ? `${chip('all','','All',es.length)}${chip('ok','ok','Correct',okList.length)}${chip('bad','bad','Incorrect',badList.length)}${nkList.length?chip('nokey','nokey','No key',nkList.length):''}${chip('skip','skip','Unattempted',skipList.length)}`
+    : `${chip('all','','All',es.length)}${chip('att','','Attempted',attList.length)}${chip('skip','skip','Unattempted',skipList.length)}`;
+  const meta=haveKey
+    ? `Score: <b>${fmtNum(sNet)} / ${fmtNum(sMax)}</b> · ${okList.length} correct · ${badList.length} incorrect · ${skipList.length} unattempted${nkList.length?` · ${nkList.length} no key`:''}`
+    : `${attList.length} attempted · ${skipList.length} unattempted out of ${es.length} questions`;
+
+  const qCard=(x,cls)=>{
+    const gotTxt=cls==='ok'?(x.res==='mta'?`+${fmtNum(x.got)} MTA`:`+${fmtNum(x.got)}`):cls==='bad'?(x.got<0?fmtNum(x.got):'0'):cls==='nokey'?'No key':'0';
+    const sub=cls==='skip'
+      ? (haveKey&&x.k&&x.k!=='—'?`Skipped · Key: ${x.k}`:`Unattempted${x.time?' · '+fmtDur(x.time):''}`)
+      : (cls==='bad'
+          ? `You: ${x.r==null?'—':x.r} · Key: ${x.k||'—'}`
+          : cls==='ok'
+            ? `Ans: ${x.r==null?'—':x.r}${x.time?' · '+fmtDur(x.time):''}`
+            : `You: ${x.r==null?'—':x.r}`);
+    return `<button type="button" class="ss-q ${cls}" data-ssq="${x.n}">
+      <span class="ss-q-top"><b>Q${x.n}</b><span class="ss-q-mk">${esc(gotTxt)}</span></span>
+      <span class="ss-q-sub">${esc(sub)}</span>
+    </button>`;
+  };
+  const groupHtml=(cls,title,list)=>{
+    if(!list.length)return '';
+    return `<div class="ss-grp">
+      <div class="ss-grp-hd ${cls}"><span><i></i>${title}</span><em>${list.length} question${list.length===1?'':'s'}</em></div>
+      <div class="ss-qgrid">${list.map(x=>qCard(x,cls)).join('')}</div>
+    </div>`;
+  };
+  let bodyGroups='';
+  if(haveKey){
+    if(f==='all'||f==='ok')bodyGroups+=groupHtml('ok','Correct',okList);
+    if(f==='all'||f==='bad')bodyGroups+=groupHtml('bad','Incorrect',badList);
+    if((f==='all'||f==='nokey')&&nkList.length)bodyGroups+=groupHtml('nokey','No answer key',nkList);
+    if(f==='all'||f==='skip')bodyGroups+=groupHtml('skip','Unattempted',skipList);
+  }else{
+    if(f==='all'||f==='att')bodyGroups+=groupHtml('nokey','Attempted (awaiting key)',attList);
+    if(f==='all'||f==='skip')bodyGroups+=groupHtml('skip','Unattempted',skipList);
+  }
+  if(!bodyGroups)bodyGroups=`<div class="ss-empty">No questions in this category.</div>`;
+
+  $('#ssBody').innerHTML=`<div class="ss-meta">${meta}</div><div class="ss-filters">${filters}</div><div class="ss-groups">${bodyGroups}</div>`;
+  $$('#ssBody [data-ssf]').forEach(b=>{
+    b.onclick=()=>{ssState.filter=b.dataset.ssf;renderSectionSheet()};
+  });
+  $$('#ssBody [data-ssq]').forEach(b=>{
+    b.onclick=()=>reviewQ(+b.dataset.ssq);
+  });
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const qbg=$('#qsheetBg'),sbg=$('#secSheetBg');
+    if(sbg&&!sbg.classList.contains('hide')&&(!qbg||qbg.classList.contains('hide')))closeSectionSheet();
+  }
+});
+
 function jumpToSkipped(){
   if(!curR)return;
   const first=[...(curR.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0)).find(e=>e.r==null);
@@ -3415,7 +3629,7 @@ function wrapTextLines(font,size,text,maxW){
   return lines;
 }
 
-async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
+async function exportPDFVector(R,ctx,rows,haveKey,setStatus,opts){
   if(!window.PDFLib)await loadScript(VECTORLIB);
   const {PDFDocument,StandardFonts,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath}=window.PDFLib;
   const srcBytes=ctx.bytes instanceof Uint8Array?ctx.bytes:new Uint8Array(ctx.bytes);
@@ -3706,17 +3920,19 @@ async function exportPDFVector(R,ctx,rows,haveKey,setStatus){
   const d=new Date(R.at),pad=x=>String(x).padStart(2,'0');
   const fn=(A(R.title).replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,' ')||'JAM')+` result ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
   const blob=new Blob([bytes],{type:'application/pdf'});
+  if(opts&&opts.returnBlob)return {blob,filename:fn,pages:n};
   const u=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),4000);
   return n;
 }
 
-async function exportPDF(btn){
-  const R=curR;if(!R)return;
+async function exportPDF(btn,opts){
+  const R=curR;if(!R)return null;
+  const wantBlob=!!(opts&&opts.returnBlob);
   const old=btn?btn.innerHTML:'';
   const setStatus=t=>{if(btn){btn.disabled=true;btn.textContent=t}};
-  setStatus('Generating PDF…');
+  setStatus(wantBlob?'Preparing PDF…':'Generating PDF…');
   try{
     const rows=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
     const haveKey=!!R.haveKey;
@@ -3726,9 +3942,10 @@ async function exportPDF(btn){
     // Primary path: 100% lossless vector PDF embedding via pdf-lib (crystal clear at ANY zoom!)
     if(ctx&&ctx.bytes&&ctx.pdf){
       try{
-        const pages=await exportPDFVector(R,ctx,rows,haveKey,setStatus);
-        showRToast(`Vector PDF downloaded (${pages} pages)`);
-        return;
+        const res=await exportPDFVector(R,ctx,rows,haveKey,setStatus,opts);
+        if(wantBlob)return res;
+        showRToast(`Vector PDF downloaded (${res} pages)`);
+        return res;
       }catch(vecErr){
         console.warn('Vector PDF export fallback to high-DPI PNG:',vecErr);
       }
@@ -3944,10 +4161,131 @@ async function exportPDF(btn){
     }
     const d=new Date(R.at),pad=x=>String(x).padStart(2,'0');
     const fn=(A(R.title).replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,' ')||'JAM')+` result ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
+    if(wantBlob){
+      const blob=doc.output('blob');
+      return {blob,filename:fn,pages:n};
+    }
     doc.save(fn);
     showRToast(`PDF downloaded (${n} pages)`);
-  }catch(err){openMod('Could not make the PDF','<p style="font-size:15px">'+esc(err&&err.message||err)+'. Check your internet connection and try again.</p>',[['OK','pri',closeMod]])}
+  }catch(err){if(!wantBlob)openMod('Could not make the PDF','<p style="font-size:15px">'+esc(err&&err.message||err)+'. Check your internet connection and try again.</p>',[['OK','pri',closeMod]]);else throw err}
   finally{if(btn){btn.disabled=false;btn.innerHTML=old}}
+}
+
+function buildShareText(R){
+  const rows=[...(R.rows||[])].sort((a,b)=>(+a.n||0)-(+b.n||0));
+  const haveKey=!!R.haveKey;
+  const {tot,max,ok,bad,att,unatt,neg}=sumR(R);
+  const rawTitle=String(R.title||'').trim();
+  const pname=titleFromPaperName(R.paper);
+  const title=(!rawTitle||rawTitle==='Mathematics Mock Exam')?(pname||rawTitle||'Mock Exam'):rawTitle;
+  const graded=ok+bad;
+  const acc=graded>0?`${Math.round(ok/graded*100)}%`:'—';
+  const pct=max>0?`${r2(tot/max*100)}%`:'—';
+  const lines=[title];
+  if(R.at)lines.push(fmtDate(R.at));
+  lines.push('');
+  if(haveKey){
+    lines.push(`Score: ${fmtNum(tot)} / ${fmtNum(max)} (${pct})`);
+    lines.push(`Accuracy: ${acc} · Time: ${fmtDur(R.used||0)}`);
+    lines.push(`Attempted: ${att}/${rows.length} · Correct: ${ok} · Wrong: ${bad} · Unattempted: ${unatt}${neg>0?' · Negative: -'+fmtNum(neg):''}`);
+  }else{
+    lines.push(`Status: Awaiting answer key (Max ${fmtNum(max)} marks)`);
+    lines.push(`Attempted: ${att}/${rows.length} · Unattempted: ${unatt} · Time: ${fmtDur(R.used||0)}`);
+  }
+  const secs=[...new Set(rows.map(x=>x.sec))].sort();
+  if(secs.length){
+    lines.push('');
+    lines.push('Section Performance:');
+    for(const s of secs){
+      const es=rows.filter(x=>x.sec===s);
+      const tp=es[0]?typeDisp(es[0].t):'';
+      const sAtt=es.filter(x=>x.r!=null).length;
+      const sSkip=es.length-sAtt;
+      if(haveKey){
+        const sOk=es.filter(x=>x.res==='ok'||x.res==='mta').length;
+        const sBad=es.filter(x=>x.res==='bad').length;
+        const sNet=r2(es.reduce((a,x)=>a+x.got,0)),sMax=es.reduce((a,x)=>a+x.m,0);
+        lines.push(`• Section ${s} · ${tp}: ${fmtNum(sNet)}/${fmtNum(sMax)} (${sOk} correct, ${sBad} wrong, ${sSkip} unattempted)`);
+      }else{
+        lines.push(`• Section ${s} · ${tp}: ${sAtt}/${es.length} attempted, ${sSkip} unattempted`);
+      }
+    }
+  }
+  return lines.join('\n');
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>{const s=String(r.result||'');const i=s.indexOf(',');resolve(i>=0?s.slice(i+1):s)};
+    r.onerror=()=>reject(r.error||new Error('Read failed'));
+    r.readAsDataURL(blob);
+  });
+}
+function downloadBlobDirect(blob,filename){
+  const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+async function shareResult(btn){
+  const R=curR;if(!R)return;
+  const old=btn?btn.innerHTML:'';
+  const shareText=buildShareText(R);
+  const rawTitle=String(R.title||'Mock Exam Result').trim();
+  let pdfRes=null;
+  try{
+    pdfRes=await exportPDF(btn,{returnBlob:true});
+  }catch(e){
+    console.warn('Share PDF generation failed:',e);
+  }
+  if(btn){btn.disabled=true;btn.textContent='Sharing…'}
+  try{
+    // 1. Native Android APK share sheet (shares BOTH text summary + PDF file!)
+    if(pdfRes&&window.AndroidBridge&&typeof window.AndroidBridge.shareFile==='function'){
+      const b64=await blobToBase64(pdfRes.blob);
+      window.AndroidBridge.shareFile(b64,pdfRes.filename,'application/pdf',shareText);
+      showRToast('Opening share sheet with result & PDF');
+      return;
+    }
+    // 2. Native iOS/iPadOS .ipa share sheet (shares BOTH text summary + PDF file!)
+    if(pdfRes&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge){
+      const b64=await blobToBase64(pdfRes.blob);
+      window.webkit.messageHandlers.iOSBridge.postMessage({action:'shareFile',data:b64,filename:pdfRes.filename,text:shareText});
+      showRToast('Opening share sheet with result & PDF');
+      return;
+    }
+    // 3. Web Share API with files (mobile Safari, Chrome Android, Edge, etc.)
+    if(pdfRes&&typeof navigator.share==='function'){
+      let file=null;
+      try{file=new File([pdfRes.blob],pdfRes.filename,{type:'application/pdf'})}catch(e){file=null}
+      if(file&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
+        await navigator.share({title:rawTitle,text:shareText,files:[file]});
+        showRToast('Result & PDF shared');
+        return;
+      }
+      // Share text via native sheet + download the PDF alongside
+      try{
+        await navigator.share({title:rawTitle,text:shareText});
+        downloadBlobDirect(pdfRes.blob,pdfRes.filename);
+        showRToast('Result shared & PDF downloaded');
+        return;
+      }catch(e){
+        if(e&&e.name==='AbortError')return;
+      }
+    }
+    // 4. Desktop/fallback: copy result summary + download PDF automatically
+    let copied=false;
+    try{await navigator.clipboard.writeText(shareText);copied=true}catch(e){}
+    if(pdfRes)downloadBlobDirect(pdfRes.blob,pdfRes.filename);
+    if(copied&&pdfRes)showRToast('Result copied & PDF downloaded — ready to share');
+    else if(pdfRes)showRToast('PDF downloaded — attach it to share');
+    else if(copied)showRToast('Result summary copied to clipboard');
+    else openMod('Share result',`<textarea style="min-height:240px" readonly>${esc(shareText)}</textarea>`,[['Close','pri',closeMod]]);
+  }catch(err){
+    if(err&&err.name==='AbortError')return;
+    openMod('Could not share','<p style="font-size:15px">'+esc(err&&err.message||err)+'</p>',[['OK','pri',closeMod]]);
+  }finally{
+    if(btn){btn.disabled=false;btn.innerHTML=old}
+  }
 }
 
 /* ---------------- modal ---------------- */
@@ -4170,7 +4508,7 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.9.9';
+const APP_VERSION='1.10.0';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
@@ -4483,6 +4821,196 @@ const bSetBtn=$('#bSettings');if(bSetBtn)bSetBtn.onclick=openSettings;
       setMsg('#mPaper','Last paper restored — '+paperSummary(),'ok');$('#bStart').disabled=false;
       const st=LS.get('jamsim_state');if(st&&st.paperName===S.paperName){const b2=$('#bResume');b2.classList.remove('hide');b2.textContent=st.submitted?'View last result':`Resume saved test (${fmtT(st.timeLeft)} left)`}}
   }catch(e){}
+})();
+/* ---------------- 3000-Line Scroll-Reactive Code Stream ---------------- */
+(()=>{
+  const cv=document.getElementById('codeStreamCv');
+  const hud=document.getElementById('codeStreamHud');
+  const hudTxt=document.getElementById('csHudTxt');
+  const hudFill=document.getElementById('csHudFill');
+  if(!cv||!cv.getContext)return;
+  const ctx=cv.getContext('2d');
+  const TOTAL=3000;
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Deterministic generator producing 3000 crisp math & exam-engine code lines
+  const TOPICS=[
+    'Real Analysis','Linear Algebra','Group Theory','Calculus','Differential Eq',
+    'Integral Calc','Vector Calc','Matrix Theory','Convergence','Metric Spaces',
+    'Scoring Engine','Key Parser','PDF Vector Clip','Section Analytics','Time Telemetry'
+  ];
+  const TEMPLATES=[
+    (i,t)=>[['kw','export function '],['fn',`solve${t.replace(/\s+/g,'')}_${i}`],['tx','(x: number, eps = 1e-9): Result {']],
+    (i)=>[['kw','  const '],['id',`alpha_${i%97}`],['tx',' = Math.abs('],['fn','eigenVal'],['tx',`(M, ${i%7}) - lambda);`]],
+    (i)=>[['kw','  if '],['tx','(key.type === '],['str',i%3===0?"'MSQ'":i%3===1?"'MCQ'":"'NAT'"],['tx',') { '],['id','score'],['tx',` += weight(${(i%2)+1}); }`]],
+    (i)=>[['kw','  return '],['tx','{ q: '],['num',String((i%60)+1)],['tx',', delta: '],['num',(i%3===0?'+2.00':i%3===1?'-0.67':'+1.00')],['tx',', ok: '],['kw',i%4?'true':'false'],['tx',' };']],
+    (i)=>[['cm',`  // converge |f_n(x) - f(x)| < ${(1/(1+(i%12))).toFixed(4)} on [0, ${1+(i%5)}]`]],
+    (i)=>[['kw','  for '],['tx','(let k = '],['num','0'],['tx','; k < '],['num',String(8+(i%24))],['tx','; k++) sum += det(A[k]) / fact(k);']],
+    (i)=>[['kw','  const '],['id','norm'],['tx',' = Math.sqrt(vec.reduce((a, v) => a + v * v, 0));']],
+    (i)=>[['kw','  const '],['id','neg'],['tx',' = type === '],['str',"'MCQ'"],['tx',' ? -marks / '],['num','3'],['tx',' : '],['num','0'],['tx',';']],
+    (i)=>[['fn','  clipVectorPage'],['tx',`(doc, page[${(i%12)+1}], rect(${24+(i%16)}, ${48+(i%40)}, 547, 720));`]],
+    (i)=>[['kw','  const '],['id','acc'],['tx',' = attempted > '],['num','0'],['tx',' ? (correct / attempted) * '],['num','100'],['tx',' : '],['num','0'],['tx',';']],
+    (i)=>[['kw','  assert'],['tx','(Math.abs(trace(A) - sumEigen(A)) < '],['num','1e-9'],['tx',', '],['str',"'trace invariant'"],['tx',');']],
+    (i)=>[['cm',`  /* rank(T) + nullity(T) === dim(V) = ${2+(i%9)} */`]]
+  ];
+  const LINES=new Array(TOTAL);
+  for(let i=0;i<TOTAL;i++){
+    if(i%25===0){
+      const t=TOPICS[(i/25)%TOPICS.length|0];
+      LINES[i]=[['cm',`// ─── ${t} · Block ${String(((i/25)|0)+1).padStart(3,'0')} ────────────────`]];
+    }else{
+      LINES[i]=TEMPLATES[i%TEMPLATES.length](i+1,TOPICS[(i/25)%TOPICS.length|0]);
+    }
+  }
+
+  let activeView='setup',targetLine=0,curLine=0,vel=0,rafId=0,idleTimer=0,w=0,h=0,dpr=1;
+  const lineH=()=>window.innerWidth<640?17:19;
+  const activeEl=()=>activeView==='result'?document.getElementById('result'):document.getElementById('setup');
+
+  function palette(){
+    const dark=(document.getElementById('app')||{}).dataset?.theme==='dark'&&activeView==='result';
+    return dark?{
+      ln:'rgba(148,163,184,0.22)',lnHi:'rgba(129,140,248,0.58)',
+      kw:'rgba(129,140,248,0.26)',fn:'rgba(56,189,248,0.24)',
+      str:'rgba(74,222,128,0.23)',num:'rgba(251,191,36,0.24)',
+      id:'rgba(226,232,240,0.20)',cm:'rgba(148,163,184,0.16)',
+      tx:'rgba(203,213,225,0.15)',band:'rgba(129,140,248,0.065)'
+    }:{
+      ln:'rgba(71,85,105,0.18)',lnHi:'rgba(79,70,229,0.50)',
+      kw:'rgba(79,70,229,0.20)',fn:'rgba(3,105,161,0.19)',
+      str:'rgba(21,128,61,0.18)',num:'rgba(180,83,9,0.19)',
+      id:'rgba(15,23,42,0.16)',cm:'rgba(100,116,139,0.15)',
+      tx:'rgba(30,41,59,0.13)',band:'rgba(79,70,229,0.045)'
+    };
+  }
+
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    w=window.innerWidth;h=window.innerHeight;
+    cv.width=Math.max(1,Math.floor(w*dpr));
+    cv.height=Math.max(1,Math.floor(h*dpr));
+    cv.style.width=w+'px';
+    cv.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function updateTargetFromScroll(bump){
+    const el=activeEl();
+    if(!el||activeView==='exam')return;
+    const maxS=Math.max(0,el.scrollHeight-el.clientHeight);
+    const vis=Math.max(1,Math.ceil(h/lineH()));
+    const maxL=Math.max(0,TOTAL-vis);
+    const ratio=maxS>0?Math.min(1,Math.max(0,el.scrollTop/maxS)):0;
+    const next=ratio*maxL;
+    vel=next-targetLine;
+    targetLine=next;
+    if(hud&&bump){
+      hud.classList.add('active');
+      clearTimeout(idleTimer);
+      idleTimer=setTimeout(()=>hud.classList.remove('active'),850);
+    }
+    if(reduced){curLine=targetLine;draw();return}
+    if(!rafId)rafId=requestAnimationFrame(tick);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    if(activeView==='exam')return;
+    const p=palette();
+    const lh=lineH();
+    const fz=w<640?10.5:11.5;
+    const font=`500 ${fz}px ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,monospace`;
+    ctx.font=font;
+    ctx.textBaseline='middle';
+    const vis=Math.ceil(h/lh)+2;
+    const startIdx=Math.max(0,Math.floor(curLine));
+    const offsetY=-(curLine-startIdx)*lh;
+    const centerRow=Math.floor(vis/2);
+    const speed=Math.min(1,Math.abs(targetLine-curLine)/18);
+
+    // Subtle highlighted center scanline reacting to scroll velocity
+    const bandY=Math.round(h*0.48-lh*0.5);
+    ctx.fillStyle=p.band;
+    ctx.fillRect(0,bandY,w,lh+2);
+
+    // On wide screens render left & right columns framing the centered card; on narrow phones render full width
+    const wide=w>=960;
+    const drawColumn=(x0,colStart,isRight)=>{
+      for(let r=0;r<vis;r++){
+        const idx=(colStart+r)%TOTAL;
+        const y=offsetY+r*lh+lh*0.5;
+        if(y<-lh||y>h+lh)continue;
+        const isHi=r===centerRow;
+        ctx.fillStyle=isHi?p.lnHi:p.ln;
+        const num=String(idx+1).padStart(4,'0');
+        ctx.fillText(num,x0,y);
+        let x=x0+(w<640?36:40);
+        const toks=LINES[idx];
+        const maxX=isRight?w-8:(wide?Math.min(w*0.26,280):w-8);
+        for(let t=0;t<toks.length;t++){
+          const seg=toks[t];
+          ctx.fillStyle=p[seg[0]]||p.tx;
+          const str=seg[1];
+          ctx.fillText(str,x,y);
+          x+=ctx.measureText(str).width;
+          if(x>maxX)break;
+        }
+        if(speed>0.08&&r%3===0){
+          ctx.fillStyle=p.lnHi;
+          ctx.fillRect(x0-6,y-1,2,2);
+        }
+      }
+    };
+    if(wide){
+      drawColumn(14,startIdx,false);
+      drawColumn(w-Math.min(340,Math.floor(w*0.28)),(startIdx+1500)%TOTAL,true);
+    }else{
+      drawColumn(10,startIdx,false);
+    }
+
+    // Update corner HUD line counter (1 .. 3000)
+    const shown=Math.min(TOTAL,Math.max(1,Math.round(curLine)+1));
+    if(hudTxt)hudTxt.textContent=`LN ${String(shown).padStart(4,'0')} / ${TOTAL}`;
+    if(hudFill)hudFill.style.width=`${(shown/TOTAL*100).toFixed(1)}%`;
+  }
+
+  function tick(){
+    rafId=0;
+    const diff=targetLine-curLine;
+    if(Math.abs(diff)<0.04){
+      curLine=targetLine;
+      vel=0;
+      draw();
+      return;
+    }
+    curLine+=diff*0.16;
+    draw();
+    rafId=requestAnimationFrame(tick);
+  }
+
+  // Bind scroll listeners to both Home (#setup) and Results (#result)
+  for(const id of ['setup','result']){
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('scroll',()=>{if(activeView===id)updateTargetFromScroll(true)},{passive:true});
+  }
+  window.addEventListener('resize',resize,{passive:true});
+  window.__csSyncView=view=>{
+    activeView=view;
+    const hide=view==='exam';
+    cv.classList.toggle('hide',hide);
+    if(hud)hud.classList.toggle('hide',hide);
+    if(!hide){
+      const el=activeEl();
+      const maxS=el?Math.max(0,el.scrollHeight-el.clientHeight):0;
+      if(maxS===0){targetLine=0;curLine=0}
+      updateTargetFromScroll(false);
+      draw();
+    }
+  };
+  window.__csRedraw=()=>draw();
+  window.__csSyncView($('#result')&&!$('#result').classList.contains('hide')?'result':($('#exam')&&!$('#exam').classList.contains('hide')?'exam':'setup'));
+  resize();
 })();
 }
 </script>

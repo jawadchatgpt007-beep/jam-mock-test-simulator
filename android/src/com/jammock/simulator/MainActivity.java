@@ -467,6 +467,53 @@ public class MainActivity extends Activity {
             }
             runOnUiThread(() -> saveBytesToDownloads(bytes, filename, mime));
         }
+
+        @JavascriptInterface
+        public void shareFile(String base64Data, String filename, String mime, String text) {
+            if (base64Data == null || base64Data.isEmpty()) return;
+            final byte[] bytes;
+            try {
+                bytes = Base64.decode(base64Data, Base64.DEFAULT);
+            } catch (Exception e) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    java.io.File dir = new java.io.File(getCacheDir(), "shared");
+                    if (!dir.exists()) dir.mkdirs();
+                    String safe = new java.io.File(filename == null ? "result.pdf" : filename)
+                            .getName().replaceAll("[^A-Za-z0-9._()\\- ]", "_");
+                    if (safe.isEmpty()) safe = "result.pdf";
+                    // Clean old cached share files
+                    java.io.File[] old = dir.listFiles();
+                    if (old != null) {
+                        for (java.io.File f : old) {
+                            if (System.currentTimeMillis() - f.lastModified() > 86400_000L) f.delete();
+                        }
+                    }
+                    java.io.File out = new java.io.File(dir, safe);
+                    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                        fos.write(bytes);
+                    }
+                    Uri uri = new Uri.Builder()
+                            .scheme("content")
+                            .authority(PdfShareProvider.AUTHORITY)
+                            .appendPath(safe)
+                            .build();
+                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    intent.setType((mime != null && !mime.isEmpty()) ? mime : "application/pdf");
+                    intent.putExtra(Intent.EXTRA_STREAM, uri);
+                    if (text != null && !text.isEmpty()) {
+                        intent.putExtra(Intent.EXTRA_TEXT, text);
+                        intent.putExtra(Intent.EXTRA_SUBJECT, safe.replaceFirst("(?i)\\.pdf$", ""));
+                    }
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(intent, "Share result & PDF"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not open share sheet", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 
     @Override

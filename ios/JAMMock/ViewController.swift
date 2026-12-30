@@ -438,7 +438,12 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         if action == "saveFile" {
             let b64 = body["data"] as? String ?? ""
             let rawName = body["filename"] as? String ?? "export"
-            saveAndShareFile(base64: b64, filename: rawName)
+            saveAndShareFile(base64: b64, filename: rawName, text: nil)
+        } else if action == "shareFile" {
+            let b64 = body["data"] as? String ?? ""
+            let rawName = body["filename"] as? String ?? "result.pdf"
+            let text = body["text"] as? String
+            saveAndShareFile(base64: b64, filename: rawName, text: text)
         } else if action == "setExamActive" {
             let active = (body["active"] as? Bool) ?? false
             setExamProtection(active)
@@ -450,7 +455,7 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         }
     }
 
-    private func saveAndShareFile(base64: String, filename: String) {
+    private func saveAndShareFile(base64: String, filename: String, text: String?) {
         guard let data = Data(base64Encoded: base64, options: .ignoreUnknownCharacters) else {
             showToast("Could not prepare file for sharing.")
             return
@@ -463,7 +468,11 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate
         let tmpURL = FileManager.default.temporaryDirectory.appendingPathComponent(finalName)
         do {
             try data.write(to: tmpURL, options: .atomic)
-            let avc = UIActivityViewController(activityItems: [tmpURL], applicationActivities: nil)
+            var items: [Any] = [tmpURL]
+            if let t = text, !t.isEmpty {
+                items.insert(t, at: 0)
+            }
+            let avc = UIActivityViewController(activityItems: items, applicationActivities: nil)
             if let pop = avc.popoverPresentationController {
                 pop.sourceView = view
                 pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 60, width: 1, height: 1)
