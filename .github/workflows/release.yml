@@ -57,11 +57,13 @@ jobs:
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
           echo "APK_FILE=JAM-Mock-Test-Simulator-v${VER}.apk" >> "$GITHUB_ENV"
           echo "WEB_ZIP=JAM-Mock-Test-Simulator-v${VER}-web.zip" >> "$GITHUB_ENV"
+          echo "HTML_FILE=JAM-Mock-Test-Simulator-v${VER}.html" >> "$GITHUB_ENV"
           chmod +x android/build.sh
           VERSION_NAME="$VER" ./android/build.sh
 
       - name: Package offline web bundle
         run: |
+          cp index.html "$HTML_FILE"
           zip -j "$WEB_ZIP" \
             index.html \
             manifest.webmanifest \
@@ -77,7 +79,7 @@ jobs:
             icon-512.png \
             icon-512-maskable.png
 
-      - name: Create or update GitHub Release with APK & Web ZIP
+      - name: Create or update GitHub Release with APK, HTML & Web ZIP
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -86,8 +88,7 @@ jobs:
 
           - **Android App (`.apk` — signed v2+v3 with persistent release key):** Sticky immersive fullscreen (hides clock, date, and nav bar), OS-level screenshot & screen-recording blocking (`FLAG_SECURE`), keep-awake, HTTPS-only WebView, and 100% offline PDF/JSON support.
             - *Updating:* Future releases use the exact same persistent signing key, so Android installs updates **right over the existing app with zero uninstall and zero data loss**. *(If upgrading once from an older pre-v1.8.0 build signed with an ephemeral key, export JSON backup first, uninstall the old build, then install v1.8.0 — every update after v1.8.0 upgrades seamlessly in place.)*
-          - **iPad / iPhone Native App (`.ipa` — unsigned):** Built by the separate **Build & Attach Native iOS/iPadOS IPA** workflow (`ios/build_ipa.sh`). Once attached below, install via **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore** (use the same Apple ID & Bundle ID to update in place without losing data), then trust your developer profile under **Settings → General → VPN & Device Management**.
-            - Hides the iPadOS/iOS top date & time bar (`prefersStatusBarHidden = true`), blanks screenshots via a secure canvas (`isSecureTextEntry = true`), shields screen recording/AirPlay mirroring & app-switcher previews, keeps the screen awake, and bundles PDF.js & jsPDF for 100% offline use.
+          - **Laptop / Offline Standalone HTML (`.html`):** Single self-contained file — double-click to run offline in Chrome/Edge. From `v1.10.4` onward, **Settings → Check for updates** downloads and lets you replace the file right from inside the app.
           - **Offline Web Bundle (`-web.zip`):** Static PWA files + documentation (`README.md`, `SECURITY.md`, `PRIVACY.md`, `LICENSE`).
           - **Live Web App (PWA):** https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/
 
@@ -96,16 +97,13 @@ jobs:
           - **Cross-app notifications:** Enable **Do Not Disturb / Focus** (and optionally **Guided Access** on iPad) before starting an exam to silence notifications from other apps such as WhatsApp.
 
           ## Highlights in This Release
-          - **Settings → Check for updates:** Update the app safely without uninstalling or losing test history, saved PDFs, or answer keys (PWA clears static app cache only; Android/iOS open the matching in-place installer).
-          - **Persistent Android signing key** stored in GitHub Actions Secrets so all APK updates from `v1.8.0` onward upgrade in place without signature conflicts.
-          - **Restored live public GitHub Pages link** (`https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/`).
-          - High-contrast **Question map** sorted strictly starting from `1`, **Question review** section removed, **JAM / Non-JAM mixed mode** (`MCQ → MSQ → NAT → True/False`), Apple-inspired result screen, post-result per-question timing, and unlimited permanent `IndexedDB` history.
+          - **Settings → Check for updates:** Works reliably on **Web/PWA** (clears static cache + unregisters stale service worker + bypasses HTTP disk cache + handles Back/bfcache), **Local saved HTML files** (fetches the latest standalone HTML and saves/overwrites it in place via Save dialog on Chrome/Edge or downloads it directly), and **Android APK** (in-place persistent signing key).
           EOF
           )
           if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "android/build/$APK_FILE" "$WEB_ZIP" -R "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$RELEASE_TAG" "android/build/$APK_FILE" "$HTML_FILE" "$WEB_ZIP" -R "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$RELEASE_TAG" "android/build/$APK_FILE" "$WEB_ZIP" \
+            gh release create "$RELEASE_TAG" "android/build/$APK_FILE" "$HTML_FILE" "$WEB_ZIP" \
               -R "$GITHUB_REPOSITORY" \
               --title "JAM Mock Test Simulator $RELEASE_TAG" \
               --notes "$NOTES" \

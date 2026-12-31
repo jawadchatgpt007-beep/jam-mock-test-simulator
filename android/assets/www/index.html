@@ -153,7 +153,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
    <div id="loadWarn" class="load-warn hide" role="status" aria-live="polite"></div>
    <div class="go"><button class="bigb" id="bStart" disabled>Start test</button><button class="bigb alt hide" id="bResume">Resume saved test</button></div>
    <details id="keyOut" class="hide"><summary>Loaded key as JSON (copy and keep it)</summary><textarea id="tKeyOut" readonly></textarea><button class="sbtn" id="bCopyKey">Copy key JSON</button></details>
-   <p class="home-ver" id="homeVer">Version 1.10.3</p>
+   <p class="home-ver" id="homeVer">Version 1.10.4</p>
   </div>
  </div>
 </main>
@@ -1336,7 +1336,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 monospace;padding:8px;border:
 </div>
 <div id="rtoast" class="r-toast hide" data-theme="light" role="status" aria-live="polite"></div>
 
-<footer>Version : 1.10.3</footer>
+<footer>Version : 1.10.4</footer>
 </div>
 
 <!-- ============ MODALS ============ -->
@@ -4690,8 +4690,13 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------------- Settings & Zero-Data-Loss Updates ---------------- */
-const APP_VERSION='1.10.3';
+const APP_VERSION='1.10.4';
 const GH_REPO='jawadchatgpt007-beep/jam-mock-test-simulator';
+const LIVE_APP_URL='https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/';
+const RAW_HTML_URLS=[
+  `${LIVE_APP_URL}index.html`,
+  `https://raw.githubusercontent.com/${GH_REPO}/main/index.html`
+];
 const UPDATE_API=`https://api.github.com/repos/${GH_REPO}/releases/latest`;
 const RELEASES_URL=`https://github.com/${GH_REPO}/releases/latest`;
 let swReg=null,swUpdateReady=false;
@@ -4700,10 +4705,26 @@ try{
   const u=new URL(location.href);
   if(u.searchParams.has('_u')){u.searchParams.delete('_u');history.replaceState(null,'',u.pathname+u.search+u.hash)}
 }catch(e){}
+// Prevent browser Back/Forward bfcache from restoring a stale pre-update version
+addEventListener('pageshow',e=>{
+  try{
+    if(e.persisted && sessionStorage.getItem('jam_upd_ver') && sessionStorage.getItem('jam_upd_ver')!==APP_VERSION){
+      location.reload();
+    }
+  }catch(err){}
+});
 function getPlatformInfo(){
   if(window.AndroidBridge)return {id:'android',label:'Android App'};
   if(location.protocol==='jammock:'||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iOSBridge))return {id:'ios',label:'iPad / iPhone App'};
+  if(location.protocol==='file:')return {id:'file',label:'Local HTML File'};
   return {id:'web',label:'Web / PWA'};
+}
+function getLocalHtmlFilename(){
+  try{
+    const seg=decodeURIComponent((location.pathname||'').split('/').pop()||'');
+    if(seg&&/\.html?$/i.test(seg))return seg;
+  }catch(e){}
+  return 'JAM mock test simulator.html';
 }
 function getInstalledVersion(){
   const p=getPlatformInfo().id;
@@ -4733,18 +4754,96 @@ function openExtLink(url){
   window.open(url,'_blank','noopener,noreferrer');
 }
 function markUpdateDot(on){const d=$('#updDot');if(d)d.classList.toggle('hide',!on)}
-async function applyWebUpdate(btn,statusEl){
-  if(btn){btn.disabled=true;btn.textContent='Updating…'}
-  if(statusEl){statusEl.className='set-status upd';statusEl.textContent='Refreshing app files… Your saved tests, PDFs, and answer keys are NOT touched.'}
+async function fetchLatestHtml(){
+  let lastErr=null;
+  const ts=Date.now();
+  for(const base of RAW_HTML_URLS){
+    try{
+      const r=await fetch(`${base}?_u=${ts}`,{cache:'no-store'});
+      if(!r.ok)throw new Error(`HTTP ${r.status}`);
+      const txt=await r.text();
+      if(/<html/i.test(txt)&&/APP_VERSION=/.test(txt)&&/<\/html>/i.test(txt))return txt;
+      throw new Error('Downloaded file looked incomplete');
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error('Could not download latest HTML');
+}
+async function applyLocalHtmlUpdate(btn,statusEl,targetVer){
+  const fname=getLocalHtmlFilename();
+  const verLbl=targetVer?`v${targetVer}`:'latest version';
+  if(btn){btn.disabled=true;btn.textContent='Downloading…'}
+  if(statusEl){statusEl.className='set-status upd';statusEl.textContent=`Downloading full ${verLbl} HTML from GitHub… Your saved tests, PDFs, and answer keys stay safe.`}
+  let html='';
   try{
-    // Clear ONLY static Cache Storage — never touch IndexedDB or localStorage!
+    html=await fetchLatestHtml();
+  }catch(e){
+    if(statusEl){statusEl.className='set-status err';statusEl.textContent=`Couldn't download ${verLbl}: ${e&&e.message||e}. Check your internet connection or use the Live Web App link below.`}
+    if(btn){btn.disabled=false;btn.textContent=`Retry update (${verLbl})`}
+    return;
+  }
+  // Best path on Chrome / Edge desktop: overwrite the exact local HTML file via File System Access API
+  if(typeof window.showSaveFilePicker==='function'){
+    try{
+      if(btn)btn.textContent='Choose file to replace…';
+      if(statusEl){statusEl.className='set-status upd';statusEl.innerHTML=`Select your saved <b>${esc(fname)}</b> file and click <b>Save → Replace</b> to update it completely in place.`}
+      const handle=await window.showSaveFilePicker({
+        suggestedName:fname,
+        types:[{description:'HTML file',accept:{'text/html':['.html','.htm']}}]
+      });
+      const writable=await handle.createWritable();
+      await writable.write(html);
+      await writable.close();
+      try{if(targetVer)sessionStorage.setItem('jam_upd_ver',String(targetVer))}catch(e){}
+      if(statusEl){statusEl.className='set-status ok';statusEl.innerHTML=`<b>Updated to ${esc(verLbl)}!</b> Reloading your updated HTML file…`}
+      setTimeout(()=>{
+        const u=new URL(location.href);
+        u.searchParams.set('_u',String(Date.now()));
+        location.replace(u.toString());
+      },650);
+      return;
+    }catch(e){
+      if(e&&e.name==='AbortError'){
+        if(statusEl){statusEl.className='set-status';statusEl.textContent='Update cancelled — your existing HTML file was not changed.'}
+        if(btn){btn.disabled=false;btn.textContent=`Update to ${verLbl} now`}
+        return;
+      }
+      // Fall through to standard browser download if Save Picker fails (e.g. restricted OneDrive/file policy)
+    }
+  }
+  // Fallback (Firefox, Safari, or restricted file:// Save Picker): download the full updated HTML
+  try{
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    if(statusEl){statusEl.className='set-status ok';statusEl.innerHTML=`<b>Downloaded ${esc(verLbl)} (${esc(fname)})!</b> Replace your old Desktop HTML file with this downloaded copy, then refresh this tab.`}
+    if(btn){btn.disabled=false;btn.textContent=`Download ${verLbl} again`}
+  }catch(e){
+    if(statusEl){statusEl.className='set-status err';statusEl.textContent='Could not save the updated HTML file. Please download it from the GitHub Releases page.'}
+    if(btn){btn.disabled=false;btn.textContent=`Update to ${verLbl} now`}
+  }
+}
+async function applyWebUpdate(btn,statusEl,targetVer){
+  if(btn){btn.disabled=true;btn.textContent='Updating…'}
+  if(statusEl){statusEl.className='set-status upd';statusEl.textContent='Downloading fresh app files… Your saved tests, PDFs, and answer keys are NOT touched.'}
+  try{
+    if(targetVer)sessionStorage.setItem('jam_upd_ver',String(targetVer));
+    // 1. Clear ONLY static Cache Storage — never touch IndexedDB or localStorage!
     if(window.caches&&caches.keys){
       const ks=await caches.keys();
       await Promise.all(ks.map(k=>caches.delete(k)));
     }
-    if(swReg){
-      try{await swReg.update()}catch(e){}
-      if(swReg.waiting)swReg.waiting.postMessage({type:'SKIP_WAITING'});
+    // 2. Bust browser HTTP disk cache for index.html and sw.js
+    try{await Promise.allSettled([
+      fetch('./index.html',{cache:'reload',credentials:'same-origin'}),
+      fetch('./sw.js',{cache:'reload',credentials:'same-origin'})
+    ])}catch(e){}
+    // 3. Unregister stale service workers so the reload gets the brand-new version immediately
+    if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.unregister()));
+    }else if(swReg){
+      try{await swReg.unregister()}catch(e){}
     }
   }catch(e){}
   const u=new URL(location.href);
@@ -4766,6 +4865,7 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
     const assets=Array.isArray(data.assets)?data.assets:[];
     const apkAsset=assets.find(a=>/\.apk$/i.test(a.name||''))||null;
     const ipaAsset=assets.find(a=>/\.ipa$/i.test(a.name||''))||null;
+    const htmlAsset=assets.find(a=>/\.html$/i.test(a.name||''))||null;
     const newer=!!latestVer&&cmpVer(latestVer,curVer)>0;
 
     if(newer||swUpdateReady){
@@ -4774,9 +4874,11 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
       if(pillEl){pillEl.className='set-pill upd';pillEl.textContent='Update ready'}
       if(statusEl){
         statusEl.className='set-status upd';
-        statusEl.innerHTML=newer
-          ? `<b>New version v${esc(showVer)} is available</b> (installed: v${esc(curVer)}). Updating keeps all saved tests, PDFs, and answer keys safe.`
-          : `<b>New app update downloaded.</b> Tap below to reload cleanly without losing any data.`;
+        statusEl.innerHTML=plat.id==='file'
+          ? `<b>New version v${esc(showVer)} is available</b> (this file: v${esc(curVer)}). Click below to save &amp; replace this HTML file completely.`
+          : newer
+            ? `<b>New version v${esc(showVer)} is available</b> (installed: v${esc(curVer)}). Updating keeps all saved tests, PDFs, and answer keys safe.`
+            : `<b>New app update downloaded.</b> Tap below to reload cleanly without losing any data.`;
       }
       if(actEl){
         if(plat.id==='android'){
@@ -4787,7 +4889,7 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
           actEl.appendChild(b);
           const note=document.createElement('p');
           note.className='set-sub';
-          note.textContent='Install directly over the current app — no uninstall needed and all data stays intact. (One-time tip: if upgrading from an older pre-v1.8.0 build with a different signature, export JSON backup first.)';
+          note.textContent='Install directly over the current app — no uninstall needed and all data stays intact.';
           actEl.appendChild(note);
         }else if(plat.id==='ios'){
           const dlUrl=(ipaAsset&&ipaAsset.browser_download_url)||RELEASES_URL;
@@ -4800,11 +4902,28 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
           note.className='set-sub';
           note.textContent='Re-install over your existing app in Sideloadly, AltStore, or SideStore using the same Apple ID & Bundle ID — no uninstall needed, all saved data stays intact.';
           actEl.appendChild(note);
+        }else if(plat.id==='file'){
+          const b=document.createElement('button');
+          b.type='button';b.className='set-btn';
+          b.textContent=`Update HTML to v${showVer} now`;
+          b.onclick=()=>applyLocalHtmlUpdate(b,statusEl,showVer);
+          actEl.appendChild(b);
+          const live=document.createElement('button');
+          live.type='button';live.className='set-btn alt';
+          live.textContent='Open Live Web App';
+          live.onclick=()=>openExtLink(LIVE_APP_URL);
+          actEl.appendChild(live);
+          if(htmlAsset&&htmlAsset.browser_download_url){
+            const note=document.createElement('p');
+            note.className='set-sub';
+            note.textContent='Browser security requires picking your saved HTML file once to overwrite it (or download & replace it manually). Tip: the Live Web App updates automatically with no file replacing.';
+            actEl.appendChild(note);
+          }
         }else{
           const b=document.createElement('button');
           b.type='button';b.className='set-btn';
           b.textContent=newer?`Update to v${showVer} now (Keep data)`:'Apply update now (Keep data)';
-          b.onclick=()=>applyWebUpdate(b,statusEl);
+          b.onclick=()=>applyWebUpdate(b,statusEl,showVer);
           actEl.appendChild(b);
         }
       }
@@ -4815,10 +4934,15 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
         statusEl.className='set-status ok';
         statusEl.innerHTML=`You're on the latest version (<b>v${esc(curVer)}</b>). No update needed.`;
       }
-      if(actEl&&plat.id==='web'){
+      if(actEl&&plat.id==='file'){
+        const b=document.createElement('button');
+        b.type='button';b.className='set-btn alt';b.textContent='Re-download latest HTML file';
+        b.onclick=()=>applyLocalHtmlUpdate(b,statusEl,curVer);
+        actEl.appendChild(b);
+      }else if(actEl&&plat.id==='web'){
         const b=document.createElement('button');
         b.type='button';b.className='set-btn alt';b.textContent='Refresh app files (Keep all data)';
-        b.onclick=()=>applyWebUpdate(b,statusEl);
+        b.onclick=()=>applyWebUpdate(b,statusEl,curVer);
         actEl.appendChild(b);
       }
     }
@@ -4829,7 +4953,12 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
       statusEl.textContent="Couldn't check for updates right now. Check your internet connection and try again.";
     }
     if(actEl){
-      if(plat.id==='web'){
+      if(plat.id==='file'){
+        const b=document.createElement('button');
+        b.type='button';b.className='set-btn alt';b.textContent='Open Live Web App';
+        b.onclick=()=>openExtLink(LIVE_APP_URL);
+        actEl.appendChild(b);
+      }else if(plat.id==='web'){
         const b=document.createElement('button');
         b.type='button';b.className='set-btn alt';b.textContent='Refresh app files (Keep all data)';
         b.onclick=()=>applyWebUpdate(b,statusEl);
@@ -4847,11 +4976,13 @@ async function checkAppUpdates(btn,statusEl,actEl,pillEl){
 }
 function openSettings(){
   const plat=getPlatformInfo(),curVer=getInstalledVersion(),histCnt=getHist().length,th=getTheme();
-  const safeSub=plat.id==='web'
-    ? 'Updating refreshes only cached app files. Your IndexedDB test history, PDFs, and answer keys are never deleted.'
-    : plat.id==='android'
-      ? 'Updates install directly over your current app using the same persistent signing key — no uninstall and zero data loss.'
-      : 'Updates install over your existing app (same Apple ID & Bundle ID) — your local history and PDFs stay intact.';
+  const safeSub=plat.id==='file'
+    ? 'Running from a saved local HTML file. Updating downloads the latest full HTML from GitHub so you can replace this file completely.'
+    : plat.id==='web'
+      ? 'Updating refreshes only cached app files. Your IndexedDB test history, PDFs, and answer keys are never deleted.'
+      : plat.id==='android'
+        ? 'Updates install directly over your current app using the same persistent signing key — no uninstall and zero data loss.'
+        : 'Updates install over your existing app (same Apple ID & Bundle ID) — your local history and PDFs stay intact.';
   openMod('Settings',`<div class="set-grid">
     <div class="set-card">
       <div class="set-row">

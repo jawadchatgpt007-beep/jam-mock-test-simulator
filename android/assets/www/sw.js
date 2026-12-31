@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jam-mock-sim-v25';
+const CACHE_NAME = 'jam-mock-sim-v26';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
         if (fresh && fresh.ok) {
           const cache = await caches.open(CACHE_NAME);
           cache.put('./index.html', fresh.clone());

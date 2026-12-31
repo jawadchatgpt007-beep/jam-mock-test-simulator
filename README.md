@@ -7,12 +7,12 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 [![Security Policy](https://img.shields.io/badge/Security-Policy-0071E3)](SECURITY.md)
 [![Privacy Policy](https://img.shields.io/badge/Privacy-Local--Only-6E6E73)](PRIVACY.md)
 
-## Download App (`v1.10.3`)
+## Download App (`v1.10.4`)
 
 | Platform | Download / Install | Fullscreen & Protection |
 | --- | --- | --- |
-| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.10.3.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.3.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, persistent signing key for in-place updates, 100% offline |
-| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.10.3.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.3.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
+| **Android (`.apk`)** | [**Download JAM-Mock-Test-Simulator-v1.10.4.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.4.apk) | True sticky immersive fullscreen (hides clock/date/nav bar), OS screenshot blocking (`FLAG_SECURE`), keep-awake, persistent signing key for in-place updates, 100% offline |
+| **iPad / iPhone Native (`.ipa`)** | [**Download JAM-Mock-Test-Simulator-v1.10.4.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.4.ipa) | True native fullscreen (`prefersStatusBarHidden = true` — hides iPadOS clock/date bar!), secure screenshot canvas + recording shield, keep-awake, 100% offline |
 | **Web / PWA (Any Device)** | [**Open Live App**](https://jawadchatgpt007-beep.github.io/jam-mock-test-simulator/) | Offline PWA via Safari/Chrome with in-app **Settings → Check for updates** (*browser apps cannot hide iPadOS status bar or block iOS screenshots*) |
 | **All Releases** | [**GitHub Releases**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest) | `.apk`, `.ipa`, and offline `-web.zip` built automatically from source in GitHub Actions |
 
@@ -22,7 +22,7 @@ A TCS iON–styled Computer-Based Test (CBT) simulator for **IIT JAM**, **GATE**
 
 Because Apple does not allow direct signed `.ipa` downloads from GitHub without a paid Apple Developer account, this release provides an **unsigned native Swift `.ipa`** that you sign onto your own iPad or iPhone in ~2 minutes using a free Apple ID:
 
-1. Download [**JAM-Mock-Test-Simulator-v1.10.3.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.3.ipa).
+1. Download [**JAM-Mock-Test-Simulator-v1.10.4.ipa**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.4.ipa).
 2. Install it using any standard iOS sideloading tool:
    - **Sideloadly** (Windows / macOS): Connect iPad/iPhone via USB → drag in the `.ipa` → enter your Apple ID → click **Start**.
    - **AltStore / SideStore** (Windows / macOS / on-device refresh): Open the `.ipa` inside AltStore/SideStore to install and auto-refresh.
@@ -33,9 +33,9 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 
 ### Install Android App (`.apk`)
 
-1. Tap [**Download JAM-Mock-Test-Simulator-v1.10.3.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.3.apk).
+1. Tap [**Download JAM-Mock-Test-Simulator-v1.10.4.apk**](https://github.com/jawadchatgpt007-beep/jam-mock-test-simulator/releases/latest/download/JAM-Mock-Test-Simulator-v1.10.4.apk).
 2. Open the `.apk` file (allow **Install unknown apps** for your browser if prompted).
-   - **In-place updates (no uninstall, no data loss):** Starting with `v1.8.0`, all releases use the exact same persistent signing key stored in GitHub Actions Secrets, so tapping **Settings → Check for updates** installs new versions straight over the old app with zero data loss. *(If upgrading once from an older pre-v1.8.0 build signed with a temporary key, export JSON backup first, uninstall the old app, then install `v1.10.3`.)*
+   - **In-place updates (no uninstall, no data loss):** Starting with `v1.8.0`, all releases use the exact same persistent signing key stored in GitHub Actions Secrets, so tapping **Settings → Check for updates** installs new versions straight over the old app with zero data loss. *(If upgrading once from an older pre-v1.8.0 build signed with a temporary key, export JSON backup first, uninstall the old app, then install `v1.10.4`.)*
 3. Launch **JAM Mock** — runs in sticky immersive fullscreen with OS-level `FLAG_SECURE` screenshot/screen-recording blocking.
 
 ### Web / PWA Quick Install
@@ -92,14 +92,14 @@ Because Apple does not allow direct signed `.ipa` downloads from GitHub without 
 Requires Android SDK (API 35 & build-tools 35.0.0) and JDK 11+:
 ```bash
 ./android/build.sh
-# Output: android/build/JAM-Mock-Test-Simulator-v1.10.3.apk
+# Output: android/build/JAM-Mock-Test-Simulator-v1.10.4.apk
 ```
 
 ### Native iOS / iPadOS IPA (`macOS` with Xcode)
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
 ```bash
 ./ios/build_ipa.sh
-# Output: ios/build/JAM-Mock-Test-Simulator-v1.10.3.ipa
+# Output: ios/build/JAM-Mock-Test-Simulator-v1.10.4.ipa
 ```
 
 To sign and run directly on your own connected iPad/iPhone via Xcode:
@@ -118,6 +118,7 @@ python3 -m http.server 8000
 
 ## Recent Release History
 
+- **`v1.10.4`**: Fixed **Settings → Check for updates** for both **saved local HTML files (`file://`)** and **Web/PWA (`https://`)**. Local HTML files are now detected as **`Local HTML File`** — clicking Update fetches the full latest standalone HTML from GitHub and overwrites your existing file in place via the browser Save dialog on Chrome/Edge (or downloads it with the exact filename as fallback), plus offers a 1-click **Open Live Web App** link. Web/PWA updates now clear static Cache Storage, force-reload `index.html`/`sw.js` bypassing HTTP disk cache, unregister stale service workers, use `cache: 'no-cache'` on navigation in `sw.js`, and handle Back/Forward bfcache restores via `pageshow`. Releases now also attach the standalone `JAM-Mock-Test-Simulator-vX.Y.Z.html` file directly.
 - **`v1.10.3`**: Made exported PDFs **minimalist** across both `pdf-lib` vector and `jsPDF` exports — removed the `"Question-by-Question Review Booklet"` box and decorative header bar/instructions on Page 1; grouped the hyperlinked **Question map** cleanly under **`MCQ`**, **`MSQ`**, **`NAT`** (and **`True/False`** if present) with **stronger red/green contrast**; and replaced the boxed question header & giant red/green answer rectangles on pages `2..N+1` with a clean two-line typographic header + single hairline divider (+54 pt more room for the question).
 - **`v1.10.2`**: Redesigned **Correct / Incorrect / Negative** result tiles into clean executive bordered metric cards with subtle top accent bars and single-line labels (no awkward wrapping). Updated **Section breakdown** sheet to show all questions in **strict numeric order** (`Q1 → QN`) with **no answer options/keys** (key & options stay inside each tapped question sheet as before) and gently increased red/green/slate contrast. Added a **hyperlinked Question Map** of colored square tiles (green / red / slate / amber) on **Page 1** of exported PDFs (both lossless vector `pdf-lib` and `jsPDF` fallback) — clicking any square jumps straight to that question's page, and a **`Back to Map`** footer link on every question page jumps back to Page 1.
 - **`v1.10.1`**: Completely removed the 3,000-line scroll-reactive code animation backdrop and corner line counter HUD, restoring the clean solid Home and Results backgrounds while keeping **Share result & PDF** and the clickable **Section breakdown** sheet unchanged.
